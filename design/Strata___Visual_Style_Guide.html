@@ -1,0 +1,634 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — Visual Style Guide</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="63666de049298e00===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-background': '#08090D',
+        'secondary-background': '#101218',
+        'elevated-surface': '#171A22',
+        'primary-text': '#F5F5F7',
+        'secondary-text': '#9A9DA8',
+        'arctic-cobalt': '#5D8EF1',
+        'arctic-cobalt-muted': '#002E6B',
+        'arctic-cobalt-soft': '#D8E2FF',
+        'background': '#08090D',
+        'on-background': '#F5F5F7',
+        'surface': '#101218',
+        'on-surface': '#F5F5F7',
+        'surface-container-lowest': '#08090D',
+        'surface-container-low': '#101218',
+        'surface-container': '#171A22',
+        'surface-container-high': '#1E222C',
+        'surface-container-highest': '#262B38',
+        'on-surface-variant': '#9A9DA8',
+        'primary': '#5D8EF1',
+        'on-primary': '#08090D',
+        'primary-container': '#002E6B',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#8791A1',
+        'on-secondary': '#08090D',
+        'secondary-container': '#27313E',
+        'on-secondary-container': '#D9E3F5',
+        'outline': '#797C89',
+        'outline-variant': '#2C303B',
+        'success': '#52C48A',
+        'on-success': '#052E16',
+        'warning': '#E99A28',
+        'on-warning': '#2A1700',
+        'error': '#FF897D',
+        'on-error': '#410003',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+        'unit-16': '64px',
+        'unit-24': '96px',
+        'page-margin': '48px',
+        'gutter': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-primary-background text-primary-text font-body antialiased selection:bg-primary/30 selection:text-primary-text">
+
+  <!-- Minimal Style Guide Index Bar -->
+  <header class="sticky top-0 z-30 bg-primary-background/90 backdrop-blur-md border-b border-white/[0.08]">
+    <div class="max-w-[1280px] mx-auto px-unit-6 md:px-page-margin h-16 flex items-center justify-between gap-unit-6">
+      <div class="flex items-center gap-unit-3">
+        <div class="w-7 h-7 rounded-xs bg-elevated-surface border border-white/[0.14] flex items-center justify-center">
+          <div class="w-2.5 h-2.5 rounded-xs bg-primary"></div>
+        </div>
+        <span class="font-headline text-title-md text-primary-text tracking-tight">STRATA</span>
+        <span class="font-mono text-label-sm text-secondary-text hidden sm:inline">// DESIGN SYSTEM v2.0</span>
+      </div>
+      <nav aria-label="Style guide sections" class="hidden md:flex items-center gap-unit-6">
+        <a href="#colors" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">01. Colors</a>
+        <a href="#typography" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">02. Typography</a>
+        <a href="#buttons" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">03. Buttons</a>
+        <a href="#cards" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">04. Cards</a>
+        <a href="#forms" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">05. Forms</a>
+        <a href="#elevation" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">06. Borders &amp; Shadows</a>
+        <a href="#spacing" class="font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors duration-state-change">07. Spacing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-unit-6 md:px-page-margin py-unit-16 space-y-unit-24">
+
+    <!-- Design Identity Header -->
+    <section class="pb-unit-12 border-b border-white/[0.08]">
+      <div class="flex flex-col gap-unit-4 max-w-3xl">
+        <span class="font-mono text-label-sm uppercase text-primary">VISUAL IDENTITY &amp; TOKEN SPECIFICATION</span>
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-primary-text">
+          Architectural restraint in deep obsidian.
+        </h1>
+        <p class="font-body text-body-lg text-secondary-text">
+          Strata establishes a cinematic, technologically advanced dark-mode visual language built on three calibrated surface tiers, hairline transparent white borders, geometric sans-serif hierarchy, and a single restrained Arctic Cobalt accent reserved for primary intent.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-unit-4 mt-unit-8">
+        <div class="p-unit-4 rounded-sm bg-secondary-background border border-white/[0.08]">
+          <span class="font-mono text-label-sm text-secondary-text block mb-unit-1">SURFACE TIERS</span>
+          <span class="font-headline text-title-lg text-primary-text">3 Calibrated Layers</span>
+        </div>
+        <div class="p-unit-4 rounded-sm bg-secondary-background border border-white/[0.08]">
+          <span class="font-mono text-label-sm text-secondary-text block mb-unit-1">ACCENT STRATEGY</span>
+          <span class="font-headline text-title-lg text-primary-text">Restrained Cobalt</span>
+        </div>
+        <div class="p-unit-4 rounded-sm bg-secondary-background border border-white/[0.08]">
+          <span class="font-mono text-label-sm text-secondary-text block mb-unit-1">TYPE SYSTEM</span>
+          <span class="font-headline text-title-lg text-primary-text">Outfit + Ubuntu + Mono</span>
+        </div>
+        <div class="p-unit-4 rounded-sm bg-secondary-background border border-white/[0.08]">
+          <span class="font-mono text-label-sm text-secondary-text block mb-unit-1">BASE GRID</span>
+          <span class="font-headline text-title-lg text-primary-text">8px / 12-Column</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. COLOR PALETTES -->
+    <section id="colors" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">01 // COLOR PALETTES</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">Surfaces, Text &amp; Restrained Accent</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Dark surfaces step cleanly in luminance without pure black flatness. Accent color is strictly rationed for focus, active states, and primary commitments.
+        </p>
+      </div>
+
+      <!-- Foundation Surfaces & Text -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-unit-4">
+        <!-- Swatch 1 -->
+        <div class="rounded-md bg-secondary-background border border-white/[0.08] overflow-hidden">
+          <div class="h-28 bg-primary-background border-b border-white/[0.08] p-unit-3 flex items-end">
+            <span class="font-mono text-label-sm text-secondary-text">TIER 0</span>
+          </div>
+          <div class="p-unit-4 space-y-unit-1">
+            <div class="font-headline text-title-md text-primary-text">Primary Background</div>
+            <div class="font-mono text-mono-sm text-primary-text">#08090D</div>
+            <div class="font-body text-body-md text-secondary-text">Canvas ground &amp; deepest wells</div>
+          </div>
+        </div>
+        <!-- Swatch 2 -->
+        <div class="rounded-md bg-secondary-background border border-white/[0.08] overflow-hidden">
+          <div class="h-28 bg-secondary-background border-b border-white/[0.08] p-unit-3 flex items-end">
+            <span class="font-mono text-label-sm text-secondary-text">TIER 1</span>
+          </div>
+          <div class="p-unit-4 space-y-unit-1">
+            <div class="font-headline text-title-md text-primary-text">Secondary Background</div>
+            <div class="font-mono text-mono-sm text-primary-text">#101218</div>
+            <div class="font-body text-body-md text-secondary-text">Panels, sidebars &amp; section bands</div>
+          </div>
+        </div>
+        <!-- Swatch 3 -->
+        <div class="rounded-md bg-secondary-background border border-white/[0.08] overflow-hidden">
+          <div class="h-28 bg-elevated-surface border-b border-white/[0.08] p-unit-3 flex items-end">
+            <span class="font-mono text-label-sm text-secondary-text">TIER 2</span>
+          </div>
+          <div class="p-unit-4 space-y-unit-1">
+            <div class="font-headline text-title-md text-primary-text">Elevated Surface</div>
+            <div class="font-mono text-mono-sm text-primary-text">#171A22</div>
+            <div class="font-body text-body-md text-secondary-text">Cards, modals &amp; interactive menus</div>
+          </div>
+        </div>
+        <!-- Swatch 4 -->
+        <div class="rounded-md bg-secondary-background border border-white/[0.08] overflow-hidden">
+          <div class="h-28 bg-primary-text border-b border-white/[0.08] p-unit-3 flex items-end">
+            <span class="font-mono text-label-sm text-primary-background">17.2:1 AA</span>
+          </div>
+          <div class="p-unit-4 space-y-unit-1">
+            <div class="font-headline text-title-md text-primary-text">Primary Text</div>
+            <div class="font-mono text-mono-sm text-primary-text">#F5F5F7</div>
+            <div class="font-body text-body-md text-secondary-text">Headlines, titles &amp; active copy</div>
+          </div>
+        </div>
+        <!-- Swatch 5 -->
+        <div class="rounded-md bg-secondary-background border border-white/[0.08] overflow-hidden">
+          <div class="h-28 bg-secondary-text border-b border-white/[0.08] p-unit-3 flex items-end">
+            <span class="font-mono text-label-sm text-primary-background">7.3:1 AA</span>
+          </div>
+          <div class="p-unit-4 space-y-unit-1">
+            <div class="font-headline text-title-md text-primary-text">Secondary Text</div>
+            <div class="font-mono text-mono-sm text-primary-text">#9A9DA8</div>
+            <div class="font-body text-body-md text-secondary-text">Metadata, captions &amp; body copy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restrained Accent & Semantic Status -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-unit-4">
+        <div class="p-unit-5 rounded-md bg-elevated-surface border border-white/[0.08] flex items-center gap-unit-4">
+          <div class="w-12 h-12 rounded-sm bg-primary shrink-0 shadow-[0_0_20px_rgba(93,142,241,0.25)]"></div>
+          <div>
+            <div class="font-headline text-title-md text-primary-text">Arctic Cobalt</div>
+            <div class="font-mono text-mono-sm text-secondary-text">#5D8EF1 // Primary Accent</div>
+          </div>
+        </div>
+        <div class="p-unit-5 rounded-md bg-elevated-surface border border-white/[0.08] flex items-center gap-unit-4">
+          <div class="w-12 h-12 rounded-sm bg-primary-container border border-primary/30 shrink-0"></div>
+          <div>
+            <div class="font-headline text-title-md text-primary-text">Cobalt Muted</div>
+            <div class="font-mono text-mono-sm text-secondary-text">#002E6B // Subtle Container</div>
+          </div>
+        </div>
+        <div class="p-unit-5 rounded-md bg-elevated-surface border border-white/[0.08] flex items-center gap-unit-4">
+          <div class="w-12 h-12 rounded-sm bg-success shrink-0"></div>
+          <div>
+            <div class="font-headline text-title-md text-primary-text">Success</div>
+            <div class="font-mono text-mono-sm text-secondary-text">#52C48A // Verified State</div>
+          </div>
+        </div>
+        <div class="p-unit-5 rounded-md bg-elevated-surface border border-white/[0.08] flex items-center gap-unit-4">
+          <div class="w-12 h-12 rounded-sm bg-error shrink-0"></div>
+          <div>
+            <div class="font-headline text-title-md text-primary-text">Error</div>
+            <div class="font-mono text-mono-sm text-secondary-text">#FF897D // Critical Alert</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. TYPOGRAPHY HIERARCHY -->
+    <section id="typography" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">02 // TYPOGRAPHY HIERARCHY</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">Geometric Display &amp; Legible Body</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Outfit commands attention in bold display scales with tight negative tracking. Ubuntu and Spline Sans Mono ensure crisp readability in dense interfaces.
+        </p>
+      </div>
+
+      <div class="rounded-md bg-secondary-background border border-white/[0.08] divide-y divide-white/[0.06]">
+        <!-- Display Lg -->
+        <div class="p-unit-6 grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-center">
+          <div class="lg:col-span-4 space-y-unit-1">
+            <span class="font-mono text-label-sm text-primary block">display-lg</span>
+            <span class="font-mono text-mono-sm text-secondary-text block">Outfit • 56px / 62px • 700 • -1.5px</span>
+          </div>
+          <div class="lg:col-span-8">
+            <p class="font-display text-display-lg-mobile md:text-display-lg text-primary-text">Engineered for silence.</p>
+          </div>
+        </div>
+        <!-- Display Md -->
+        <div class="p-unit-6 grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-center">
+          <div class="lg:col-span-4 space-y-unit-1">
+            <span class="font-mono text-label-sm text-primary block">display-md</span>
+            <span class="font-mono text-mono-sm text-secondary-text block">Outfit • 40px / 46px • 700 • -1.0px</span>
+          </div>
+          <div class="lg:col-span-8">
+            <p class="font-display text-display-md-mobile md:text-display-md text-primary-text">Autonomous spatial compute.</p>
+          </div>
+        </div>
+        <!-- Headline Lg -->
+        <div class="p-unit-6 grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-center">
+          <div class="lg:col-span-4 space-y-unit-1">
+            <span class="font-mono text-label-sm text-primary block">headline-lg</span>
+            <span class="font-mono text-mono-sm text-secondary-text block">Outfit • 32px / 38px • 600 • -0.5px</span>
+          </div>
+          <div class="lg:col-span-8">
+            <p class="font-headline text-headline-lg text-primary-text">System architecture overview</p>
+          </div>
+        </div>
+        <!-- Title Lg -->
+        <div class="p-unit-6 grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-center">
+          <div class="lg:col-span-4 space-y-unit-1">
+            <span class="font-mono text-label-sm text-primary block">title-lg</span>
+            <span class="font-mono text-mono-sm text-secondary-text block">Outfit • 20px / 26px • 600 • -0.15px</span>
+          </div>
+          <div class="lg:col-span-8">
+            <p class="font-headline text-title-lg text-primary-text">Sub-millisecond edge telemetry &amp; routing</p>
+          </div>
+        </div>
+        <!-- Body Lg -->
+        <div class="p-unit-6 grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-center">
+          <div class="lg:col-span-4 space-y-unit-1">
+            <span class="font-mono text-label-sm text-primary block">body-lg</span>
+            <span class="font-mono text-mono-sm text-secondary-text block">Ubuntu • 16px / 26px • 400 • 0px</span>
+          </div>
+          <div class="lg:col-span-8">
+            <p class="font-body text-body-lg text-secondary-text">
+              Every typographic token is calibrated for extended reading on low-luminance displays, balancing crisp geometric headers with open-counter body copy.
+            </p>
+          </div>
+        </div>
+        <!-- Label Sm / Mono -->
+        <div class="p-unit-6 grid grid-cols-1 lg:grid-cols-12 gap-unit-4 items-center">
+          <div class="lg:col-span-4 space-y-unit-1">
+            <span class="font-mono text-label-sm text-primary block">label-sm / mono</span>
+            <span class="font-mono text-mono-sm text-secondary-text block">Spline Sans Mono • 12px / 16px • 500 • +0.6px</span>
+          </div>
+          <div class="lg:col-span-8">
+            <span class="font-mono text-label-sm uppercase text-primary-text">NODE_04 // LATENCY 4.2MS // 2026-12-08</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. BUTTONS & INTERACTIVE TRIGGERS -->
+    <section id="buttons" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">03 // BUTTONS</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">Action Hierarchy &amp; States</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Crisp 8px radii with 120ms tactile state transitions. Primary accent fills appear once per focal group.
+        </p>
+      </div>
+
+      <div class="p-unit-8 rounded-md bg-secondary-background border border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-unit-8">
+        <div class="space-y-unit-4">
+          <span class="font-mono text-label-sm text-secondary-text block">EMPHASIS VARIANTS</span>
+          <div class="flex flex-wrap items-center gap-unit-4">
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-unit-4 py-2.5 rounded-sm bg-primary text-on-primary font-body font-medium transition-all duration-state-change ease-state-change hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-background active:scale-[0.98]">
+              <span class="text-label-lg" data-design-text-token="label-lg">Deploy cluster</span>
+            </button>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-unit-4 py-2.5 rounded-sm bg-elevated-surface text-primary-text border border-white/[0.12] font-body font-medium transition-all duration-state-change ease-state-change hover:bg-surface-container-high hover:border-white/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:scale-[0.98]">
+              <span class="text-label-lg" data-design-text-token="label-lg">Inspect logs</span>
+            </button>
+            <!-- COMPONENT: button-tertiary -->
+            <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center px-unit-4 py-2.5 rounded-sm bg-transparent text-secondary-text font-body font-medium transition-all duration-state-change ease-state-change hover:text-primary-text hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+              <span class="text-label-lg" data-design-text-token="label-lg">Cancel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-unit-4">
+          <span class="font-mono text-label-sm text-secondary-text block">ICON, DESTRUCTIVE &amp; DISABLED</span>
+          <div class="flex flex-wrap items-center gap-unit-4">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-unit-2 px-unit-4 py-2.5 rounded-sm bg-primary text-on-primary font-body font-medium transition-all duration-state-change ease-state-change hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:scale-[0.98]">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Create token</span>
+            </button>
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-elevated-surface text-secondary-text border border-white/[0.08] transition-all duration-state-change ease-state-change hover:text-primary-text hover:border-white/[0.18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+              <span class="material-symbols-outlined text-[20px]">tune</span>
+            </button>
+            <!-- COMPONENT: button-destructive -->
+            <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center px-unit-4 py-2.5 rounded-sm bg-error/15 text-error border border-error/30 font-body font-medium transition-all duration-state-change ease-state-change hover:bg-error/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/50">
+              <span class="text-label-lg" data-design-text-token="label-lg">Revoke key</span>
+            </button>
+            <!-- COMPONENT: button-primary-disabled -->
+            <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center px-unit-4 py-2.5 rounded-sm bg-elevated-surface text-secondary-text border border-white/[0.04] font-body font-medium cursor-not-allowed">
+              <span class="text-label-lg" data-design-text-token="label-lg">Disabled</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. CARDS -->
+    <section id="cards" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">04 // CARDS</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">Elevated Containment</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Cards sit on #171A22 with 12px radii, hairline 8% white borders, and 24px internal padding.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-unit-6">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)]">
+          <header class="mb-unit-3">
+            <span class="font-mono text-label-sm text-primary block mb-unit-1" data-design-text-token="label-sm">ELEVATED // DISPLAY</span>
+            <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">Neural Telemetry</h3>
+          </header>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Real-time inference pipeline running across 16 distributed edge nodes with 4.2ms median latency.
+          </p>
+        </article>
+
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)] flex flex-col justify-between gap-unit-6">
+          <div>
+            <header class="mb-unit-3">
+              <span class="font-mono text-label-sm text-secondary-text block mb-unit-1" data-design-text-token="label-sm">ACTION // CLUSTER</span>
+              <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">Production Node</h3>
+            </header>
+            <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+              Configure automated failover thresholds and inspect active node allocations.
+            </p>
+          </div>
+          <footer class="pt-unit-4 border-t border-white/[0.06] flex items-center justify-end gap-unit-3">
+            <button type="button" class="px-unit-3 py-1.5 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.06] transition-colors duration-state-change">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Logs</span>
+            </button>
+            <button type="button" class="px-unit-3 py-1.5 rounded-sm bg-primary text-on-primary font-medium hover:brightness-110 transition-all duration-state-change">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Configure</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- COMPONENT: card-interactive -->
+        <a href="#cards" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="block rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)] transition-all duration-state-change ease-state-change hover:border-white/[0.2] hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+          <header class="mb-unit-3 flex items-start justify-between">
+            <div>
+              <span class="font-mono text-label-sm text-secondary-text block mb-unit-1" data-design-text-token="label-sm">INTERACTIVE // LINK</span>
+              <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">Architecture Spec</h3>
+            </div>
+            <span class="material-symbols-outlined text-secondary-text text-[20px]">arrow_outward</span>
+          </header>
+          <p class="font-body text-body-md text-secondary-text text-balance" data-design-text-token="body-md">
+            Whole-surface clickable target with border brightening on hover and keyboard focus halo.
+          </p>
+        </a>
+      </div>
+    </section>
+
+    <!-- 05. FORM ELEMENTS -->
+    <section id="forms" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">05 // FORM ELEMENTS</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">Inputs, Validation &amp; Controls</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Inputs recess into #08090D inside secondary panels, framing active focus with an Arctic Cobalt ring.
+        </p>
+      </div>
+
+      <div class="p-unit-8 rounded-md bg-secondary-background border border-white/[0.08] space-y-unit-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-unit-6">
+          <!-- COMPONENT: input-field-text -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-unit-2">
+            <span class="font-body text-label-lg text-primary-text" data-design-text-token="label-lg">Workspace name</span>
+            <input type="text" placeholder="strata-core-prod" class="w-full rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 py-2.5 text-body-md text-primary-text placeholder:text-secondary-text/60 transition-all duration-state-change focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25">
+            <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">Lowercase alphanumeric only.</span>
+          </label>
+
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-unit-2">
+            <span class="font-body text-label-lg text-primary-text" data-design-text-token="label-lg">Administrator email</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-secondary-text text-[18px] pointer-events-none">mail</span>
+              <input type="email" placeholder="architect@strata.io" class="w-full rounded-sm bg-primary-background border border-white/[0.12] pl-10 pr-unit-3 py-2.5 text-body-md text-primary-text placeholder:text-secondary-text/60 transition-all duration-state-change focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25">
+            </div>
+            <span class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">Used for hardware key alerts.</span>
+          </label>
+
+          <!-- COMPONENT: input-field-error -->
+          <label data-component-id="input-field-error" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-unit-2">
+            <span class="font-body text-label-lg text-primary-text" data-design-text-token="label-lg">API endpoint</span>
+            <input type="url" value="http://insecure-node" aria-invalid="true" class="w-full rounded-sm bg-primary-background border border-error/60 px-unit-3 py-2.5 text-body-md text-primary-text transition-all duration-state-change focus:border-error focus:outline-none focus:ring-2 focus:ring-error/25">
+            <span role="alert" class="font-body text-body-md text-error" data-design-text-token="body-md">Endpoint must use HTTPS.</span>
+          </label>
+        </div>
+
+        <!-- Secondary Form Controls (Select, Checkbox, Toggle) -->
+        <div class="pt-unit-6 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-3 gap-unit-6 items-center">
+          <label class="flex flex-col gap-unit-2">
+            <span class="font-body text-label-lg text-primary-text">Deployment region</span>
+            <select class="w-full rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 py-2.5 text-body-md text-primary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25">
+              <option>us-west-2 (Oregon)</option>
+              <option>eu-central-1 (Frankfurt)</option>
+              <option>ap-northeast-1 (Tokyo)</option>
+            </select>
+          </label>
+
+          <label class="flex items-center gap-unit-3 cursor-pointer pt-unit-4 md:pt-unit-6">
+            <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-primary-background border-white/[0.2] text-primary focus:ring-primary/40 focus:ring-offset-primary-background">
+            <span class="font-body text-body-md text-primary-text">Enforce hardware MFA on token rotation</span>
+          </label>
+
+          <div class="flex items-center justify-between p-unit-3 rounded-sm bg-primary-background border border-white/[0.08] mt-unit-2 md:mt-unit-6">
+            <span class="font-body text-body-md text-primary-text">Zero-downtime routing</span>
+            <button type="button" role="switch" aria-checked="true" aria-label="Toggle zero-downtime routing" class="w-11 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end transition-colors">
+              <span class="w-5 h-5 rounded-full bg-on-primary block"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. BORDERS & SHADOWS -->
+    <section id="elevation" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">06 // BORDERS &amp; SHADOWS</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">Hairline Strokes &amp; Ambient Depth</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Transparent white borders define structure without harsh contrast. Shadows remain wide, soft, and deeply grounded.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-unit-6">
+        <div class="p-unit-6 rounded-md bg-secondary-background border border-white/[0.06] space-y-unit-2">
+          <span class="font-mono text-label-sm text-primary block">BORDER // SUBTLE</span>
+          <div class="font-headline text-title-md text-primary-text">rgba(255, 255, 255, 0.06)</div>
+          <p class="font-body text-body-md text-secondary-text">Internal dividers and recessed panel boundaries.</p>
+        </div>
+        <div class="p-unit-6 rounded-md bg-elevated-surface border border-white/[0.08] space-y-unit-2">
+          <span class="font-mono text-label-sm text-primary block">BORDER // DEFAULT</span>
+          <div class="font-headline text-title-md text-primary-text">rgba(255, 255, 255, 0.08)</div>
+          <p class="font-body text-body-md text-secondary-text">Resting outline for elevated cards and containers.</p>
+        </div>
+        <div class="p-unit-6 rounded-md bg-elevated-surface border border-white/[0.18] space-y-unit-2 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)]">
+          <span class="font-mono text-label-sm text-primary block">ELEVATION // TIER 2</span>
+          <div class="font-headline text-title-md text-primary-text">0 12px 32px -8px</div>
+          <p class="font-body text-body-md text-secondary-text">Interactive hover border + diffused ambient shadow.</p>
+        </div>
+        <div class="p-unit-6 rounded-md bg-surface-container-high border border-primary/40 space-y-unit-2 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.8),0_0_0_1px_rgba(93,142,241,0.35)]">
+          <span class="font-mono text-label-sm text-primary block">ELEVATION // FOCUS</span>
+          <div class="font-headline text-title-md text-primary-text">Cobalt Halo + Tier 3</div>
+          <p class="font-body text-body-md text-secondary-text">Command palettes, active drawers, and focus states.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. SPACING RULES & GRID -->
+    <section id="spacing" class="space-y-unit-8 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-label-sm uppercase text-primary block mb-unit-1">07 // SPACING RULES</span>
+          <h2 class="font-headline text-headline-lg text-primary-text">8px Base Rhythm &amp; 12-Column Grid</h2>
+        </div>
+        <p class="font-body text-body-md text-secondary-text max-w-md">
+          Every margin, gutter, and padding step aligns to multiples of 8px (with a 4px half-step for micro-controls).
+        </p>
+      </div>
+
+      <div class="p-unit-6 rounded-md bg-secondary-background border border-white/[0.08] space-y-unit-4">
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-1 / 4px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-1 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-2 / 8px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-2 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-4 / 16px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-4 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-6 / 24px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-6 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-8 / 32px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-8 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-12 / 48px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-12 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-16 / 64px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-16 bg-primary rounded-xs"></div></div>
+        </div>
+        <div class="grid grid-cols-12 items-center gap-unit-4">
+          <span class="col-span-3 sm:col-span-2 font-mono text-mono-sm text-secondary-text">unit-24 / 96px</span>
+          <div class="col-span-9 sm:col-span-10"><div class="h-3 w-24 bg-primary rounded-xs"></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</body></html>

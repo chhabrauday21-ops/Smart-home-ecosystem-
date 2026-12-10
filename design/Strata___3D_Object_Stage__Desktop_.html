@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — 3D Object Stage (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="63666de049298e00===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-background': '#08090D',
+        'secondary-background': '#101218',
+        'elevated-surface': '#171A22',
+        'primary-text': '#F5F5F7',
+        'secondary-text': '#9A9DA8',
+        'arctic-cobalt': '#5D8EF1',
+        'arctic-cobalt-muted': '#002E6B',
+        'arctic-cobalt-soft': '#D8E2FF',
+        'background': '#08090D',
+        'on-background': '#F5F5F7',
+        'surface': '#101218',
+        'on-surface': '#F5F5F7',
+        'surface-container-lowest': '#08090D',
+        'surface-container-low': '#101218',
+        'surface-container': '#171A22',
+        'surface-container-high': '#1E222C',
+        'surface-container-highest': '#262B38',
+        'on-surface-variant': '#9A9DA8',
+        'primary': '#5D8EF1',
+        'on-primary': '#08090D',
+        'primary-container': '#002E6B',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#8791A1',
+        'on-secondary': '#08090D',
+        'secondary-container': '#27313E',
+        'on-secondary-container': '#D9E3F5',
+        'outline': '#797C89',
+        'outline-variant': '#2C303B',
+        'success': '#52C48A',
+        'on-success': '#052E16',
+        'warning': '#E99A28',
+        'on-warning': '#2A1700',
+        'error': '#FF897D',
+        'on-error': '#410003',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+        'unit-16': '64px',
+        'unit-24': '96px',
+        'page-margin': '48px',
+        'gutter': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .stage-vignette {
+      background: radial-gradient(ellipse 68% 64% at 52% 50%, transparent 32%, rgba(8, 9, 13, 0.72) 72%, #08090D 100%);
+    }
+  </style>
+</head>
+<body class="bg-primary-background text-primary-text font-body antialiased select-none">
+
+  <section id="object-stage" aria-label="Interactive 3D object presentation" class="relative w-full h-[680px] overflow-hidden rounded-lg bg-primary-background border border-white/[0.08] cursor-grab active:cursor-grabbing">
+    <!-- Atmospheric Directional Lighting & Ground Shadow -->
+    <div class="pointer-events-none absolute inset-0 z-0">
+      <!-- Top-left directional key light -->
+      <div class="absolute -left-24 -top-24 w-[520px] h-[520px] rounded-full bg-primary/[0.06] blur-[130px]"></div>
+      <!-- Subtle cool rim ambiance behind object -->
+      <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[340px] rounded-full bg-primary/[0.05] blur-[95px]"></div>
+    </div>
+
+    <!-- 3D Object Viewport -->
+    <div id="stage-transform" class="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-surface-enter ease-surface-enter">
+      <div class="relative w-full h-full flex items-center justify-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCUhHjvtLFZZzBqwbL2wjvRwNe-NR4LUdXzDt6eltmxLVzKmj_4gFGGU4xbMmScPbMESQLqkfMleX5jVUI0l5cZWz_MImY2NY7803x5Xv7hyCejjxoTBRJ3_i4PVgo48K25T6GEOls3a2oXc15oT4eZOhu_skBZ5340RfTNgCCZABp-SRbY6lxxYkUhC3b3OE-9FmFPf3f8kTuzhzjjfRZQbmeJGWX99BFTK3HSocoZk5e6fYH-O41AXS92Rw" alt="Strata Core-X1 precision matte obsidian and titanium compute module" draggable="false" class="w-full h-full object-cover object-center opacity-95" data-stitch-original-src="c7ddc5f97c5c77a4===../images/strata_core_3d_stage.jpg">
+        <!-- Seamless atmospheric edge integration -->
+        <div class="stage-vignette absolute inset-0"></div>
+        <!-- Grounded contact shadow -->
+        <div class="absolute bottom-[15%] left-1/2 -translate-x-1/2 w-[420px] h-10 rounded-full bg-primary-background/90 blur-2xl"></div>
+      </div>
+    </div>
+
+    <!-- Top-Left: Small Object Information Label -->
+    <div class="absolute top-unit-6 left-unit-6 z-20 pointer-events-none">
+      <div class="inline-flex flex-col gap-unit-1 px-unit-4 py-unit-3 rounded-md bg-secondary-background/65 backdrop-blur-md border border-white/[0.08]">
+        <div class="flex items-center gap-unit-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          <span class="font-mono text-label-sm uppercase text-primary">SPECIMEN // CORE-X1</span>
+        </div>
+        <h2 class="font-headline text-title-md text-primary-text">Obsidian Compute Module</h2>
+        <span class="font-mono text-mono-sm text-secondary-text">Anodized Titanium · 480 × 320 mm</span>
+      </div>
+    </div>
+
+    <!-- Top-Right: Optional Interaction Hint -->
+    <div class="absolute top-unit-6 right-unit-6 z-20 pointer-events-none">
+      <div class="inline-flex items-center gap-unit-2 px-unit-3 py-2 rounded-full bg-elevated-surface/65 backdrop-blur-md border border-white/[0.08]">
+        <span class="material-symbols-outlined text-[16px] text-secondary-text">3d_rotation</span>
+        <span class="font-mono text-label-sm text-secondary-text">Drag to orbit · Scroll to zoom</span>
+      </div>
+    </div>
+
+    <!-- Bottom-Left: Minimal Rotation Indicator -->
+    <div class="absolute bottom-unit-6 left-unit-6 z-20 pointer-events-none">
+      <div class="inline-flex items-center gap-unit-3 px-unit-3 py-2 rounded-md bg-secondary-background/65 backdrop-blur-md border border-white/[0.08]">
+        <div class="relative w-7 h-7 rounded-full border border-white/[0.14] flex items-center justify-center">
+          <div id="orbit-needle" class="w-3.5 h-0.5 bg-primary rounded-full origin-left translate-x-1/2 rotate-[42deg] transition-transform duration-state-change"></div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono text-label-sm text-secondary-text">ORBIT Y</span>
+          <span id="orbit-angle" class="font-mono text-mono-sm text-primary-text">042°</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Subtle Supporting Controls -->
+    <div class="absolute bottom-unit-6 right-unit-6 z-20">
+      <div class="inline-flex items-center gap-unit-1 p-1 rounded-md bg-elevated-surface/75 backdrop-blur-md border border-white/[0.08]">
+        <button id="btn-zoom-in" type="button" aria-label="Zoom in" class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.06] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+        </button>
+        <button id="btn-zoom-out" type="button" aria-label="Zoom out" class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.06] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+          <span class="material-symbols-outlined text-[18px]">remove</span>
+        </button>
+        <div class="w-px h-5 bg-white/[0.08] mx-unit-1"></div>
+        <button id="btn-reset" type="button" aria-label="Reset camera view" class="inline-flex items-center gap-unit-2 h-9 px-unit-3 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.06] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+          <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+          <span class="font-mono text-label-sm">RESET</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const stage = document.getElementById('object-stage');
+    const transformEl = document.getElementById('stage-transform');
+    const needleEl = document.getElementById('orbit-needle');
+    const angleEl = document.getElementById('orbit-angle');
+    let angle = 42;
+    let scale = 1;
+    let dragging = false;
+    let startX = 0;
+
+    function updateStage() {
+      transformEl.style.transform = `scale(${scale.toFixed(2)})`;
+      needleEl.style.transform = `translateX(50%) rotate(${angle}deg)`;
+      const norm = ((angle % 360) + 360) % 360;
+      angleEl.textContent = String(Math.round(norm)).padStart(3, '0') + '°';
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      startX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      angle += (e.clientX - startX) * 0.4;
+      startX = e.clientX;
+      updateStage();
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      scale = Math.min(1.25, scale + 0.08);
+      updateStage();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      scale = Math.max(0.9, scale - 0.08);
+      updateStage();
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      angle = 42;
+      scale = 1;
+      updateStage();
+    });
+  </script>
+
+
+</body></html>

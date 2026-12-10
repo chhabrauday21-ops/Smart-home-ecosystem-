@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — Data Visualization (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="63666de049298e00===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-background': '#08090D',
+        'secondary-background': '#101218',
+        'elevated-surface': '#171A22',
+        'primary-text': '#F5F5F7',
+        'secondary-text': '#9A9DA8',
+        'arctic-cobalt': '#5D8EF1',
+        'arctic-cobalt-muted': '#002E6B',
+        'arctic-cobalt-soft': '#D8E2FF',
+        'background': '#08090D',
+        'on-background': '#F5F5F7',
+        'surface': '#101218',
+        'on-surface': '#F5F5F7',
+        'surface-container-lowest': '#08090D',
+        'surface-container-low': '#101218',
+        'surface-container': '#171A22',
+        'surface-container-high': '#1E222C',
+        'surface-container-highest': '#262B38',
+        'on-surface-variant': '#9A9DA8',
+        'primary': '#5D8EF1',
+        'on-primary': '#08090D',
+        'primary-container': '#002E6B',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#8791A1',
+        'on-secondary': '#08090D',
+        'secondary-container': '#27313E',
+        'on-secondary-container': '#D9E3F5',
+        'outline': '#797C89',
+        'outline-variant': '#2C303B',
+        'success': '#52C48A',
+        'on-success': '#052E16',
+        'warning': '#E99A28',
+        'on-warning': '#2A1700',
+        'error': '#FF897D',
+        'on-error': '#410003',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+        'unit-16': '64px',
+        'unit-24': '96px',
+        'page-margin': '48px',
+        'gutter': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-background text-primary-text font-body antialiased p-unit-4 space-y-unit-4">
+
+  <!-- 1. COMPACT SUMMARY CARDS -->
+  <section aria-label="Mobile statistical summary" class="grid grid-cols-2 gap-unit-3">
+    <article class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 space-y-unit-1">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-label-sm text-secondary-text">P99 LATENCY</span>
+        <span class="font-mono text-label-sm text-success">-14%</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="font-headline text-headline-md text-primary-text tabular-nums">4.18</span>
+        <span class="font-mono text-mono-sm text-secondary-text">ms</span>
+      </div>
+    </article>
+
+    <article class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 space-y-unit-1">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-label-sm text-secondary-text">BANDWIDTH</span>
+        <span class="font-mono text-label-sm text-primary">+8.4%</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="font-headline text-headline-md text-primary-text tabular-nums">642</span>
+        <span class="font-mono text-mono-sm text-secondary-text">Gbps</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2. MOBILE LINE CHART -->
+  <section aria-label="Mobile dispatch latency chart" class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 space-y-unit-4">
+    <header class="space-y-unit-3">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-label-sm uppercase text-primary">EDGE DISPATCH</span>
+        <div role="tablist" aria-label="Time range" class="inline-flex items-center p-0.5 rounded-sm bg-primary-background border border-white/[0.08]">
+          <button type="button" class="px-2 py-1 rounded-xs font-mono text-label-sm text-secondary-text">1H</button>
+          <button type="button" class="px-2 py-1 rounded-xs font-mono text-label-sm bg-elevated-surface text-primary-text">24H</button>
+          <button type="button" class="px-2 py-1 rounded-xs font-mono text-label-sm text-secondary-text">7D</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-unit-4">
+        <span class="inline-flex items-center gap-1.5 font-mono text-label-sm text-primary-text">
+          <span class="w-2.5 h-0.5 bg-primary"></span> Dispatch
+        </span>
+        <span class="inline-flex items-center gap-1.5 font-mono text-label-sm text-secondary-text">
+          <span class="w-2.5 h-0.5 border-t border-dashed border-secondary-text"></span> SLA (6.0ms)
+        </span>
+      </div>
+    </header>
+
+    <div class="relative h-44 w-full">
+      <svg viewBox="0 0 326 170" class="w-full h-full overflow-visible" role="img" aria-label="Mobile line chart">
+        <defs>
+          <linearGradient id="mobile-area-cobalt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5D8EF1" stop-opacity="0.22"></stop>
+            <stop offset="100%" stop-color="#5D8EF1" stop-opacity="0.0"></stop>
+          </linearGradient>
+        </defs>
+
+        <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+          <line x1="34" y1="20" x2="320" y2="20"></line>
+          <line x1="34" y1="62" x2="320" y2="62"></line>
+          <line x1="34" y1="104" x2="320" y2="104"></line>
+          <line x1="34" y1="146" x2="320" y2="146"></line>
+        </g>
+        <g class="font-mono text-[10px]" fill="#9A9DA8">
+          <text x="0" y="24">8ms</text>
+          <text x="0" y="66">6ms</text>
+          <text x="0" y="108">4ms</text>
+          <text x="0" y="150">0ms</text>
+        </g>
+
+        <line x1="34" y1="62" x2="320" y2="62" stroke="#9A9DA8" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"></line>
+        <path d="M 34 102 C 80 96, 110 86, 150 92 C 190 98, 220 74, 254 80 C 280 86, 300 94, 320 90 L 320 146 L 34 146 Z" fill="url(#mobile-area-cobalt)"></path>
+        <path d="M 34 102 C 80 96, 110 86, 150 92 C 190 98, 220 74, 254 80 C 280 86, 300 94, 320 90" fill="none" stroke="#5D8EF1" stroke-width="2"></path>
+
+        <line x1="254" y1="20" x2="254" y2="146" stroke="rgba(93,142,241,0.35)" stroke-width="1" stroke-dasharray="3 3"></line>
+        <circle cx="254" cy="80" r="4" fill="#5D8EF1" stroke="#08090D" stroke-width="2"></circle>
+
+        <g class="font-mono text-[10px]" fill="#9A9DA8" text-anchor="middle">
+          <text x="48" y="164">00:00</text>
+          <text x="150" y="164">08:00</text>
+          <text x="254" y="164" fill="#F5F5F7">16:00</text>
+          <text x="310" y="164">24:00</text>
+        </g>
+      </svg>
+
+      <!-- Mobile Tooltip -->
+      <div class="absolute top-1 right-2 rounded-sm bg-primary-background/95 border border-white/[0.14] px-2.5 py-1 shadow-lg">
+        <span class="font-mono text-label-sm text-secondary-text">16:00 · </span>
+        <span class="font-mono text-mono-sm text-primary-text">4.82ms</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MOBILE BAR CHART -->
+  <section aria-label="Mobile regional throughput bar chart" class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 space-y-unit-4">
+    <header class="flex items-center justify-between">
+      <span class="font-mono text-label-sm uppercase text-primary">REGIONAL LOAD</span>
+      <span class="font-mono text-mono-sm text-primary-text">EU-C1: 92%</span>
+    </header>
+    <svg viewBox="0 0 326 130" class="w-full h-32 overflow-visible" role="img" aria-label="Mobile bar chart">
+      <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+        <line x1="0" y1="18" x2="326" y2="18"></line>
+        <line x1="0" y1="60" x2="326" y2="60"></line>
+        <line x1="0" y1="102" x2="326" y2="102"></line>
+      </g>
+      <rect x="14" y="18" width="28" height="84" rx="4" fill="#262B38"></rect>
+      <rect x="14" y="30" width="28" height="72" rx="4" fill="#5D8EF1"></rect>
+      <text x="28" y="120" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[10px]">US-W</text>
+
+      <rect x="78" y="18" width="28" height="84" rx="4" fill="#262B38"></rect>
+      <rect x="78" y="38" width="28" height="64" rx="4" fill="#5D8EF1"></rect>
+      <text x="92" y="120" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[10px]">US-E</text>
+
+      <rect x="142" y="18" width="28" height="84" rx="4" fill="#262B38"></rect>
+      <rect x="142" y="24" width="28" height="78" rx="4" fill="#82AAFF"></rect>
+      <text x="156" y="120" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[10px]">EU-C</text>
+
+      <rect x="206" y="18" width="28" height="84" rx="4" fill="#262B38"></rect>
+      <rect x="206" y="48" width="28" height="54" rx="4" fill="#5D8EF1"></rect>
+      <text x="220" y="120" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[10px]">EU-W</text>
+
+      <rect x="270" y="18" width="28" height="84" rx="4" fill="#262B38"></rect>
+      <rect x="270" y="42" width="28" height="60" rx="4" fill="#5D8EF1"></rect>
+      <text x="284" y="120" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[10px]">AP-N</text>
+    </svg>
+  </section>
+
+  <!-- 4. MOBILE CIRCULAR PROGRESS -->
+  <section aria-label="Mobile memory utilization" class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 flex items-center gap-unit-4">
+    <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+      <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="84.6 percent utilization">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#262B38" stroke-width="10"></circle>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#5D8EF1" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="45" stroke-linecap="round"></circle>
+      </svg>
+      <span class="absolute font-headline text-title-md text-primary-text tabular-nums">84.6%</span>
+    </div>
+    <div class="flex-1 space-y-unit-2">
+      <span class="font-mono text-label-sm uppercase text-primary block">ENCLAVE POOL</span>
+      <div class="flex items-center justify-between">
+        <span class="font-body text-body-md text-secondary-text">Compute</span>
+        <span class="font-mono text-mono-sm text-primary-text">73.8%</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-body text-body-md text-secondary-text">Buffer</span>
+        <span class="font-mono text-mono-sm text-primary-text">10.8%</span>
+      </div>
+    </div>
+  </section>
+
+
+
+</body></html>

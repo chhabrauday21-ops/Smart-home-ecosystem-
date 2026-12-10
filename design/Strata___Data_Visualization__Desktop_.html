@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — Data Visualization (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="63666de049298e00===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-background': '#08090D',
+        'secondary-background': '#101218',
+        'elevated-surface': '#171A22',
+        'primary-text': '#F5F5F7',
+        'secondary-text': '#9A9DA8',
+        'arctic-cobalt': '#5D8EF1',
+        'arctic-cobalt-muted': '#002E6B',
+        'arctic-cobalt-soft': '#D8E2FF',
+        'background': '#08090D',
+        'on-background': '#F5F5F7',
+        'surface': '#101218',
+        'on-surface': '#F5F5F7',
+        'surface-container-lowest': '#08090D',
+        'surface-container-low': '#101218',
+        'surface-container': '#171A22',
+        'surface-container-high': '#1E222C',
+        'surface-container-highest': '#262B38',
+        'on-surface-variant': '#9A9DA8',
+        'primary': '#5D8EF1',
+        'on-primary': '#08090D',
+        'primary-container': '#002E6B',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#8791A1',
+        'on-secondary': '#08090D',
+        'secondary-container': '#27313E',
+        'on-secondary-container': '#D9E3F5',
+        'outline': '#797C89',
+        'outline-variant': '#2C303B',
+        'success': '#52C48A',
+        'on-success': '#052E16',
+        'warning': '#E99A28',
+        'on-warning': '#2A1700',
+        'error': '#FF897D',
+        'on-error': '#410003',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+        'unit-16': '64px',
+        'unit-24': '96px',
+        'page-margin': '48px',
+        'gutter': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-background text-primary-text font-body antialiased p-unit-6 space-y-unit-6">
+
+  <!-- 1. STATISTICAL SUMMARY CARDS -->
+  <section aria-label="Statistical summary" class="grid grid-cols-3 gap-unit-6">
+    <article class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 flex flex-col justify-between gap-unit-3">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-label-sm uppercase text-secondary-text">P99 DISPATCH LATENCY</span>
+        <span class="font-mono text-label-sm text-success bg-success/10 border border-success/25 px-2 py-0.5 rounded-full">-14.2%</span>
+      </div>
+      <div class="flex items-baseline gap-unit-2">
+        <span class="font-headline text-display-md text-primary-text tabular-nums">4.18</span>
+        <span class="font-mono text-mono-sm text-secondary-text">ms</span>
+      </div>
+      <span class="font-body text-body-md text-secondary-text">vs. 4.87ms rolling 24h baseline</span>
+    </article>
+
+    <article class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 flex flex-col justify-between gap-unit-3">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-label-sm uppercase text-secondary-text">FABRIC THROUGHPUT</span>
+        <span class="font-mono text-label-sm text-primary bg-primary/10 border border-primary/25 px-2 py-0.5 rounded-full">+8.4%</span>
+      </div>
+      <div class="flex items-baseline gap-unit-2">
+        <span class="font-headline text-display-md text-primary-text tabular-nums">642.8</span>
+        <span class="font-mono text-mono-sm text-secondary-text">Gbps</span>
+      </div>
+      <span class="font-body text-body-md text-secondary-text">Peak sustained optical mesh load</span>
+    </article>
+
+    <article class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 flex flex-col justify-between gap-unit-3">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-label-sm uppercase text-secondary-text">ENCLAVE ATTESTATIONS</span>
+        <span class="font-mono text-label-sm text-success bg-success/10 border border-success/25 px-2 py-0.5 rounded-full">99.99%</span>
+      </div>
+      <div class="flex items-baseline gap-unit-2">
+        <span class="font-headline text-display-md text-primary-text tabular-nums">1.48M</span>
+        <span class="font-mono text-mono-sm text-secondary-text">req/min</span>
+      </div>
+      <span class="font-body text-body-md text-secondary-text">Zero cryptographic verification faults</span>
+    </article>
+  </section>
+
+  <!-- 2. LINE CHART (Full Width with Time-Range Selectors, Legend, Gridlines, Data Labels, Tooltip) -->
+  <section aria-label="Dispatch latency line chart" class="rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 space-y-unit-6">
+    <header class="flex flex-wrap items-center justify-between gap-unit-4">
+      <div class="space-y-unit-1">
+        <span class="font-mono text-label-sm uppercase text-primary block">TELEMETRY // SERIES COMPARISON</span>
+        <h2 class="font-headline text-headline-md text-primary-text">Edge Dispatch Latency vs. SLA Ceiling</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-unit-6">
+        <!-- Chart Legend -->
+        <div class="flex items-center gap-unit-4">
+          <div class="inline-flex items-center gap-unit-2">
+            <span class="w-3 h-0.5 rounded-full bg-primary"></span>
+            <span class="font-mono text-label-sm text-primary-text">Edge Dispatch (ms)</span>
+          </div>
+          <div class="inline-flex items-center gap-unit-2">
+            <span class="w-3 h-0.5 border-t border-dashed border-secondary-text"></span>
+            <span class="font-mono text-label-sm text-secondary-text">SLA Ceiling (6.0ms)</span>
+          </div>
+        </div>
+
+        <!-- Time-Range Selector -->
+        <div role="tablist" aria-label="Time range" class="inline-flex items-center p-1 rounded-sm bg-primary-background border border-white/[0.08]">
+          <button type="button" role="tab" aria-selected="false" data-range="1H" class="range-btn px-unit-3 py-1 rounded-xs font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors">1H</button>
+          <button type="button" role="tab" aria-selected="true" data-range="24H" class="range-btn px-unit-3 py-1 rounded-xs font-mono text-label-sm bg-elevated-surface text-primary-text border border-white/[0.1]">24H</button>
+          <button type="button" role="tab" aria-selected="false" data-range="7D" class="range-btn px-unit-3 py-1 rounded-xs font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors">7D</button>
+          <button type="button" role="tab" aria-selected="false" data-range="30D" class="range-btn px-unit-3 py-1 rounded-xs font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors">30D</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Line Chart Canvas -->
+    <div class="relative h-64 w-full">
+      <svg viewBox="0 0 1080 240" class="w-full h-full overflow-visible" role="img" aria-label="Line chart of edge dispatch latency over 24 hours">
+        <defs>
+          <linearGradient id="area-cobalt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5D8EF1" stop-opacity="0.22"></stop>
+            <stop offset="100%" stop-color="#5D8EF1" stop-opacity="0.0"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Muted Horizontal Gridlines + Y-Axis Data Labels -->
+        <g class="font-mono text-[11px]" fill="#9A9DA8">
+          <line x1="48" y1="24" x2="1060" y2="24" stroke="rgba(255,255,255,0.06)" stroke-width="1"></line>
+          <text x="0" y="28">8.0ms</text>
+
+          <line x1="48" y1="74" x2="1060" y2="74" stroke="rgba(255,255,255,0.06)" stroke-width="1"></line>
+          <text x="0" y="78">6.0ms</text>
+
+          <line x1="48" y1="124" x2="1060" y2="124" stroke="rgba(255,255,255,0.06)" stroke-width="1"></line>
+          <text x="0" y="128">4.0ms</text>
+
+          <line x1="48" y1="174" x2="1060" y2="174" stroke="rgba(255,255,255,0.06)" stroke-width="1"></line>
+          <text x="0" y="178">2.0ms</text>
+
+          <line x1="48" y1="214" x2="1060" y2="214" stroke="rgba(255,255,255,0.08)" stroke-width="1"></line>
+          <text x="0" y="218">0.0ms</text>
+        </g>
+
+        <!-- Secondary Baseline Series (Dashed SLA Ceiling) -->
+        <line x1="48" y1="74" x2="1060" y2="74" stroke="#9A9DA8" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.55"></line>
+
+        <!-- Primary Series Area Fill -->
+        <path id="line-area" d="M 48 134 C 140 132, 190 110, 260 116 C 340 122, 410 144, 490 130 C 560 118, 620 96, 690 104 C 760 112, 820 138, 900 126 C 960 118, 1015 112, 1060 116 L 1060 214 L 48 214 Z" fill="url(#area-cobalt)"></path>
+
+        <!-- Primary Series Stroke -->
+        <path id="line-stroke" d="M 48 134 C 140 132, 190 110, 260 116 C 340 122, 410 144, 490 130 C 560 118, 620 96, 690 104 C 760 112, 820 138, 900 126 C 960 118, 1015 112, 1060 116" fill="none" stroke="#5D8EF1" stroke-width="2.5" stroke-linecap="round"></path>
+
+        <!-- Active Data Point Vertical Guide + Node -->
+        <line x1="690" y1="24" x2="690" y2="214" stroke="rgba(93,142,241,0.35)" stroke-width="1" stroke-dasharray="3 3"></line>
+        <circle cx="690" cy="104" r="6" fill="#5D8EF1" opacity="0.25"></circle>
+        <circle cx="690" cy="104" r="4" fill="#5D8EF1" stroke="#08090D" stroke-width="2"></circle>
+
+        <!-- Peak Data Label -->
+        <text x="690" y="90" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">4.82ms</text>
+
+        <!-- X-Axis Time Labels -->
+        <g class="font-mono text-[11px]" fill="#9A9DA8" text-anchor="middle">
+          <text x="68" y="236">00:00</text>
+          <text x="260" y="236">04:00</text>
+          <text x="490" y="236">08:00</text>
+          <text x="690" y="236" fill="#F5F5F7">12:00</text>
+          <text x="900" y="236">16:00</text>
+          <text x="1044" y="236">20:00</text>
+        </g>
+      </svg>
+
+      <!-- Floating Tooltip -->
+      <div class="absolute top-4 left-[64%] -translate-x-1/2 pointer-events-none rounded-sm bg-primary-background/95 backdrop-blur-md border border-white/[0.14] px-unit-3 py-2 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.85)] space-y-1">
+        <span class="font-mono text-label-sm text-secondary-text block">12:00 UTC</span>
+        <div class="flex items-center justify-between gap-unit-4">
+          <span class="inline-flex items-center gap-1.5 font-body text-body-md text-primary-text">
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+            Dispatch
+          </span>
+          <span class="font-mono text-mono-sm text-primary-text">4.82ms</span>
+        </div>
+        <div class="flex items-center justify-between gap-unit-4">
+          <span class="inline-flex items-center gap-1.5 font-body text-body-md text-secondary-text">
+            <span class="w-2 h-2 rounded-full bg-secondary-text"></span>
+            SLA Limit
+          </span>
+          <span class="font-mono text-mono-sm text-secondary-text">6.00ms</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BAR CHART + 4. CIRCULAR PROGRESS VISUALIZATION -->
+  <div class="grid grid-cols-12 gap-unit-6">
+
+    <!-- Bar Chart (7 cols) -->
+    <section aria-label="Regional throughput bar chart" class="col-span-12 lg:col-span-7 rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 space-y-unit-6">
+      <header class="flex flex-wrap items-center justify-between gap-unit-4">
+        <div class="space-y-unit-1">
+          <span class="font-mono text-label-sm uppercase text-primary block">THROUGHPUT // REGIONAL</span>
+          <h2 class="font-headline text-title-lg text-primary-text">Cluster Bandwidth Allocation</h2>
+        </div>
+        <div class="flex items-center gap-unit-4">
+          <div class="inline-flex items-center gap-unit-2">
+            <span class="w-2.5 h-2.5 rounded-xs bg-primary"></span>
+            <span class="font-mono text-label-sm text-primary-text">Active</span>
+          </div>
+          <div class="inline-flex items-center gap-unit-2">
+            <span class="w-2.5 h-2.5 rounded-xs bg-surface-container-highest"></span>
+            <span class="font-mono text-label-sm text-secondary-text">Capacity</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="relative h-56 w-full">
+        <svg viewBox="0 0 600 210" class="w-full h-full overflow-visible" role="img" aria-label="Bar chart of regional cluster bandwidth">
+          <!-- Gridlines -->
+          <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+            <line x1="40" y1="20" x2="588" y2="20"></line>
+            <line x1="40" y1="65" x2="588" y2="65"></line>
+            <line x1="40" y1="110" x2="588" y2="110"></line>
+            <line x1="40" y1="155" x2="588" y2="155"></line>
+          </g>
+          <g class="font-mono text-[11px]" fill="#9A9DA8">
+            <text x="0" y="24">100%</text>
+            <text x="6" y="69">75%</text>
+            <text x="6" y="114">50%</text>
+            <text x="6" y="159">25%</text>
+          </g>
+
+          <!-- Bars (Capacity Track + Active Fill + Data Labels) -->
+          <!-- US-W2 -->
+          <rect x="72" y="20" width="38" height="155" rx="4" fill="#262B38"></rect>
+          <rect x="72" y="42" width="38" height="133" rx="4" fill="#5D8EF1"></rect>
+          <text x="91" y="34" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">86%</text>
+          <text x="91" y="196" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[11px]">US-W2</text>
+
+          <!-- US-E1 -->
+          <rect x="160" y="20" width="38" height="155" rx="4" fill="#262B38"></rect>
+          <rect x="160" y="54" width="38" height="121" rx="4" fill="#5D8EF1"></rect>
+          <text x="179" y="46" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">78%</text>
+          <text x="179" y="196" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[11px]">US-E1</text>
+
+          <!-- EU-C1 (Highlighted Bar) -->
+          <rect x="248" y="20" width="38" height="155" rx="4" fill="#262B38"></rect>
+          <rect x="248" y="32" width="38" height="143" rx="4" fill="#82AAFF"></rect>
+          <text x="267" y="196" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">EU-C1</text>
+
+          <!-- EU-W2 -->
+          <rect x="336" y="20" width="38" height="155" rx="4" fill="#262B38"></rect>
+          <rect x="336" y="72" width="38" height="103" rx="4" fill="#5D8EF1"></rect>
+          <text x="355" y="64" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">66%</text>
+          <text x="355" y="196" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[11px]">EU-W2</text>
+
+          <!-- AP-NE1 -->
+          <rect x="424" y="20" width="38" height="155" rx="4" fill="#262B38"></rect>
+          <rect x="424" y="62" width="38" height="113" rx="4" fill="#5D8EF1"></rect>
+          <text x="443" y="54" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">73%</text>
+          <text x="443" y="196" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[11px]">AP-NE1</text>
+
+          <!-- AP-SE1 -->
+          <rect x="512" y="20" width="38" height="155" rx="4" fill="#262B38"></rect>
+          <rect x="512" y="88" width="38" height="87" rx="4" fill="#5D8EF1"></rect>
+          <text x="531" y="80" text-anchor="middle" fill="#F5F5F7" class="font-mono text-[11px]">56%</text>
+          <text x="531" y="196" text-anchor="middle" fill="#9A9DA8" class="font-mono text-[11px]">AP-SE1</text>
+        </svg>
+
+        <!-- Bar Tooltip -->
+        <div class="absolute top-0 left-[44%] -translate-x-1/2 pointer-events-none rounded-sm bg-primary-background/95 backdrop-blur-md border border-white/[0.14] px-unit-3 py-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.85)] flex items-center gap-unit-3">
+          <span class="font-mono text-label-sm text-primary">EU-C1</span>
+          <span class="font-mono text-mono-sm text-primary-text">92.4% (148 Gbps)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Circular Progress Visualization (5 cols) -->
+    <section aria-label="Circular capacity visualization" class="col-span-12 lg:col-span-5 rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 flex flex-col justify-between gap-unit-6">
+      <header class="space-y-unit-1">
+        <span class="font-mono text-label-sm uppercase text-primary block">CAPACITY // ENCLAVE POOL</span>
+        <h2 class="font-headline text-title-lg text-primary-text">Global Memory Utilization</h2>
+      </header>
+
+      <div class="flex items-center justify-center py-unit-2">
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90" role="img" aria-label="84.6 percent memory utilization">
+            <!-- Track -->
+            <circle cx="90" cy="90" r="72" fill="none" stroke="#262B38" stroke-width="12"></circle>
+            <!-- Secondary Reserved Arc -->
+            <circle cx="90" cy="90" r="72" fill="none" stroke="#52C48A" stroke-width="12" stroke-dasharray="452.4" stroke-dashoffset="70" stroke-linecap="round" opacity="0.35"></circle>
+            <!-- Primary Allocated Arc (84.6% -> ~382.7 of 452.4) -->
+            <circle cx="90" cy="90" r="72" fill="none" stroke="#5D8EF1" stroke-width="12" stroke-dasharray="452.4" stroke-dashoffset="118" stroke-linecap="round"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="font-headline text-headline-lg text-primary-text tabular-nums">84.6%</span>
+            <span class="font-mono text-label-sm text-secondary-text">ALLOCATED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend Breakdown -->
+      <div class="space-y-unit-2 pt-unit-4 border-t border-white/[0.06]">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-unit-2 font-body text-body-md text-secondary-text">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+            Active Compute
+          </span>
+          <span class="font-mono text-mono-sm text-primary-text">73.8% (1.18 PB)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-unit-2 font-body text-body-md text-secondary-text">
+            <span class="w-2.5 h-2.5 rounded-full bg-success/70"></span>
+            Failover Buffer
+          </span>
+          <span class="font-mono text-mono-sm text-primary-text">10.8% (172 TB)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-unit-2 font-body text-body-md text-secondary-text">
+            <span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+            Available Headroom
+          </span>
+          <span class="font-mono text-mono-sm text-secondary-text">15.4% (246 TB)</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const rangeButtons = document.querySelectorAll('.range-btn');
+    rangeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rangeButtons.forEach((b) => {
+          b.setAttribute('aria-selected', 'false');
+          b.className = 'range-btn px-unit-3 py-1 rounded-xs font-mono text-label-sm text-secondary-text hover:text-primary-text transition-colors';
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.className = 'range-btn px-unit-3 py-1 rounded-xs font-mono text-label-sm bg-elevated-surface text-primary-text border border-white/[0.1]';
+      });
+    });
+  </script>
+
+
+</body></html>

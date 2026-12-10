@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — Feature Card Collection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="63666de049298e00===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-background': '#08090D',
+        'secondary-background': '#101218',
+        'elevated-surface': '#171A22',
+        'primary-text': '#F5F5F7',
+        'secondary-text': '#9A9DA8',
+        'arctic-cobalt': '#5D8EF1',
+        'arctic-cobalt-muted': '#002E6B',
+        'arctic-cobalt-soft': '#D8E2FF',
+        'background': '#08090D',
+        'on-background': '#F5F5F7',
+        'surface': '#101218',
+        'on-surface': '#F5F5F7',
+        'surface-container-lowest': '#08090D',
+        'surface-container-low': '#101218',
+        'surface-container': '#171A22',
+        'surface-container-high': '#1E222C',
+        'surface-container-highest': '#262B38',
+        'on-surface-variant': '#9A9DA8',
+        'primary': '#5D8EF1',
+        'on-primary': '#08090D',
+        'primary-container': '#002E6B',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#8791A1',
+        'on-secondary': '#08090D',
+        'secondary-container': '#27313E',
+        'on-secondary-container': '#D9E3F5',
+        'outline': '#797C89',
+        'outline-variant': '#2C303B',
+        'success': '#52C48A',
+        'on-success': '#052E16',
+        'warning': '#E99A28',
+        'on-warning': '#2A1700',
+        'error': '#FF897D',
+        'on-error': '#410003',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+        'unit-16': '64px',
+        'unit-24': '96px',
+        'page-margin': '48px',
+        'gutter': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @keyframes signal-pulse {
+      0%, 100% { opacity: 0.45; transform: scaleY(0.7); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+    .signal-bar {
+      animation: signal-pulse 2.4s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+  </style>
+</head>
+<body class="bg-primary-background text-primary-text font-body antialiased p-unit-6">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-unit-6">
+
+    <!-- 1. LARGE HIGHLIGHTED FEATURE CARD (2-col span) -->
+    <article data-component-id="feature-card-highlighted" data-component-type="card" data-component-variant="highlighted" class="group relative md:col-span-2 rounded-md bg-elevated-surface border border-white/[0.1] p-unit-8 overflow-hidden transition-all duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.8)] flex flex-col justify-between gap-unit-8">
+      <!-- Subtle top-right atmospheric illumination -->
+      <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-primary/[0.08] blur-[80px] transition-opacity duration-surface-enter group-hover:opacity-100 opacity-75"></div>
+
+      <div class="relative z-10 flex items-start justify-between gap-unit-4">
+        <div class="space-y-unit-2">
+          <div class="inline-flex items-center gap-unit-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            <span class="font-mono text-label-sm uppercase text-primary" data-design-text-token="label-sm">01 // HIGHLIGHTED · CORE ENGINE</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-primary-text" data-design-text-token="headline-md">
+            Deterministic Edge Orchestration
+          </h2>
+          <p class="font-body text-body-md text-secondary-text max-w-lg" data-design-text-token="body-md">
+            Route compute payloads across globally distributed silicon enclaves with hardware-enforced latency ceilings and zero cold-start jitter.
+          </p>
+        </div>
+
+        <!-- Minimal Animated Signal Visual -->
+        <div class="hidden sm:flex items-end gap-1 h-10 px-unit-3 py-2 rounded-sm bg-primary-background border border-white/[0.06]" aria-hidden="true">
+          <span class="signal-bar w-1 h-3 rounded-xs bg-primary/50" style="animation-delay: 0ms;"></span>
+          <span class="signal-bar w-1 h-5 rounded-xs bg-primary/75" style="animation-delay: 200ms;"></span>
+          <span class="signal-bar w-1 h-6 rounded-xs bg-primary" style="animation-delay: 400ms;"></span>
+          <span class="signal-bar w-1 h-4 rounded-xs bg-primary/80" style="animation-delay: 600ms;"></span>
+          <span class="signal-bar w-1 h-6 rounded-xs bg-primary" style="animation-delay: 800ms;"></span>
+        </div>
+      </div>
+
+      <footer class="relative z-10 pt-unit-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-unit-4">
+        <div class="flex items-baseline gap-unit-3">
+          <span class="font-headline text-title-lg text-primary-text">4.2ms</span>
+          <span class="font-mono text-label-sm text-secondary-text">P99 GLOBAL DISPATCH</span>
+        </div>
+        <span class="inline-flex items-center gap-unit-2 font-body text-label-lg text-primary group-hover:translate-x-0.5 transition-transform duration-state-change">
+          <span>Explore topology</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </span>
+      </footer>
+    </article>
+
+    <!-- 2. STANDARD FEATURE CARD -->
+    <article data-component-id="feature-card-standard" data-component-type="card" data-component-variant="standard" class="group rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 transition-all duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:border-white/[0.2] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.75)] flex flex-col justify-between gap-unit-6">
+      <div class="space-y-unit-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-label-sm uppercase text-secondary-text" data-design-text-token="label-sm">02 // STANDARD</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary-text group-hover:text-primary transition-colors duration-state-change">arrow_outward</span>
+        </div>
+        <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">
+          Hardware Enclave Isolation
+        </h3>
+        <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+          Cryptographic memory partitioning ensures zero cross-tenant leakage at full line-rate throughput.
+        </p>
+      </div>
+      <div class="pt-unit-3 border-t border-white/[0.06] flex items-center justify-between">
+        <span class="font-mono text-mono-sm text-secondary-text">AES-256-GCM</span>
+        <span class="font-mono text-label-sm text-primary">VERIFIED</span>
+      </div>
+    </article>
+
+    <!-- 3. ICON-BASED CARD -->
+    <article data-component-id="feature-card-icon" data-component-type="card" data-component-variant="icon" class="group rounded-md bg-elevated-surface border border-white/[0.08] p-unit-6 transition-all duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.75)] flex flex-col justify-between gap-unit-6">
+      <div class="space-y-unit-4">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-sm bg-primary-background border border-white/[0.08] flex items-center justify-center text-secondary-text group-hover:text-primary group-hover:border-primary/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">shield_lock</span>
+          </div>
+          <span class="font-mono text-label-sm uppercase text-secondary-text" data-design-text-token="label-sm">03 // ICON</span>
+        </div>
+        <div class="space-y-unit-2">
+          <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">
+            Zero-Trust Attestation
+          </h3>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Continuous silicon-level verification signs every workload before execution begins.
+          </p>
+        </div>
+      </div>
+      <span class="font-mono text-label-sm text-secondary-text group-hover:text-primary-text transition-colors duration-state-change">
+        TPM 2.0 // HARDWARE ROOT
+      </span>
+    </article>
+
+    <!-- 4. IMAGE-BASED CARD (2-col span) -->
+    <article data-component-id="feature-card-image" data-component-type="card" data-component-variant="image" class="group md:col-span-2 rounded-md bg-elevated-surface border border-white/[0.08] overflow-hidden transition-all duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:border-white/[0.2] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.75)] grid grid-cols-1 sm:grid-cols-12">
+      <div class="sm:col-span-5 relative h-48 sm:h-auto overflow-hidden bg-primary-background">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAe8fjef9fRB3HWOmesP77KQ1vxYgbyiyTo2jT1-6czYpKkRP6iMD8HhzpxgIUHWdwBypWUkMPI6HRRgw20vmmfLm7kCj1y5qmh6fKC2-w8_Y2C8J_NNEvbVUllx67Hbfb3MJo74U4HV-BQMS1f97t8vkU3Lg1EPYRMpnivyXhf5uppHPD9aIut3bMAC-tNZkuiB1f5M5kell9x5gmofJ4x6bgUlm1X_fmEOogaI47RFdwCC9DnuL9fxw" alt="Optical waveguide glass channels with restrained cool blue light refraction" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="b9f28cfc26a29e05===../images/card_fiber_optics.jpg">
+        <div class="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent via-transparent to-elevated-surface"></div>
+      </div>
+      <div class="sm:col-span-7 p-unit-6 flex flex-col justify-between gap-unit-4">
+        <div class="space-y-unit-2">
+          <span class="font-mono text-label-sm uppercase text-primary block" data-design-text-token="label-sm">04 // IMAGE · OPTICAL FABRIC</span>
+          <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">
+            Photonic Interconnect Mesh
+          </h3>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Direct optical switching bypasses legacy copper bottlenecks, sustaining 800Gbps fabric bandwidth across regional clusters.
+          </p>
+        </div>
+        <div class="flex items-center justify-between pt-unit-3 border-t border-white/[0.06]">
+          <span class="font-mono text-mono-sm text-secondary-text">800 GBPS FABRIC</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary-text group-hover:text-primary transition-colors">arrow_forward</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. HORIZONTAL INFORMATION CARD (Full 3-col span) -->
+    <article data-component-id="feature-card-horizontal" data-component-type="card" data-component-variant="horizontal" class="group md:col-span-3 rounded-md bg-secondary-background border border-white/[0.08] p-unit-6 transition-all duration-surface-enter ease-surface-enter hover:border-white/[0.18] hover:bg-elevated-surface/80 flex flex-col lg:flex-row lg:items-center justify-between gap-unit-6">
+      <div class="space-y-unit-2 max-w-xl">
+        <span class="font-mono text-label-sm uppercase text-primary block" data-design-text-token="label-sm">05 // HORIZONTAL · TELEMETRY PIPELINE</span>
+        <h3 class="font-headline text-title-lg text-primary-text" data-design-text-token="title-lg">
+          Unified Observability &amp; Audit Stream
+        </h3>
+        <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+          Stream structured kernel events, power draw metrics, and enclave attestations directly to your existing SIEM or Prometheus endpoints.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-unit-4">
+        <div class="px-unit-4 py-2.5 rounded-sm bg-primary-background border border-white/[0.08]">
+          <span class="font-mono text-label-sm text-secondary-text block">UPTIME SLA</span>
+          <span class="font-headline text-title-md text-primary-text">99.99%</span>
+        </div>
+        <div class="px-unit-4 py-2.5 rounded-sm bg-primary-background border border-white/[0.08]">
+          <span class="font-mono text-label-sm text-secondary-text block">INGESTION</span>
+          <span class="font-headline text-title-md text-primary-text">1.2M evt/s</span>
+        </div>
+        <button type="button" class="inline-flex items-center justify-center gap-unit-2 h-11 px-unit-4 rounded-sm bg-elevated-surface text-primary-text border border-white/[0.12] font-body text-label-lg font-medium transition-all duration-state-change group-hover:border-primary/50 hover:bg-primary hover:text-on-primary">
+          <span>View spec</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </article>
+
+  </div>
+
+
+
+</body></html>

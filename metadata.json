@@ -1,0 +1,6 @@
+{
+  "name": "STRATA — Deterministic Spatial Compute",
+  "description": "Deterministic spatial orchestration and zero-jitter optical compute infrastructure with real-time edge telemetry and hardware enclave isolation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

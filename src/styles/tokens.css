@@ -1,0 +1,138 @@
+@theme {
+  --color-primary-background: #08090D;
+  --color-secondary-background: #101218;
+  --color-elevated-surface: #171A22;
+  --color-primary-text: #F5F5F7;
+  --color-secondary-text: #9A9DA8;
+  --color-arctic-cobalt: #46B980;
+  --color-arctic-cobalt-muted: #123826;
+  --color-arctic-cobalt-soft: #CEF2DF;
+  --color-background: #08090D;
+  --color-on-background: #F5F5F7;
+  --color-surface: #101218;
+  --color-on-surface: #F5F5F7;
+  --color-surface-container-lowest: #08090D;
+  --color-surface-container-low: #101218;
+  --color-surface-container: #171A22;
+  --color-surface-container-high: #1E222C;
+  --color-surface-container-highest: #262B38;
+  --color-on-surface-variant: #9A9DA8;
+  --color-primary: #46B980;
+  --color-on-primary: #061910;
+  --color-primary-container: #123826;
+  --color-on-primary-container: #CEF2DF;
+  --color-secondary: #8B93A0;
+  --color-on-secondary: #08090D;
+  --color-secondary-container: #242933;
+  --color-on-secondary-container: #D8DCE3;
+  --color-outline: #797C89;
+  --color-outline-variant: #2C303B;
+  --color-success: #52C48A;
+  --color-on-success: #052E16;
+  --color-warning: #E99A28;
+  --color-on-warning: #2A1700;
+  --color-error: #FF897D;
+  --color-on-error: #410003;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+
+  --font-display: "Outfit", sans-serif;
+  --font-headline: "Outfit", sans-serif;
+  --font-title: "Outfit", sans-serif;
+  --font-body: "Ubuntu", sans-serif;
+  --font-label: "Spline Sans Mono", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --spacing-unit-1: 4px;
+  --spacing-unit-2: 8px;
+  --spacing-unit-3: 12px;
+  --spacing-unit-4: 16px;
+  --spacing-unit-5: 20px;
+  --spacing-unit-6: 24px;
+  --spacing-unit-8: 32px;
+  --spacing-unit-12: 48px;
+  --spacing-unit-16: 64px;
+  --spacing-unit-24: 96px;
+  --spacing-page-margin: 48px;
+  --spacing-gutter: 24px;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-DEFAULT: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --text-display-lg: clamp(2.35rem, 3.2vw + 0.75rem, 3.5rem);
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: clamp(1.875rem, 6.4vw, 2.25rem);
+  --text-display-lg-mobile--line-height: 1.15;
+  --text-display-lg-mobile--letter-spacing: -0.025em;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-display-md: clamp(1.85rem, 2.1vw + 0.65rem, 2.5rem);
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.025em;
+  --text-display-md--font-weight: 700;
+
+  --text-display-md-mobile: 1.75rem;
+  --text-display-md-mobile--line-height: 2.125rem;
+  --text-display-md-mobile--letter-spacing: -0.5px;
+  --text-display-md-mobile--font-weight: 700;
+
+  --text-headline-lg: clamp(1.5rem, 1.5vw + 0.65rem, 2rem);
+  --text-headline-lg--line-height: 1.2;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-md: clamp(1.25rem, 0.75vw + 0.85rem, 1.5rem);
+  --text-headline-md--line-height: 1.25;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 1.25rem;
+  --text-title-lg--line-height: 1.625rem;
+  --text-title-lg--letter-spacing: -0.15px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.375rem;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.375rem;
+  --text-body-md--letter-spacing: 0.1px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.6px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1.125rem;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 400;
+
+  --transition-duration-state-change: 120ms;
+  --transition-duration-surface-enter: 240ms;
+  --transition-duration-surface-exit: 160ms;
+
+  --ease-state-change: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}

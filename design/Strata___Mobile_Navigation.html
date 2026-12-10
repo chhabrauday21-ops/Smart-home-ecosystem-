@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — Mobile Navigation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="63666de049298e00===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-background': '#08090D',
+        'secondary-background': '#101218',
+        'elevated-surface': '#171A22',
+        'primary-text': '#F5F5F7',
+        'secondary-text': '#9A9DA8',
+        'arctic-cobalt': '#5D8EF1',
+        'arctic-cobalt-muted': '#002E6B',
+        'arctic-cobalt-soft': '#D8E2FF',
+        'background': '#08090D',
+        'on-background': '#F5F5F7',
+        'surface': '#101218',
+        'on-surface': '#F5F5F7',
+        'surface-container-lowest': '#08090D',
+        'surface-container-low': '#101218',
+        'surface-container': '#171A22',
+        'surface-container-high': '#1E222C',
+        'surface-container-highest': '#262B38',
+        'on-surface-variant': '#9A9DA8',
+        'primary': '#5D8EF1',
+        'on-primary': '#08090D',
+        'primary-container': '#002E6B',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#8791A1',
+        'on-secondary': '#08090D',
+        'secondary-container': '#27313E',
+        'on-secondary-container': '#D9E3F5',
+        'outline': '#797C89',
+        'outline-variant': '#2C303B',
+        'success': '#52C48A',
+        'on-success': '#052E16',
+        'warning': '#E99A28',
+        'on-warning': '#2A1700',
+        'error': '#FF897D',
+        'on-error': '#410003',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+        'unit-16': '64px',
+        'unit-24': '96px',
+        'page-margin': '48px',
+        'gutter': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-background text-primary-text font-body antialiased p-unit-4 space-y-unit-8">
+
+  <!-- State 1: Mobile Collapsed (Compact Top Bar) -->
+  <div class="space-y-unit-2">
+    <span class="font-mono text-label-sm uppercase text-secondary-text block">STATE // MOBILE COLLAPSED</span>
+    <div class="rounded-md overflow-hidden border border-white/[0.08] bg-secondary-background">
+      <header class="h-14 px-unit-4 bg-primary-background/80 backdrop-blur-md flex items-center justify-between">
+        <a href="#strata" class="inline-flex items-center gap-unit-2">
+          <div class="w-6 h-6 rounded-xs bg-elevated-surface border border-white/[0.14] flex items-center justify-center">
+            <div class="w-2 h-2 rounded-xs bg-primary"></div>
+          </div>
+          <span class="font-headline text-title-md text-primary-text tracking-tight">STRATA</span>
+        </a>
+        <div class="flex items-center gap-unit-2">
+          <a href="#access" class="inline-flex items-center justify-center h-8 px-unit-3 rounded-sm bg-primary text-on-primary font-body text-body-md font-medium">
+            Access
+          </a>
+          <button id="mobile-toggle-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-primary-text hover:border-white/[0.18] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+        </div>
+      </header>
+    </div>
+  </div>
+
+  <!-- State 2: Mobile Expanded (Expandable Panel) -->
+  <div class="space-y-unit-2">
+    <span class="font-mono text-label-sm uppercase text-secondary-text block">STATE // MOBILE EXPANDED</span>
+    <div class="rounded-md overflow-hidden border border-white/[0.12] bg-secondary-background/95 backdrop-blur-xl shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85)]">
+      <!-- Top Bar (Active Menu Open) -->
+      <header class="h-14 px-unit-4 bg-primary-background/80 border-b border-white/[0.08] flex items-center justify-between">
+        <a href="#strata" class="inline-flex items-center gap-unit-2">
+          <div class="w-6 h-6 rounded-xs bg-elevated-surface border border-white/[0.14] flex items-center justify-center">
+            <div class="w-2 h-2 rounded-xs bg-primary"></div>
+          </div>
+          <span class="font-headline text-title-md text-primary-text tracking-tight">STRATA</span>
+        </a>
+        <button type="button" aria-label="Close navigation menu" aria-expanded="true" class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-elevated-surface border border-primary/40 text-primary-text ring-2 ring-primary/25 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <!-- Expandable Navigation Links -->
+      <nav aria-label="Mobile navigation" class="p-unit-4 space-y-unit-1">
+        <a href="#architecture" class="flex items-center justify-between px-unit-3 py-3 rounded-sm bg-elevated-surface border-l-2 border-primary text-primary-text">
+          <span class="font-body text-label-lg">Architecture</span>
+          <span class="font-mono text-label-sm text-primary">ACTIVE</span>
+        </a>
+        <a href="#platform" class="flex items-center justify-between px-unit-3 py-3 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.04] transition-colors duration-state-change">
+          <span class="font-body text-label-lg">Platform</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary-text">chevron_right</span>
+        </a>
+        <a href="#telemetry" class="flex items-center justify-between px-unit-3 py-3 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.04] transition-colors duration-state-change">
+          <span class="font-body text-label-lg">Telemetry</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary-text">chevron_right</span>
+        </a>
+        <a href="#pricing" class="flex items-center justify-between px-unit-3 py-3 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.04] transition-colors duration-state-change">
+          <span class="font-body text-label-lg">Pricing</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary-text">chevron_right</span>
+        </a>
+        <a href="#docs" class="flex items-center justify-between px-unit-3 py-3 rounded-sm text-secondary-text hover:text-primary-text hover:bg-white/[0.04] transition-colors duration-state-change">
+          <span class="font-body text-label-lg">Docs</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary-text">chevron_right</span>
+        </a>
+      </nav>
+
+      <!-- Bottom Action Area -->
+      <div class="p-unit-4 pt-unit-2 border-t border-white/[0.06] space-y-unit-3">
+        <a href="#access" class="w-full inline-flex items-center justify-center gap-unit-2 h-11 px-unit-4 rounded-sm bg-primary text-on-primary font-body text-label-lg font-medium hover:brightness-110 transition-all duration-state-change">
+          <span>Request access</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+
+
+</body></html>
