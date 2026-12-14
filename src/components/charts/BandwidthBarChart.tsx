@@ -27,12 +27,12 @@ export const BandwidthBarChart: React.FC = () => {
       <header className="flex flex-wrap items-center justify-between gap-unit-4">
         <div className="space-y-unit-1">
           <span className="font-mono text-label-sm uppercase text-primary block">
-            <span className="md:hidden">5-BIN CAROUSEL</span>
-            <span className="hidden md:inline">COLLECTION CATEGORIES · 360° CAROUSEL</span>
+            <span className="md:hidden">05 · 5-CATEGORY SORTING</span>
+            <span className="hidden md:inline">05 · FIVE-CATEGORY WASTE SEGREGATION</span>
           </span>
           <HeadingReveal delay={0.06} yOffset={8}>
             <h2 className="sr-only md:not-sr-only font-headline text-title-lg text-primary-text">
-              Five-Stream Carousel Sector Geometry
+              Target Collection Streams (360° Carousel)
             </h2>
           </HeadingReveal>
         </div>

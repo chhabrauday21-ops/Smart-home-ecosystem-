@@ -1,13 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TELEMETRY_RANGES } from '../../data/telemetry';
-import { TimeRangeKey } from '../../types/strata';
-import { RevealBlock } from '../ui/MotionPrimitives';
+import { InfoSheetId, TimeRangeKey } from '../../types/strata';
+import { Button } from '../ui/Button';
+import { HeadingReveal, RevealBlock } from '../ui/MotionPrimitives';
+import { EngineeringDevelopmentSection } from '../development/EngineeringDevelopmentSection';
+import { SafetyLimitationsSection } from '../safety/SafetyLimitationsSection';
+import { TechnicalSpecificationsSection } from '../specs/TechnicalSpecificationsSection';
 import { BandwidthBarChart } from './BandwidthBarChart';
 import { LatencyLineChart } from './LatencyLineChart';
 import { MemoryRingChart } from './MemoryRingChart';
-import { MetricSummaryCard } from './MetricSummaryCard';
 
-export const TelemetrySection: React.FC = () => {
+interface TelemetrySectionProps {
+  onOpenSheet: (sheetId: InfoSheetId) => void;
+}
+
+export const TelemetrySection: React.FC<TelemetrySectionProps> = ({
+  onOpenSheet,
+}) => {
   const [selectedRange, setSelectedRange] = useState<TimeRangeKey>('CYCLE');
   const [isLoadingRange, setIsLoadingRange] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -37,66 +46,11 @@ export const TelemetrySection: React.FC = () => {
   return (
     <section
       id="telemetry"
-      aria-label="WS-01A specifications, operating sequence, and five collection categories"
+      aria-label="Five-category segregation, workflow profile, technical specifications, engineering development, safety, and project metadata"
       className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-6 md:pt-unit-8 pb-unit-12 md:pb-unit-16 lg:pb-unit-24 space-y-unit-4 md:space-y-unit-6 scroll-mt-16"
     >
-      {/* 1. Confirmed Specification Summary Cards */}
-      <div aria-label="Confirmed specification summary" className="grid grid-cols-2 md:grid-cols-3 gap-unit-3 md:gap-unit-6">
-        <RevealBlock delay={0} className="min-w-0">
-          <MetricSummaryCard
-            label="ENCLOSURE HEIGHT"
-            mobileLabel="HEIGHT"
-            badgeText={rangeData.summary.p99Delta}
-            badgeVariant="success"
-            value={rangeData.summary.p99Latency}
-            unit="mm"
-            subtitle={rangeData.summary.p99Subtitle}
-            isLoading={isLoadingRange}
-            statDelayMs={60}
-          />
-        </RevealBlock>
-
-        <RevealBlock delay={0.07} className="min-w-0">
-          <MetricSummaryCard
-            label="HEXAGONAL WIDTH"
-            mobileLabel="HEX WIDTH"
-            badgeText={rangeData.summary.throughputDelta}
-            badgeVariant="primary"
-            value={rangeData.summary.throughput}
-            unit="mm"
-            subtitle={rangeData.summary.throughputSubtitle}
-            isLoading={isLoadingRange}
-            statDelayMs={130}
-          />
-        </RevealBlock>
-
-        <RevealBlock delay={0.14} className="col-span-2 md:col-span-1 min-w-0">
-          <MetricSummaryCard
-            label="COLLECTION STREAMS"
-            mobileLabel="CATEGORIES"
-            badgeText={rangeData.summary.attestationRate}
-            badgeVariant="success"
-            value={rangeData.summary.attestations}
-            unit="bins"
-            subtitle={rangeData.summary.attestationSubtitle}
-            isLoading={isLoadingRange}
-            statDelayMs={200}
-          />
-        </RevealBlock>
-      </div>
-
-      {/* 2. Proposed Operating Cycle Concept Profile */}
-      <RevealBlock delay={0.06}>
-        <LatencyLineChart
-          selectedRange={selectedRange}
-          rangeData={rangeData}
-          isLoading={isLoadingRange}
-          onSelectRange={handleSelectRange}
-        />
-      </RevealBlock>
-
-      {/* 3. Five Collection Categories + 4. Three-Modal Sensor Hub */}
-      <div className="grid grid-cols-12 gap-unit-4 md:gap-unit-6">
+      {/* 05 · FIVE-CATEGORY WASTE SEGREGATION + 04 · SENSOR MATRIX */}
+      <div id="segregation" className="grid grid-cols-12 gap-unit-4 md:gap-unit-6 scroll-mt-20">
         <RevealBlock delay={0.04} className="col-span-12 lg:col-span-7 flex">
           <BandwidthBarChart />
         </RevealBlock>
@@ -104,6 +58,63 @@ export const TelemetrySection: React.FC = () => {
           <MemoryRingChart />
         </RevealBlock>
       </div>
+
+      {/* 07 · WORKING PROCESS — PROPOSED CYCLE PROFILE */}
+      <div id="cycle-profile" className="scroll-mt-20">
+        <RevealBlock delay={0.06}>
+          <LatencyLineChart
+            selectedRange={selectedRange}
+            rangeData={rangeData}
+            isLoading={isLoadingRange}
+            onSelectRange={handleSelectRange}
+          />
+        </RevealBlock>
+      </div>
+
+      {/* 09 · TECHNICAL SPECIFICATIONS */}
+      <TechnicalSpecificationsSection />
+
+      {/* 10 · ENGINEERING DEVELOPMENT */}
+      <EngineeringDevelopmentSection onOpenSheet={onOpenSheet} />
+
+      {/* 11 · SAFETY AND LIMITATIONS */}
+      <SafetyLimitationsSection onOpenSheet={onOpenSheet} />
+
+      {/* 12 · PROJECT INFORMATION */}
+      <RevealBlock delay={0.08}>
+        <article
+          id="project-info"
+          className="rounded-md bg-secondary-background border border-white/[0.08] p-unit-5 sm:p-unit-6 flex flex-col lg:flex-row lg:items-center justify-between gap-unit-5 lg:gap-unit-6 scroll-mt-20"
+        >
+          <div className="space-y-unit-2 max-w-2xl">
+            <span className="font-mono text-label-sm uppercase text-primary block">
+              12 · PROJECT INFORMATION · DOCUMENT REGISTRY
+            </span>
+            <HeadingReveal delay={0.06} yOffset={8}>
+              <h3 className="font-headline text-title-lg text-primary-text">
+                Autowaste Solutions Inc. — Drawing WS-01A
+              </h3>
+            </HeadingReveal>
+            <p className="font-body text-body-md text-secondary-text">
+              Reference record for the Hexagonal Waste Separator System covering structural CAD geometry, integrated sensor hub architecture, and five-category carousel routing.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-unit-3 shrink-0">
+            <div className="px-unit-4 py-2.5 rounded-sm bg-primary-background border border-white/[0.08]">
+              <span className="font-mono text-label-sm text-secondary-text block">DRAWING NO.</span>
+              <span className="font-mono text-title-md text-primary-text">WS-01A</span>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => onOpenSheet('docs')}
+              className="h-11 px-unit-4 text-label-lg border-white/[0.12] hover:!border-primary/45"
+            >
+              <span>Blueprint summary</span>
+            </Button>
+          </div>
+        </article>
+      </RevealBlock>
     </section>
   );
 };

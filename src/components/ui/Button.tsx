@@ -16,12 +16,12 @@ interface RippleWave {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'px-unit-4 py-2.5 rounded-sm bg-primary text-on-primary font-body font-medium hover:-translate-y-[1px] hover:scale-[1.015] hover:brightness-110 hover:shadow-[0_6px_24px_-4px_rgba(70,185,128,0.42)] focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-background active:translate-y-0 active:scale-[0.965] active:brightness-95',
+    'px-unit-4 py-2.5 rounded-sm bg-primary text-on-primary font-body font-medium hover:-translate-y-[1px] hover:scale-[1.015] hover:brightness-110 hover:shadow-[0_6px_24px_-4px_rgba(var(--accent-rgb),0.42)] focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-background active:translate-y-0 active:scale-[0.965] active:brightness-95',
   secondary:
-    'px-unit-4 py-2.5 rounded-sm bg-elevated-surface text-primary-text border border-white/[0.12] font-body font-medium hover:-translate-y-[1px] hover:scale-[1.015] hover:bg-surface-container-high hover:border-primary/45 hover:shadow-[0_6px_20px_-6px_rgba(70,185,128,0.22)] focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.965]',
+    'px-unit-4 py-2.5 rounded-sm bg-elevated-surface text-primary-text border border-white/[0.12] font-body font-medium hover:-translate-y-[1px] hover:scale-[1.015] hover:bg-surface-container-high hover:border-primary/45 hover:shadow-[0_6px_20px_-6px_rgba(var(--accent-rgb),0.24)] focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.965]',
   tertiary:
     'px-unit-4 py-2.5 rounded-sm bg-transparent text-secondary-text font-body font-medium hover:-translate-y-[1px] hover:text-primary-text hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.97]',
-  icon: 'w-10 h-10 rounded-sm bg-elevated-surface text-secondary-text border border-white/[0.08] hover:-translate-y-[1px] hover:scale-[1.04] hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-high hover:shadow-[0_6px_18px_-6px_rgba(70,185,128,0.26)] focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.94]',
+  icon: 'w-10 h-10 rounded-sm bg-elevated-surface text-secondary-text border border-white/[0.08] hover:-translate-y-[1px] hover:scale-[1.04] hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-high hover:shadow-[0_6px_18px_-6px_rgba(var(--accent-rgb),0.26)] focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.94]',
   destructive:
     'px-unit-4 py-2.5 rounded-sm bg-error/15 text-error border border-error/30 font-body font-medium hover:-translate-y-[1px] hover:scale-[1.015] hover:bg-error/25 hover:border-error/50 focus-visible:ring-2 focus-visible:ring-error/50 active:translate-y-0 active:scale-[0.965]',
 };

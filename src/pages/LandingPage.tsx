@@ -1,33 +1,43 @@
 import React from 'react';
+import { SystemArchitectureSection } from '../components/architecture/SystemArchitectureSection';
+import { CarouselShowcaseSection } from '../components/carousel/CarouselShowcaseSection';
 import { TelemetrySection } from '../components/charts/TelemetrySection';
+import { DemoDashboardSection } from '../components/dashboard/DemoDashboardSection';
+import { OperatingCycleSection } from '../components/process/OperatingCycleSection';
 import { FeatureBentoSection } from '../components/sections/FeatureBentoSection';
 import { HeroSection } from '../components/sections/HeroSection';
+import { SensorHubSection } from '../components/sensor-hub/SensorHubSection';
 import { ObjectStageSection } from '../components/stage/ObjectStageSection';
-import { FeatureSpecId, ScrollSectionId } from '../types/strata';
+import { FeatureSpecId, InfoSheetId, ScrollSectionId } from '../types/strata';
 
 interface LandingPageProps {
-  onDeployCluster: () => void;
   onScrollToSection: (id: ScrollSectionId) => void;
   onInspectSpec: (specId: FeatureSpecId) => void;
+  onOpenSheet: (sheetId: InfoSheetId) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
-  onDeployCluster,
   onScrollToSection,
   onInspectSpec,
+  onOpenSheet,
 }) => {
   return (
     <>
       <HeroSection
-        onDeployCluster={onDeployCluster}
-        onReadArchitecture={() => onScrollToSection('architecture')}
+        onExploreSystem={() => onScrollToSection('about')}
+        onViewEngineeringDesign={() => onScrollToSection('engineering-design')}
       />
       <FeatureBentoSection
         onInspectSpec={onInspectSpec}
-        onExploreTopology={() => onScrollToSection('telemetry')}
+        onExploreTopology={() => onScrollToSection('segregation')}
       />
       <ObjectStageSection />
-      <TelemetrySection />
+      <SensorHubSection />
+      <CarouselShowcaseSection />
+      <OperatingCycleSection />
+      <SystemArchitectureSection />
+      <DemoDashboardSection />
+      <TelemetrySection onOpenSheet={onOpenSheet} />
     </>
   );
 };

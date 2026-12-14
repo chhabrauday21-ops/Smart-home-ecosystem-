@@ -148,106 +148,160 @@ export const Footer: React.FC<FooterProps> = ({
             )}
             {subscribed && (
               <p role="status" className="font-mono text-mono-sm text-success">
-                Confirmed — WS-01A engineering updates enabled.
+                Recorded locally for this preview — no external dispatch service is connected.
               </p>
             )}
           </div>
         </div>
 
-        {/* Middle Row: Subsystems, Documentation, System, Contact */}
+        {/* Middle Row: Subsystems, Process & Specs, Engineering & Safety, Contact */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-unit-6 md:gap-unit-8">
           <div className="col-span-1 md:col-span-3 space-y-unit-3 md:space-y-unit-4">
-            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Subsystems</h3>
+            <h3 className="font-mono text-label-sm uppercase text-secondary-text">System 01–06</h3>
             <ul className="space-y-unit-2 md:space-y-unit-3">
               <li>
                 <a
-                  href="#architecture"
+                  href="#about"
                   onClick={(e) => {
                     e.preventDefault();
-                    onScrollToSection('architecture');
+                    onScrollToSection('about');
                   }}
                   className="inline-flex items-center font-body text-body-md text-primary-text hover:text-primary hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  Hexagonal Frame
+                  About the System
                 </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onInspectSpec('enclave')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
-                >
-                  Sensor Hub
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onInspectSpec('photonic')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
-                >
-                  Laptop AI Vision
-                </button>
-              </li>
-              <li>
                 <a
-                  href="#telemetry"
+                  href="#engineering-design"
                   onClick={(e) => {
                     e.preventDefault();
-                    onScrollToSection('telemetry');
+                    onScrollToSection('engineering-design');
                   }}
                   className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  5-Bin Categories
+                  Engineering Design
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#ai-detection"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('ai-detection');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  AI Detection System
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#segregation"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('segregation');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  5-Category Sorting
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#carousel"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('carousel');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  Carousel Mechanism
                 </a>
               </li>
             </ul>
           </div>
 
           <div className="col-span-1 md:col-span-3 space-y-unit-3 md:space-y-unit-4">
-            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Documentation</h3>
+            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Process 07–12</h3>
             <ul className="space-y-unit-2 md:space-y-unit-3">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenSheet('docs')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
+                <a
+                  href="#working-process"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('working-process');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  Drawing WS-01A
-                </button>
+                  Working Process
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onInspectSpec('observability')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
+                <a
+                  href="#architecture-layers"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('architecture-layers');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  5-Stage Cycle
-                </button>
+                  System Architecture
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenSheet('soc2')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
+                <a
+                  href="#demo-dashboard"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('demo-dashboard');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  Enclosure Materials
-                </button>
+                  Demo Dashboard
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenSheet('status')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
+                <a
+                  href="#specifications"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('specifications');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  Collection Streams
-                </button>
+                  Technical Specs
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#development"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('development');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  Dev Roadmap
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#safety"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('safety');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  Safety &amp; Limits
+                </a>
               </li>
             </ul>
           </div>
 
           <div className="hidden md:block md:col-span-2 space-y-unit-4">
-            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Engineering</h3>
+            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Documentation</h3>
             <ul className="space-y-unit-3">
               <li>
                 <a
@@ -262,30 +316,33 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
               <li>
+                <a
+                  href="#project-info"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('project-info');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  Project Info
+                </a>
+              </li>
+              <li>
                 <button
                   type="button"
-                  onClick={() => onOpenSheet('pricing')}
+                  onClick={() => onOpenSheet('docs')}
                   className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
                 >
-                  Confirmed Specs
+                  Blueprint Sheet
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenSheet('privacy')}
+                  onClick={() => onInspectSpec('observability')}
                   className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
                 >
-                  AI Pipeline
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenSheet('terms')}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none text-left"
-                >
-                  Spec Integrity
+                  Layer Spec
                 </button>
               </li>
             </ul>
@@ -318,7 +375,7 @@ export const Footer: React.FC<FooterProps> = ({
                 type="button"
                 onClick={() => onOpenSheet('status')}
                 aria-label="Inspect collection categories"
-                className="group/soc inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/45 hover:bg-surface-container-high hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_18px_-6px_rgba(70,185,128,0.28)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                className="group/soc inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/45 hover:bg-surface-container-high hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_18px_-6px_rgba(var(--accent-rgb),0.28)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               >
                 <span className="material-symbols-outlined text-[18px] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/soc:scale-110" aria-hidden="true">
                   recycling
@@ -328,7 +385,7 @@ export const Footer: React.FC<FooterProps> = ({
                 type="button"
                 onClick={() => onOpenSheet('docs')}
                 aria-label="Inspect WS-01A drawing documentation"
-                className="group/soc inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/45 hover:bg-surface-container-high hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_18px_-6px_rgba(70,185,128,0.28)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                className="group/soc inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/45 hover:bg-surface-container-high hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_18px_-6px_rgba(var(--accent-rgb),0.28)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               >
                 <span className="material-symbols-outlined text-[18px] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/soc:scale-110" aria-hidden="true">
                   architecture
@@ -338,7 +395,7 @@ export const Footer: React.FC<FooterProps> = ({
                 type="button"
                 onClick={() => onOpenSheet('pricing')}
                 aria-label="Inspect confirmed WS-01A specifications"
-                className="group/soc inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/45 hover:bg-surface-container-high hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_18px_-6px_rgba(70,185,128,0.28)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                className="group/soc inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/45 hover:bg-surface-container-high hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_18px_-6px_rgba(var(--accent-rgb),0.28)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               >
                 <span className="material-symbols-outlined text-[18px] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/soc:scale-110" aria-hidden="true">
                   description

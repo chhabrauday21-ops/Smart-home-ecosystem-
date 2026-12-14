@@ -5,38 +5,70 @@
 
 import { useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { AccessRequestModal } from './components/overlays/AccessRequestModal';
+import { AirPurifierPage } from './components/air-purifier/AirPurifierPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AccountNotesModal } from './components/overlays/AccountNotesModal';
 import { CommandPaletteModal } from './components/overlays/CommandPaletteModal';
 import { InfoModal } from './components/overlays/InfoModal';
-import { CustomCursorMount } from './components/cursor/CustomCursorMount';
+import { FirebaseProvider, useFirebase } from './context/FirebaseContext';
+import { ProductMode, ProductModeProvider, useProductMode } from './context/ProductModeContext';
+import {
+  isAirPurifierNavId,
+  isWasteSorterNavId,
+  scrollToProductSection,
+} from './data/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useKeyboardShortcut } from './hooks/useKeyboardShortcut';
 import { PageLayout } from './layouts/PageLayout';
 import { LandingPage } from './pages/LandingPage';
-import { FeatureSpecId, InfoSheetId, NavSectionId, ScrollSectionId } from './types/strata';
+import {
+  AirPurifierNavSectionId,
+  FeatureSpecId,
+  InfoSheetId,
+  NavSectionId,
+  ScrollSectionId,
+} from './types/strata';
 import { getScrollBehavior } from './utils/motion';
 
-export default function App() {
-  const { activeSection, setActiveSection, syncToVisibleSection } = useActiveSection('architecture');
+function AppContent() {
+  const { user } = useFirebase();
+  const { productMode, setProductMode } = useProductMode();
+  const {
+    activeSection,
+    setActiveSection,
+    activeAirSection,
+    setActiveAirSection,
+    syncToVisibleSection,
+  } = useActiveSection(productMode, 'hero');
   const [commandOpen, setCommandOpen] = useState(false);
-  const [accessOpen, setAccessOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   const [activeSpecId, setActiveSpecId] = useState<FeatureSpecId | null>(null);
   const [activeSheetId, setActiveSheetId] = useState<InfoSheetId | null>(null);
 
   const handleCloseAllOverlays = useCallback(() => {
     setCommandOpen(false);
-    setAccessOpen(false);
+    setNotesOpen(false);
     setActiveSpecId(null);
     setActiveSheetId(null);
     syncToVisibleSection();
   }, [syncToVisibleSection]);
 
   const handleToggleCommand = useCallback(() => {
-    setAccessOpen(false);
+    setNotesOpen(false);
     setActiveSpecId(null);
     setActiveSheetId(null);
     setCommandOpen((prev) => !prev);
   }, []);
+
+  const handleSwitchProductMode = useCallback(
+    (nextMode: ProductMode) => {
+      setActiveSpecId(null);
+      setActiveSheetId(null);
+      setCommandOpen(false);
+      setProductMode(nextMode);
+    },
+    [setProductMode]
+  );
 
   useKeyboardShortcut({
     onCommandK: handleToggleCommand,
@@ -45,63 +77,90 @@ export default function App() {
 
   const scrollToSection = useCallback(
     (id: ScrollSectionId) => {
-      setActiveSection(id);
+      if (productMode !== 'waste-sorter') return;
+      if (isWasteSorterNavId(id)) {
+        setActiveSection(id);
+      }
       window.requestAnimationFrame(() => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
-        }
+        scrollToProductSection('waste-sorter', id, getScrollBehavior());
       });
     },
-    [setActiveSection]
+    [productMode, setActiveSection]
   );
 
-  const handleSelectNavSection = (id: NavSectionId) => {
-    setActiveSection(id);
-    if (id === 'pricing') {
-      setActiveSheetId('pricing');
-      return;
-    }
-    if (id === 'docs') {
-      setActiveSheetId('docs');
-      return;
-    }
-    scrollToSection(id);
-  };
+  const handleSelectNavSection = useCallback(
+    (id: NavSectionId) => {
+      if (productMode !== 'waste-sorter') return;
+      setActiveSection(id);
+      if (id === 'docs') {
+        setActiveSheetId('docs');
+        return;
+      }
+      window.requestAnimationFrame(() => {
+        scrollToProductSection('waste-sorter', id, getScrollBehavior());
+      });
+    },
+    [productMode, setActiveSection]
+  );
+
+  const handleSelectAirSection = useCallback(
+    (id: AirPurifierNavSectionId) => {
+      if (productMode !== 'air-purifier' || !isAirPurifierNavId(id)) return;
+      setActiveAirSection(id);
+      window.requestAnimationFrame(() => {
+        scrollToProductSection('air-purifier', id, getScrollBehavior());
+      });
+    },
+    [productMode, setActiveAirSection]
+  );
 
   return (
     <MotionConfig reducedMotion="user">
       <PageLayout
+        productMode={productMode}
+        onChangeProductMode={handleSwitchProductMode}
         activeSection={activeSection}
         onSelectSection={handleSelectNavSection}
+        activeAirSection={activeAirSection}
+        onSelectAirSection={handleSelectAirSection}
         onScrollToSection={scrollToSection}
         onOpenCommand={() => setCommandOpen(true)}
-        onOpenAccess={() => setAccessOpen(true)}
+        onOpenNotes={() => setNotesOpen(true)}
+        signedIn={Boolean(user)}
         onInspectSpec={(specId) => setActiveSpecId(specId)}
         onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
-      >
-        <LandingPage
-          onDeployCluster={() => setAccessOpen(true)}
-          onScrollToSection={scrollToSection}
-          onInspectSpec={(specId) => setActiveSpecId(specId)}
-        />
-      </PageLayout>
+        wasteSorterContent={
+          <LandingPage
+            onScrollToSection={scrollToSection}
+            onInspectSpec={(specId) => setActiveSpecId(specId)}
+            onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
+          />
+        }
+        renderAirPurifierContent={(enterKey) => (
+          <AirPurifierPage
+            enterKey={enterKey}
+            onSwitchToWasteSorter={() => handleSwitchProductMode('waste-sorter')}
+          />
+        )}
+      />
 
       <CommandPaletteModal
         open={commandOpen}
+        productMode={productMode}
+        onSwitchMode={handleSwitchProductMode}
         onClose={() => {
           setCommandOpen(false);
           syncToVisibleSection();
         }}
         onSelectSection={handleSelectNavSection}
-        onOpenAccess={() => setAccessOpen(true)}
+        onScrollToSection={scrollToSection}
         onInspectSpec={(specId) => setActiveSpecId(specId)}
       />
 
-      <AccessRequestModal
-        open={accessOpen}
+      <AccountNotesModal
+        open={notesOpen}
         onClose={() => {
-          setAccessOpen(false);
+          setNotesOpen(false);
           syncToVisibleSection();
         }}
       />
@@ -114,10 +173,19 @@ export default function App() {
           setActiveSheetId(null);
           syncToVisibleSection();
         }}
-        onDeployCluster={() => setAccessOpen(true)}
       />
-
-      <CustomCursorMount />
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <FirebaseProvider>
+        <ProductModeProvider>
+          <AppContent />
+        </ProductModeProvider>
+      </FirebaseProvider>
+    </ErrorBoundary>
   );
 }

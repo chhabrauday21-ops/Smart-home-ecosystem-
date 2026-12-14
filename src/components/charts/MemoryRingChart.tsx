@@ -39,12 +39,12 @@ export const MemoryRingChart: React.FC = () => {
     >
       <header className="col-start-2 row-start-1 lg:col-start-1 lg:row-start-1 space-y-unit-1 min-w-0">
         <span className="font-mono text-label-sm uppercase text-primary block">
-          <span className="md:hidden">SENSOR HUB</span>
-          <span className="hidden md:inline">FIXED HUB · MULTI-MODAL SENSING</span>
+          <span className="md:hidden">04 · SENSOR HUB</span>
+          <span className="hidden md:inline">04 · FIXED SENSOR HUB · TRI-MODAL INPUT</span>
         </span>
         <HeadingReveal delay={0.06} yOffset={8}>
           <h2 className="sr-only md:not-sr-only font-headline text-title-lg text-primary-text">
-            Three-Modality Detection Suite
+            Classification Modality Suite
           </h2>
         </HeadingReveal>
       </header>
@@ -134,8 +134,8 @@ export const MemoryRingChart: React.FC = () => {
               onBlur={() => setHoveredSegment(null)}
               onClick={() => setHoveredSegment((prev) => (prev === seg.key ? null : seg.key))}
               className={`w-full min-h-[40px] lg:min-h-0 flex items-center justify-between gap-unit-2 rounded-xs px-2 py-1.5 lg:px-1.5 lg:py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                seg.key === 'headroom' ? 'hidden md:flex' : 'flex'
-              } ${isSelected ? 'bg-white/[0.07] ring-1 ring-primary/35' : 'hover:bg-white/[0.04]'}`}
+                isSelected ? 'bg-white/[0.07] ring-1 ring-primary/35' : 'hover:bg-white/[0.04]'
+              }`}
             >
               <span className="inline-flex items-center gap-unit-2 font-body text-body-md text-secondary-text truncate">
                 <span className={`hidden md:inline-block w-2.5 h-2.5 rounded-full shrink-0 ${seg.colorClass}`} />

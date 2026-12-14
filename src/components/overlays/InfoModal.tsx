@@ -10,14 +10,12 @@ interface InfoModalProps {
   specId: FeatureSpecId | null;
   sheetId: InfoSheetId | null;
   onClose: () => void;
-  onDeployCluster: () => void;
 }
 
 export const InfoModal: React.FC<InfoModalProps> = ({
   specId,
   sheetId,
   onClose,
-  onDeployCluster,
 }) => {
   const isOpen = Boolean(specId || sheetId);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -72,7 +70,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close specification dialog"
-                className="group/close inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:-translate-y-[1px] hover:scale-[1.04] hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-high hover:shadow-[0_6px_18px_-6px_rgba(70,185,128,0.26)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 shrink-0"
+                className="group/close inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:-translate-y-[1px] hover:scale-[1.04] hover:text-primary-text hover:border-primary/40 hover:bg-surface-container-high hover:shadow-[0_6px_18px_-6px_rgba(var(--accent-rgb),0.26)] active:translate-y-0 active:scale-[0.93] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 shrink-0"
               >
                 <span
                   className="material-symbols-outlined text-[20px] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/close:rotate-90"
@@ -123,25 +121,9 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                 </ul>
               )}
 
-              <footer className="pt-unit-4 border-t border-white/[0.06] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-unit-3">
-                <Button variant="tertiary" onClick={onClose} className="w-full sm:w-auto h-11 sm:h-10">
+              <footer className="pt-unit-4 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-end">
+                <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto h-11 sm:h-10 px-unit-5">
                   Close
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    onClose();
-                    onDeployCluster();
-                  }}
-                  className="w-full sm:w-auto h-11 sm:h-10"
-                >
-                  <span>Request dossier</span>
-                  <span
-                    className="material-symbols-outlined text-[16px] transition-transform duration-state-change ease-state-change group-hover/btn:translate-x-0.5"
-                    aria-hidden="true"
-                  >
-                    arrow_forward
-                  </span>
                 </Button>
               </footer>
             </div>

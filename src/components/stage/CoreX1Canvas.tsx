@@ -3,6 +3,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildCoreX1Model } from './coreX1Model';
+import type { Ws01aGroupId } from './ws01aHierarchy';
+import type { Ws01aHotspotId } from './ws01aHotspots';
+
+export interface GroupPinProjection {
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
+export type GroupPinMap = Record<Ws01aGroupId, GroupPinProjection>;
+export type HotspotPinMap = Record<Ws01aHotspotId, GroupPinProjection>;
+
+export interface FocusPresetSpec {
+  targetY: number;
+  distanceScale: number;
+  polarRad: number;
+}
 
 export interface CoreX1CanvasHandle {
   zoomIn: () => void;
@@ -10,19 +27,31 @@ export interface CoreX1CanvasHandle {
   rotateBy: (degrees: number) => void;
   resetView: () => void;
   setScrollProgress: (progress: number) => void;
+  setFocusPreset: (preset: FocusPresetSpec) => void;
 }
 
 interface CoreX1CanvasProps {
   initialAngleDeg?: number;
   enableScrollEffects?: boolean;
-  onAngleChange: (angleDeg: number) => void;
+  transparentBackground?: boolean;
+  allowWheelZoom?: boolean;
+  allowTouchDrag?: boolean;
+  exploded?: boolean;
+  highlightedGroup?: Ws01aGroupId | null;
+  enablePartSelection?: boolean;
+  onSelectGroup?: (groupId: Ws01aGroupId | null) => void;
+  onSelectHotspot?: (hotspotId: Ws01aHotspotId | null) => void;
+  onProjectGroupPins?: (pins: GroupPinMap) => void;
+  onProjectHotspots?: (pins: HotspotPinMap) => void;
+  onAngleChange?: (angleDeg: number) => void;
   onDraggingChange?: (dragging: boolean) => void;
   onReady: () => void;
   onWebGLUnavailable: () => void;
   onContextLostChange?: (lost: boolean) => void;
 }
 
-const TARGET_CENTER = new THREE.Vector3(0, 1.15, 0);
+const TARGET_CENTER = new THREE.Vector3(0, 1.1, 0);
+const EXPLODED_TARGET_Y_OFFSET = 0.34;
 const DEFAULT_POLAR_RAD = 1.24; // slight elevated angle showcasing top hopper + internal 5-bin carousel
 const MIN_DISTANCE = 2.8;
 const MAX_DISTANCE = 8.6;
@@ -38,6 +67,8 @@ const _upVec = new THREE.Vector3();
 const _cursorTiltQuat = new THREE.Quaternion();
 const _idleSwayQuat = new THREE.Quaternion();
 const _idleSwayEuler = new THREE.Euler();
+const _projVec = new THREE.Vector3();
+const _pointerNdc = new THREE.Vector2();
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
@@ -93,6 +124,16 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
     {
       initialAngleDeg = 42,
       enableScrollEffects = true,
+      transparentBackground = false,
+      allowWheelZoom = true,
+      allowTouchDrag = true,
+      exploded = false,
+      highlightedGroup = null,
+      enablePartSelection = false,
+      onSelectGroup,
+      onSelectHotspot,
+      onProjectGroupPins,
+      onProjectHotspots,
       onAngleChange,
       onDraggingChange,
       onReady,
@@ -105,7 +146,22 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
     const scrollEffectsEnabledRef = useRef(enableScrollEffects);
     scrollEffectsEnabledRef.current = enableScrollEffects;
 
+    const explodedRef = useRef(exploded);
+    explodedRef.current = exploded;
+
+    const highlightedGroupRef = useRef<Ws01aGroupId | null>(highlightedGroup);
+    highlightedGroupRef.current = highlightedGroup;
+
+    const partSelectionEnabledRef = useRef(enablePartSelection);
+    partSelectionEnabledRef.current = enablePartSelection;
+
+    const onCadStateSyncRef = useRef<(() => void) | null>(null);
+
     const callbacksRef = useRef({
+      onSelectGroup,
+      onSelectHotspot,
+      onProjectGroupPins,
+      onProjectHotspots,
       onAngleChange,
       onDraggingChange,
       onReady,
@@ -113,12 +169,20 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       onContextLostChange,
     });
     callbacksRef.current = {
+      onSelectGroup,
+      onSelectHotspot,
+      onProjectGroupPins,
+      onProjectHotspots,
       onAngleChange,
       onDraggingChange,
       onReady,
       onWebGLUnavailable,
       onContextLostChange,
     };
+
+    useEffect(() => {
+      onCadStateSyncRef.current?.();
+    }, [exploded, highlightedGroup]);
 
     // Imperative goal bridge accessed inside animation effect
     const apiRef = useRef<CoreX1CanvasHandle>({
@@ -127,6 +191,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       rotateBy: () => {},
       resetView: () => {},
       setScrollProgress: () => {},
+      setFocusPreset: () => {},
     });
 
     useImperativeHandle(
@@ -137,6 +202,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         rotateBy: (deg: number) => apiRef.current.rotateBy(deg),
         resetView: () => apiRef.current.resetView(),
         setScrollProgress: (progress: number) => apiRef.current.setScrollProgress(progress),
+        setFocusPreset: (preset: FocusPresetSpec) => apiRef.current.setFocusPreset(preset),
       }),
       [],
     );
@@ -165,18 +231,18 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         renderer = new THREE.WebGLRenderer({
           antialias: !isSoftwareGl,
           powerPreference: 'high-performance',
-          alpha: false,
+          alpha: transparentBackground,
         });
       } catch {
         callbacksRef.current.onWebGLUnavailable();
         return;
       }
 
-      renderer.setClearColor(0x08090d, 1);
+      renderer.setClearColor(0x08090d, transparentBackground ? 0 : 1);
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(initialWidth, initialHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.18;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.shadowMap.enabled = !isSoftwareGl;
       if (!isSoftwareGl) {
@@ -192,8 +258,10 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
 
       // Scene & Environment
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x08090d);
-      scene.fog = new THREE.FogExp2(0x08090d, 0.045);
+      if (!transparentBackground) {
+        scene.background = new THREE.Color(0x08090d);
+        scene.fog = new THREE.FogExp2(0x08090d, 0.045);
+      }
 
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       const buildEnvironmentTexture = () => {
@@ -208,10 +276,10 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       try {
         envRT = buildEnvironmentTexture();
         scene.environment = envRT.texture;
-        scene.environmentIntensity = 0.72;
+        scene.environmentIntensity = 0.78;
 
         // Controlled 3-Point Studio Lighting
-        const keyLight = new THREE.DirectionalLight(0xf6f8ff, 2.2);
+        const keyLight = new THREE.DirectionalLight(0xf6f8ff, 2.35);
         keyLight.position.set(4.2, 5.8, 3.6);
         if (!isSoftwareGl) {
           keyLight.castShadow = true;
@@ -227,14 +295,14 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         }
         scene.add(keyLight);
 
-        const fillLight = new THREE.HemisphereLight(0xc2cad6, 0x08090d, 0.58);
+        const fillLight = new THREE.HemisphereLight(0xc8d0dc, 0x08090d, 0.62);
         scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0x46b980, 1.15);
+        const rimLight = new THREE.DirectionalLight(0x46b980, 1.32);
         rimLight.position.set(-4.0, 2.8, -4.2);
         scene.add(rimLight);
 
-        const frontAccentLight = new THREE.PointLight(0x46b980, 0.5, 6.0, 2.0);
+        const frontAccentLight = new THREE.PointLight(0x46b980, 0.55, 6.0, 2.0);
         frontAccentLight.position.set(0.8, 1.4, 2.3);
         scene.add(frontAccentLight);
 
@@ -276,7 +344,8 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       const controls = new OrbitControls(camera, canvasEl);
       controls.target.copy(TARGET_CENTER);
       controls.enablePan = false;
-      controls.enableZoom = true;
+      controls.enableZoom = allowWheelZoom;
+      controls.enableRotate = allowTouchDrag;
       controls.zoomSpeed = 0.72;
       controls.rotateSpeed = 0.72;
       controls.minDistance = MIN_DISTANCE;
@@ -290,15 +359,20 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         TWO: THREE.TOUCH.DOLLY_ROTATE,
       };
       controls.update();
+      if (!allowTouchDrag) {
+        canvasEl.style.touchAction = 'pan-y';
+      }
 
       const moduleGroup = model.root.getObjectByName('CoreX1Module') ?? null;
 
-      // Transition goal state for smooth +, -, arrow-key, Reset, and intro settle
+      // Transition goal state for smooth +, -, arrow-key, Reset, scroll focus, and intro settle
       let transitionActive = false;
       let introSettled = !shouldRunIntroSettle;
       let goalRadius = baseDistance;
       let goalAzimuth = initialAzimuthRad;
       let goalPolar = DEFAULT_POLAR_RAD;
+      let goalBaseTargetY = TARGET_CENTER.y;
+      let currentBaseTargetY = TARGET_CENTER.y;
       let opticalGlow = 1.35;
       let lastReportedAngle = Math.round(initialAngleDeg);
       let firstFrameDelivered = false;
@@ -318,6 +392,72 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       let currentCursorY = 0;
       let targetScrollProgress = 0.5;
       let currentScrollProgress = 0.5;
+
+      // CAD Exploded-view progress & world-to-screen label anchors (zero per-frame GC)
+      let currentExplode = explodedRef.current ? 1 : 0;
+      let prevExplodeTarget = explodedRef.current;
+      let autoFramedZoomDelta = 0;
+      model.setExplodeProgress(currentExplode);
+      model.setHighlightedGroup(highlightedGroupRef.current);
+
+      const anchorVectors: Record<Ws01aGroupId, THREE.Vector3> = {
+        enclosure: new THREE.Vector3(),
+        waste_input: new THREE.Vector3(),
+        inspection: new THREE.Vector3(),
+        holding: new THREE.Vector3(),
+        collection: new THREE.Vector3(),
+      };
+      const projectedPins: GroupPinMap = {
+        enclosure: { x: 0, y: 0, visible: false },
+        waste_input: { x: 0, y: 0, visible: false },
+        inspection: { x: 0, y: 0, visible: false },
+        holding: { x: 0, y: 0, visible: false },
+        collection: { x: 0, y: 0, visible: false },
+      };
+      const groupOrder: Ws01aGroupId[] = [
+        'enclosure',
+        'waste_input',
+        'inspection',
+        'holding',
+        'collection',
+      ];
+      const hotspotAnchorVectors: Record<Ws01aHotspotId, THREE.Vector3> = {
+        waste_input_port: new THREE.Vector3(),
+        ai_vision_camera: new THREE.Vector3(),
+        moisture_probes: new THREE.Vector3(),
+        metal_detector_coil: new THREE.Vector3(),
+        led_array: new THREE.Vector3(),
+        holding_trapdoor: new THREE.Vector3(),
+        five_bin_carousel: new THREE.Vector3(),
+        central_shaft: new THREE.Vector3(),
+        stepper_drive_gear: new THREE.Vector3(),
+        enclosure_frame: new THREE.Vector3(),
+      };
+      const projectedHotspots: HotspotPinMap = {
+        waste_input_port: { x: 0, y: 0, visible: false },
+        ai_vision_camera: { x: 0, y: 0, visible: false },
+        moisture_probes: { x: 0, y: 0, visible: false },
+        metal_detector_coil: { x: 0, y: 0, visible: false },
+        led_array: { x: 0, y: 0, visible: false },
+        holding_trapdoor: { x: 0, y: 0, visible: false },
+        five_bin_carousel: { x: 0, y: 0, visible: false },
+        central_shaft: { x: 0, y: 0, visible: false },
+        stepper_drive_gear: { x: 0, y: 0, visible: false },
+        enclosure_frame: { x: 0, y: 0, visible: false },
+      };
+      const hotspotOrder: Ws01aHotspotId[] = [
+        'waste_input_port',
+        'ai_vision_camera',
+        'moisture_probes',
+        'metal_detector_coil',
+        'led_array',
+        'holding_trapdoor',
+        'five_bin_carousel',
+        'central_shaft',
+        'stepper_drive_gear',
+        'enclosure_frame',
+      ];
+      const raycaster = new THREE.Raycaster();
 
       // Software-GL fenceSync frame pacing
       const rawGl = renderer.getContext();
@@ -396,7 +536,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         const deg = ((Math.round(THREE.MathUtils.radToDeg(effectiveRad)) % 360) + 360) % 360;
         if (deg !== lastReportedAngle) {
           lastReportedAngle = deg;
-          callbacksRef.current.onAngleChange(deg);
+          callbacksRef.current.onAngleChange?.(deg);
         }
       };
 
@@ -411,6 +551,41 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         lastFrameNow = now;
 
         let needsMoreFrames = false;
+
+        // Smooth CAD exploded-view separation & target framing
+        const targetExplode = explodedRef.current ? 1 : 0;
+        if (prefersReducedMotion) {
+          currentExplode = targetExplode;
+        } else {
+          currentExplode = THREE.MathUtils.damp(currentExplode, targetExplode, 5.2, dt);
+          if (Math.abs(currentExplode - targetExplode) < 0.0015) {
+            currentExplode = targetExplode;
+          } else {
+            needsMoreFrames = true;
+          }
+        }
+        model.setExplodeProgress(currentExplode);
+        model.setHighlightedGroup(highlightedGroupRef.current);
+
+        if (prefersReducedMotion || isSoftwareGl) {
+          currentBaseTargetY = goalBaseTargetY;
+        } else {
+          currentBaseTargetY = THREE.MathUtils.damp(currentBaseTargetY, goalBaseTargetY, 6.2, dt);
+          if (Math.abs(currentBaseTargetY - goalBaseTargetY) < 0.001) {
+            currentBaseTargetY = goalBaseTargetY;
+          } else {
+            needsMoreFrames = true;
+          }
+        }
+
+        const nextTargetY = currentBaseTargetY + EXPLODED_TARGET_Y_OFFSET * currentExplode;
+        const deltaTargetY = nextTargetY - controls.target.y;
+        if (Math.abs(deltaTargetY) > 1e-5) {
+          controls.target.y = nextTargetY;
+          if (!transitionActive) {
+            camera.position.y += deltaTargetY;
+          }
+        }
 
         if (transitionActive) {
           _offset.copy(camera.position).sub(controls.target);
@@ -449,7 +624,15 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
           _offset.setFromSpherical(_spherical);
           camera.position.copy(controls.target).add(_offset);
           camera.lookAt(controls.target);
-          controls.update();
+
+          if (!transitionActive) {
+            const prevDamping = controls.enableDamping;
+            controls.enableDamping = false;
+            controls.update();
+            controls.enableDamping = prevDamping;
+            camera.position.copy(controls.target).add(_offset);
+            camera.lookAt(controls.target);
+          }
         } else {
           const moved = controls.update();
           if (moved || isInteracting) {
@@ -588,6 +771,38 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         }
         emitAngleIfChanged();
 
+        // Project world-space CAD group anchors to viewport coordinates (zero React re-renders)
+        if (callbacksRef.current.onProjectGroupPins) {
+          model.getGroupAnchors(anchorVectors);
+          for (const gid of groupOrder) {
+            _projVec.copy(anchorVectors[gid]).project(camera);
+            const inFront = _projVec.z >= -1 && _projVec.z <= 1;
+            const px = ((_projVec.x + 1) * 0.5) * cachedWidth;
+            const py = ((-_projVec.y + 1) * 0.5) * cachedHeight;
+            projectedPins[gid].x = px;
+            projectedPins[gid].y = py;
+            projectedPins[gid].visible =
+              inFront && px >= 24 && px <= cachedWidth - 24 && py >= 24 && py <= cachedHeight - 24;
+          }
+          callbacksRef.current.onProjectGroupPins(projectedPins);
+        }
+
+        // Project world-space 10 interactive hotspot anchors to viewport coordinates (zero React re-renders)
+        if (callbacksRef.current.onProjectHotspots) {
+          model.getHotspotAnchors(hotspotAnchorVectors);
+          for (const hid of hotspotOrder) {
+            _projVec.copy(hotspotAnchorVectors[hid]).project(camera);
+            const inFront = _projVec.z >= -1 && _projVec.z <= 1;
+            const px = ((_projVec.x + 1) * 0.5) * cachedWidth;
+            const py = ((-_projVec.y + 1) * 0.5) * cachedHeight;
+            projectedHotspots[hid].x = px;
+            projectedHotspots[hid].y = py;
+            projectedHotspots[hid].visible =
+              inFront && px >= 20 && px <= cachedWidth - 20 && py >= 20 && py <= cachedHeight - 20;
+          }
+          callbacksRef.current.onProjectHotspots(projectedHotspots);
+        }
+
         if (!firstFrameDelivered) {
           firstFrameDelivered = true;
           callbacksRef.current.onReady();
@@ -607,6 +822,38 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       const requestRender = () => {
         if (disposed || contextLost || rafId !== null) return;
         rafId = requestAnimationFrame(renderFrame);
+      };
+
+      const raycastAtClientPoint = (clientX: number, clientY: number) => {
+        const rect = canvasEl.getBoundingClientRect();
+        _pointerNdc.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+        _pointerNdc.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+
+        raycaster.setFromCamera(_pointerNdc, camera);
+        const hits = raycaster.intersectObjects(model.pickableObjects, true);
+        if (hits.length === 0) {
+          return { hotspotId: null, groupId: null };
+        }
+
+        const chosenHit =
+          !explodedRef.current
+            ? hits.find((h) => !h.object.userData.isAcrylicPanel) ?? hits[0]
+            : hits[0];
+
+        let cursorObj: THREE.Object3D | null = chosenHit.object;
+        let hitGroup: Ws01aGroupId | null = null;
+        let hitHotspot: Ws01aHotspotId | null = null;
+        while (cursorObj) {
+          if (!hitHotspot && cursorObj.userData.ws01aHotspotId) {
+            hitHotspot = cursorObj.userData.ws01aHotspotId as Ws01aHotspotId;
+          }
+          if (!hitGroup && cursorObj.userData.ws01aGroupId) {
+            hitGroup = cursorObj.userData.ws01aGroupId as Ws01aGroupId;
+          }
+          if (hitHotspot && hitGroup) break;
+          cursorObj = cursorObj.parent;
+        }
+        return { hotspotId: hitHotspot, groupId: hitGroup };
       };
 
       // Controls events
@@ -632,7 +879,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
       controls.addEventListener('change', handleControlsChange);
       controls.addEventListener('end', handleControlsEnd);
 
-      // Cursor hover interactive rotation (mouse/pen only; touch uses OrbitControls drag)
+      // Cursor hover interactive rotation
       const handlePointerMove = (e: PointerEvent) => {
         if (e.pointerType === 'touch' || prefersReducedMotion || disposed) return;
         isPointerInside = true;
@@ -666,6 +913,28 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         requestRender();
       };
 
+      let pointerDownX = 0;
+      let pointerDownY = 0;
+
+      const handlePointerDown = (e: PointerEvent) => {
+        if (!partSelectionEnabledRef.current || disposed) return;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+      };
+
+      const handlePointerUp = (e: PointerEvent) => {
+        if (!partSelectionEnabledRef.current || disposed) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const travel = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+        if (travel > 6) return;
+
+        const { hotspotId, groupId } = raycastAtClientPoint(e.clientX, e.clientY);
+        callbacksRef.current.onSelectGroup?.(groupId);
+        callbacksRef.current.onSelectHotspot?.(hotspotId);
+      };
+
+      canvasEl.addEventListener('pointerdown', handlePointerDown, { passive: true });
+      canvasEl.addEventListener('pointerup', handlePointerUp, { passive: true });
       canvasEl.addEventListener('pointermove', handlePointerMove, { passive: true });
       canvasEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
 
@@ -680,14 +949,48 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         }
       };
 
+      onCadStateSyncRef.current = () => {
+        const nextExploded = explodedRef.current;
+        if (nextExploded !== prevExplodeTarget) {
+          prevExplodeTarget = nextExploded;
+          syncGoalsFromCamera();
+          if (nextExploded) {
+            const targetExplodeDist = THREE.MathUtils.clamp(
+              baseDistance * 1.24,
+              MIN_DISTANCE,
+              MAX_DISTANCE,
+            );
+            if (goalRadius < targetExplodeDist) {
+              autoFramedZoomDelta = targetExplodeDist - goalRadius;
+              goalRadius = targetExplodeDist;
+              transitionActive = true;
+            } else {
+              autoFramedZoomDelta = 0;
+            }
+          } else if (autoFramedZoomDelta > 0) {
+            goalRadius = THREE.MathUtils.clamp(
+              goalRadius - autoFramedZoomDelta,
+              MIN_DISTANCE,
+              MAX_DISTANCE,
+            );
+            autoFramedZoomDelta = 0;
+            transitionActive = true;
+          }
+        }
+        model.setHighlightedGroup(highlightedGroupRef.current);
+        requestRender();
+      };
+
       apiRef.current = {
         zoomIn: () => {
+          autoFramedZoomDelta = 0;
           syncGoalsFromCamera();
           goalRadius = THREE.MathUtils.clamp(goalRadius * 0.86, MIN_DISTANCE, MAX_DISTANCE);
           transitionActive = true;
           requestRender();
         },
         zoomOut: () => {
+          autoFramedZoomDelta = 0;
           syncGoalsFromCamera();
           goalRadius = THREE.MathUtils.clamp(goalRadius * 1.16, MIN_DISTANCE, MAX_DISTANCE);
           transitionActive = true;
@@ -700,7 +1003,14 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
           requestRender();
         },
         resetView: () => {
-          goalRadius = baseDistance;
+          autoFramedZoomDelta = 0;
+          isPointerInside = false;
+          targetCursorX = 0;
+          targetCursorY = 0;
+          goalBaseTargetY = TARGET_CENTER.y;
+          goalRadius = explodedRef.current
+            ? THREE.MathUtils.clamp(baseDistance * 1.24, MIN_DISTANCE, MAX_DISTANCE)
+            : baseDistance;
           goalAzimuth = initialAzimuthRad;
           goalPolar = DEFAULT_POLAR_RAD;
           transitionActive = true;
@@ -711,6 +1021,19 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
           if (scrollEffectsEnabledRef.current && isInViewport && isPageVisible) {
             requestRender();
           }
+        },
+        setFocusPreset: (preset: FocusPresetSpec) => {
+          if (isInteracting || disposed) return;
+          autoFramedZoomDelta = 0;
+          syncGoalsFromCamera();
+          goalBaseTargetY = THREE.MathUtils.clamp(preset.targetY, 0.45, 2.05);
+          const scaleFactor = explodedRef.current
+            ? Math.max(preset.distanceScale, 1.15)
+            : preset.distanceScale;
+          goalRadius = THREE.MathUtils.clamp(baseDistance * scaleFactor, MIN_DISTANCE, MAX_DISTANCE);
+          goalPolar = THREE.MathUtils.clamp(preset.polarRad, 0.35, Math.PI * 0.465);
+          transitionActive = true;
+          requestRender();
         },
       };
 
@@ -828,6 +1151,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
 
       return () => {
         disposed = true;
+        onCadStateSyncRef.current = null;
         cancelPendingSync();
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
@@ -836,6 +1160,8 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         resizeObserver.disconnect();
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         motionMedia.removeEventListener('change', handleMotionChange);
+        canvasEl.removeEventListener('pointerdown', handlePointerDown);
+        canvasEl.removeEventListener('pointerup', handlePointerUp);
         canvasEl.removeEventListener('pointermove', handlePointerMove);
         canvasEl.removeEventListener('pointerleave', handlePointerLeave);
         canvasEl.removeEventListener('webglcontextlost', handleContextLost);
@@ -850,7 +1176,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         renderer.dispose();
         container.replaceChildren();
       };
-    }, [initialAngleDeg]);
+    }, [initialAngleDeg, transparentBackground, allowWheelZoom, allowTouchDrag]);
 
     return (
       <div

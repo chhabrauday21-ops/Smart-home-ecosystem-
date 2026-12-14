@@ -1,24 +1,53 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ProductMode } from '../../context/ProductModeContext';
+import {
+  AIR_PURIFIER_NAV_ITEMS,
+  scrollToProductSection,
+} from '../../data/navigation';
 import { FEATURE_SPECS } from '../../data/features';
-import { NAV_ITEMS } from '../../data/navigation';
 import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
-import { FeatureSpecId, NavSectionId } from '../../types/strata';
-import { STRATA_EASE_ENTER, STRATA_EASE_EXIT } from '../../utils/motion';
+import { FeatureSpecId, NavSectionId, ScrollSectionId } from '../../types/strata';
+import { getScrollBehavior, STRATA_EASE_ENTER, STRATA_EASE_EXIT } from '../../utils/motion';
 
 interface CommandPaletteModalProps {
   open: boolean;
+  productMode: ProductMode;
+  onSwitchMode: (mode: ProductMode) => void;
   onClose: () => void;
   onSelectSection: (id: NavSectionId) => void;
-  onOpenAccess: () => void;
+  onScrollToSection: (id: ScrollSectionId) => void;
   onInspectSpec: (specId: FeatureSpecId) => void;
 }
 
+const SECTION_QUICK_JUMPS: Array<{
+  id: ScrollSectionId;
+  label: string;
+  meta: string;
+}> = [
+  { id: 'hero', label: '01 · Overview (Product Introduction)', meta: '#hero' },
+  { id: 'about', label: '02 · About the System', meta: '#about' },
+  { id: 'engineering-design', label: '03 · Engineering Design', meta: '#engineering-design' },
+  { id: 'sensor-hub', label: '04 · Detection System (Fixed Sensor Hub)', meta: '#sensor-hub' },
+  { id: 'segregation', label: '05 · Five-Category Waste Segregation', meta: '#segregation' },
+  { id: 'carousel-showcase', label: '06 · Sorting Mechanism (3D Carousel)', meta: '#carousel-showcase' },
+  { id: 'operating-cycle', label: '07 · Working Process (Operating Cycle)', meta: '#operating-cycle' },
+  { id: 'system-architecture', label: '08 · System Architecture', meta: '#system-architecture' },
+  { id: 'demo-dashboard', label: '08B · Demonstration Dashboard (Simulated)', meta: '#demo-dashboard' },
+  { id: 'platform', label: 'Interactive 3D System Stage', meta: '#platform' },
+  { id: 'specifications', label: '09 · Specifications', meta: '#specifications' },
+  { id: 'development', label: '10 · Engineering Development', meta: '#development' },
+  { id: 'safety', label: '11 · Safety and Limitations', meta: '#safety' },
+  { id: 'project-info', label: '12 · Project Information (DWG WS-01A)', meta: '#project-info' },
+];
+
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   open,
+  productMode,
+  onSwitchMode,
   onClose,
   onSelectSection,
-  onOpenAccess,
+  onScrollToSection,
   onInspectSpec,
 }) => {
   const [query, setQuery] = useState('');
@@ -37,38 +66,75 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     }
   }, [open]);
 
-  const actions = [
-    ...NAV_ITEMS.map((item) => ({
-      id: `nav-${item.id}`,
-      category: 'NAVIGATION',
-      label: `Jump to ${item.label}`,
-      meta: `#${item.id}`,
-      run: () => {
-        onClose();
-        onSelectSection(item.id);
-      },
-    })),
-    {
-      id: 'action-deploy',
-      category: 'ACTION',
-      label: 'Request WS-01A engineering dossier',
-      meta: 'Dossier',
-      run: () => {
-        onClose();
-        onOpenAccess();
-      },
-    },
-    ...Object.values(FEATURE_SPECS).map((spec) => ({
-      id: `spec-${spec.id}`,
-      category: 'SPECIFICATION',
-      label: spec.title,
-      meta: spec.specs[0]?.value ?? 'Spec',
-      run: () => {
-        onClose();
-        onInspectSpec(spec.id);
-      },
-    })),
-  ];
+  const isAir = productMode === 'air-purifier';
+
+  const actions = isAir
+    ? [
+        ...AIR_PURIFIER_NAV_ITEMS.map((item) => ({
+          id: `ap-${item.id}`,
+          category: 'SECTION',
+          label: item.label,
+          meta: item.href,
+          run: () => {
+            onClose();
+            window.requestAnimationFrame(() => {
+              scrollToProductSection('air-purifier', item.id, getScrollBehavior());
+            });
+          },
+        })),
+        {
+          id: 'mode-waste-sorter',
+          category: 'PRODUCT',
+          label: 'Switch to Waste Sorter (WS-01A)',
+          meta: 'Mode 01',
+          run: () => {
+            onClose();
+            onSwitchMode('waste-sorter');
+          },
+        },
+      ]
+    : [
+        {
+          id: 'mode-air-purifier',
+          category: 'PRODUCT',
+          label: 'Switch to Air Purifier',
+          meta: 'Mode 02',
+          run: () => {
+            onClose();
+            onSwitchMode('air-purifier');
+          },
+        },
+        ...SECTION_QUICK_JUMPS.map((item) => ({
+          id: `section-${item.id}`,
+          category: 'SECTION',
+          label: item.label,
+          meta: item.meta,
+          run: () => {
+            onClose();
+            onScrollToSection(item.id);
+          },
+        })),
+        {
+          id: 'nav-docs',
+          category: 'BLUEPRINT',
+          label: 'Open WS-01A System Blueprint Overview',
+          meta: 'DWG WS-01A',
+          run: () => {
+            onClose();
+            onSelectSection('docs');
+          },
+        },
+        ...Object.values(FEATURE_SPECS).map((spec) => ({
+          id: `spec-${spec.id}`,
+          category: 'SPECIFICATION',
+          label: spec.title,
+          meta: spec.specs[0]?.value ?? 'Spec',
+          run: () => {
+            onClose();
+            onInspectSpec(spec.id);
+          },
+        })),
+      ];
 
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = normalizedQuery
@@ -125,7 +191,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               transition: { duration: 0.14, ease: STRATA_EASE_EXIT },
             }}
             transition={{ duration: 0.22, ease: STRATA_EASE_ENTER }}
-            className="w-full max-w-xl max-h-[calc(100dvh-2rem)] flex flex-col rounded-md bg-elevated-surface border border-primary/40 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(70,185,128,0.28)] overflow-hidden focus:outline-none"
+            className="w-full max-w-xl max-h-[calc(100dvh-2rem)] flex flex-col rounded-md bg-elevated-surface border border-primary/40 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(var(--accent-rgb),0.28)] overflow-hidden focus:outline-none"
           >
             <div className="flex items-center gap-unit-3 px-unit-3 sm:px-unit-4 h-14 shrink-0 border-b border-white/[0.08] bg-secondary-background">
               <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
@@ -141,7 +207,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Search WS-01A frame, sensor hub, carousel, or dossier..."
+                placeholder={
+                  isAir
+                    ? 'Jump to Air Purifier section or switch product...'
+                    : 'Jump to WS-01A section (01–12), spec, or switch product...'
+                }
                 className="flex-1 min-w-0 bg-transparent text-[16px] md:text-body-md text-primary-text placeholder:text-secondary-text/75 focus:outline-none"
               />
               <button
@@ -162,7 +232,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             >
               {filtered.length === 0 ? (
                 <div className="p-unit-6 text-center font-body text-body-md text-secondary-text">
-                  No matching WS-01A subsystems or specifications.
+                  {isAir
+                    ? 'No matching Air Purifier sections or actions.'
+                    : 'No matching WS-01A sections or specifications.'}
                 </div>
               ) : (
                 filtered.map((item, idx) => {

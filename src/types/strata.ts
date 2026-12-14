@@ -1,9 +1,49 @@
-export type NavSectionId = 'architecture' | 'platform' | 'telemetry' | 'pricing' | 'docs';
+export type WasteSorterNavSectionId =
+  | 'hero'
+  | 'engineering-design'
+  | 'sensor-hub'
+  | 'carousel-showcase'
+  | 'operating-cycle'
+  | 'specifications';
 
-export type ScrollSectionId = 'architecture' | 'platform' | 'telemetry';
+export type AirPurifierNavSectionId =
+  | 'ap-overview'
+  | 'ap-product-design'
+  | 'ap-technology'
+  | 'ap-working-process'
+  | 'ap-specifications';
 
-export interface NavItem {
-  id: NavSectionId;
+export type NavSectionId =
+  | WasteSorterNavSectionId
+  | 'architecture'
+  | 'platform'
+  | 'telemetry'
+  | 'docs';
+
+export type ScrollSectionId =
+  | 'hero'
+  | 'about'
+  | 'architecture'
+  | 'engineering-design'
+  | 'ai-detection'
+  | 'sensor-hub'
+  | 'carousel'
+  | 'carousel-showcase'
+  | 'working-process'
+  | 'operating-cycle'
+  | 'architecture-layers'
+  | 'system-architecture'
+  | 'demo-dashboard'
+  | 'platform'
+  | 'telemetry'
+  | 'segregation'
+  | 'specifications'
+  | 'development'
+  | 'safety'
+  | 'project-info';
+
+export interface NavItem<TId extends string = NavSectionId> {
+  id: TId;
   label: string;
   href: string;
 }

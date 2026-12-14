@@ -47,7 +47,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
           className="absolute inset-0 opacity-30"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 65% 45%, rgba(70, 185, 128, 0.22), transparent 55%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+              'radial-gradient(circle at 65% 45%, rgba(var(--accent-rgb), 0.22), transparent 55%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
             backgroundSize: '100% 100%, 32px 32px, 32px 32px',
           }}
         />

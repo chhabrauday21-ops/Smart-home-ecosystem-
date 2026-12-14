@@ -61,8 +61,8 @@ export const LatencyLineChart: React.FC<LatencyLineChartProps> = ({
       <header className="flex flex-wrap items-center justify-between gap-unit-3 md:gap-unit-4">
         <div className="space-y-unit-1">
           <span className="font-mono text-label-sm uppercase text-primary block">
-            <span className="md:hidden">CONCEPT SEQUENCE</span>
-            <span className="hidden md:inline">PROPOSED CONCEPT · ILLUSTRATIVE CYCLE PROFILE</span>
+            <span className="md:hidden">07 · PROPOSED CYCLE</span>
+            <span className="hidden md:inline">07 · WORKING PROCESS · PROPOSED CYCLE PROFILE</span>
           </span>
           <HeadingReveal delay={0.06} yOffset={8}>
             <h2 className="sr-only md:not-sr-only font-headline text-headline-md text-primary-text">

@@ -36,6 +36,10 @@
   --color-error-container: #93000A;
   --color-on-error-container: #FFDAD6;
 
+  --accent-rgb: 70, 185, 128;
+  --accent-secondary-hex: #52C48A;
+  --accent-secondary-rgb: 82, 196, 138;
+
   --font-display: "Outfit", sans-serif;
   --font-headline: "Outfit", sans-serif;
   --font-title: "Outfit", sans-serif;
@@ -136,3 +140,179 @@
   --ease-surface-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
 }
+
+:root {
+  /* Immutable Waste Sorter palette (black, graphite, emerald green, metallic grey) */
+  --ws-void: #08090D;
+  --ws-graphite: #101218;
+  --ws-graphite-elevated: #171A22;
+  --ws-graphite-high: #1E222C;
+  --ws-graphite-highest: #262B38;
+  --ws-text: #F5F5F7;
+  --ws-text-muted: #9A9DA8;
+  --ws-accent: #46B980;
+  --ws-accent-rgb: 70, 185, 128;
+  --ws-on-accent: #061910;
+  --ws-accent-container: #123826;
+  --ws-on-accent-container: #CEF2DF;
+  --ws-accent-highlight: #52C48A;
+  --ws-accent-highlight-rgb: 82, 196, 138;
+  --ws-metallic: #8B93A0;
+  --ws-metallic-container: #242933;
+  --ws-on-metallic-container: #D8DCE3;
+  --ws-outline: #797C89;
+  --ws-outline-variant: #2C303B;
+  --ws-border: rgba(255, 255, 255, 0.08);
+  --ws-border-accent: rgba(70, 185, 128, 0.36);
+  --ws-glow: rgba(70, 185, 128, 0.16);
+  --ws-glow-strong: rgba(70, 185, 128, 0.42);
+  --ws-header-bg: rgba(8, 9, 13, 0.85);
+  --ws-header-shadow: none;
+
+  /* Immutable Air Purifier palette (black, dark graphite, electric blue, cyan) */
+  --ap-void: #04070D;
+  --ap-charcoal: #0A1019;
+  --ap-charcoal-elevated: #0F1825;
+  --ap-charcoal-high: #152132;
+  --ap-charcoal-highest: #1C2B40;
+  --ap-charcoal-glass: rgba(10, 16, 26, 0.72);
+  --ap-text: #EDF3FB;
+  --ap-text-muted: #94A4BA;
+  --ap-electric: #2F8EFF;
+  --ap-electric-bright: #5BA8FF;
+  --ap-accent: #389BFF;
+  --ap-accent-rgb: 56, 155, 255;
+  --ap-on-accent: #031120;
+  --ap-accent-container: #0A2540;
+  --ap-on-accent-container: #D6EBFF;
+  --ap-cyan: #22D3EE;
+  --ap-cyan-rgb: 34, 211, 238;
+  --ap-cyan-container: #082338;
+  --ap-on-cyan-container: #D6F3FF;
+  --ap-ice: #DCEBFF;
+  --ap-secondary: #8CA0BA;
+  --ap-secondary-container: #142030;
+  --ap-on-secondary-container: #D5E2F2;
+  --ap-outline: #6B7F99;
+  --ap-outline-variant: #1E2E44;
+  --ap-hairline: rgba(120, 178, 255, 0.14);
+  --ap-hairline-strong: rgba(56, 175, 255, 0.34);
+  --ap-specular: rgba(220, 235, 255, 0.12);
+  --ap-glow-ambient: rgba(47, 142, 255, 0.14);
+  --ap-glow-cyan: rgba(34, 211, 238, 0.11);
+  --ap-glow-strong: rgba(56, 155, 255, 0.46);
+  --ap-header-bg: rgba(4, 7, 13, 0.8);
+  --ap-header-shadow: 0 1px 0 rgba(220, 235, 255, 0.03), 0 10px 32px -18px rgba(47, 142, 255, 0.3);
+}
+
+/* Explicit Waste Sorter active theme contract (supports root and scoped subtrees) */
+[data-product="waste-sorter"] {
+  --color-primary-background: var(--ws-void);
+  --color-secondary-background: var(--ws-graphite);
+  --color-elevated-surface: var(--ws-graphite-elevated);
+  --color-primary-text: var(--ws-text);
+  --color-secondary-text: var(--ws-text-muted);
+  --color-arctic-cobalt: var(--ws-accent);
+  --color-arctic-cobalt-muted: var(--ws-accent-container);
+  --color-arctic-cobalt-soft: var(--ws-on-accent-container);
+  --color-background: var(--ws-void);
+  --color-on-background: var(--ws-text);
+  --color-surface: var(--ws-graphite);
+  --color-on-surface: var(--ws-text);
+  --color-surface-container-lowest: var(--ws-void);
+  --color-surface-container-low: var(--ws-graphite);
+  --color-surface-container: var(--ws-graphite-elevated);
+  --color-surface-container-high: var(--ws-graphite-high);
+  --color-surface-container-highest: var(--ws-graphite-highest);
+  --color-on-surface-variant: var(--ws-text-muted);
+  --color-primary: var(--ws-accent);
+  --color-on-primary: var(--ws-on-accent);
+  --color-primary-container: var(--ws-accent-container);
+  --color-on-primary-container: var(--ws-on-accent-container);
+  --color-secondary: var(--ws-metallic);
+  --color-on-secondary: var(--ws-void);
+  --color-secondary-container: var(--ws-metallic-container);
+  --color-on-secondary-container: var(--ws-on-metallic-container);
+  --color-outline: var(--ws-outline);
+  --color-outline-variant: var(--ws-outline-variant);
+  --color-success: var(--ws-accent-highlight);
+  --color-on-success: #052E16;
+
+  --accent-rgb: var(--ws-accent-rgb);
+  --accent-secondary-hex: var(--ws-metallic);
+  --accent-secondary-rgb: 139, 147, 160;
+
+  --theme-bg: var(--ws-void);
+  --theme-bg-secondary: var(--ws-graphite);
+  --theme-surface: var(--ws-graphite-elevated);
+  --theme-surface-high: var(--ws-graphite-high);
+  --theme-text: var(--ws-text);
+  --theme-text-muted: var(--ws-text-muted);
+  --theme-accent: var(--ws-accent);
+  --theme-accent-rgb: var(--ws-accent-rgb);
+  --theme-secondary: var(--ws-metallic);
+  --theme-glow: var(--ws-glow);
+  --theme-glow-strong: var(--ws-glow-strong);
+  --theme-border: var(--ws-border);
+  --theme-border-accent: var(--ws-border-accent);
+  --theme-header-bg: var(--ws-header-bg);
+  --theme-header-border: var(--ws-border);
+  --theme-header-shadow: var(--ws-header-shadow);
+}
+
+/* Explicit Air Purifier active theme contract (supports root and scoped subtrees) */
+[data-product="air-purifier"] {
+  --color-primary-background: var(--ap-void);
+  --color-secondary-background: var(--ap-charcoal);
+  --color-elevated-surface: var(--ap-charcoal-elevated);
+  --color-primary-text: var(--ap-text);
+  --color-secondary-text: var(--ap-text-muted);
+  --color-arctic-cobalt: var(--ap-cyan);
+  --color-arctic-cobalt-muted: var(--ap-cyan-container);
+  --color-arctic-cobalt-soft: var(--ap-on-cyan-container);
+  --color-background: var(--ap-void);
+  --color-on-background: var(--ap-text);
+  --color-surface: var(--ap-charcoal);
+  --color-on-surface: var(--ap-text);
+  --color-surface-container-lowest: var(--ap-void);
+  --color-surface-container-low: var(--ap-charcoal);
+  --color-surface-container: var(--ap-charcoal-elevated);
+  --color-surface-container-high: var(--ap-charcoal-high);
+  --color-surface-container-highest: var(--ap-charcoal-highest);
+  --color-on-surface-variant: var(--ap-text-muted);
+  --color-primary: var(--ap-accent);
+  --color-on-primary: var(--ap-on-accent);
+  --color-primary-container: var(--ap-accent-container);
+  --color-on-primary-container: var(--ap-on-accent-container);
+  --color-secondary: var(--ap-secondary);
+  --color-on-secondary: var(--ap-void);
+  --color-secondary-container: var(--ap-secondary-container);
+  --color-on-secondary-container: var(--ap-on-secondary-container);
+  --color-outline: var(--ap-outline);
+  --color-outline-variant: var(--ap-outline-variant);
+  --color-success: var(--ap-cyan);
+  --color-on-success: #04212A;
+
+  --accent-rgb: var(--ap-accent-rgb);
+  --accent-secondary-hex: var(--ap-cyan);
+  --accent-secondary-rgb: var(--ap-cyan-rgb);
+
+  --theme-bg: var(--ap-void);
+  --theme-bg-secondary: var(--ap-charcoal);
+  --theme-surface: var(--ap-charcoal-elevated);
+  --theme-surface-high: var(--ap-charcoal-high);
+  --theme-text: var(--ap-text);
+  --theme-text-muted: var(--ap-text-muted);
+  --theme-accent: var(--ap-accent);
+  --theme-accent-rgb: var(--ap-accent-rgb);
+  --theme-secondary: var(--ap-cyan);
+  --theme-glow: var(--ap-glow-ambient);
+  --theme-glow-strong: var(--ap-glow-strong);
+  --theme-border: var(--ap-hairline);
+  --theme-border-accent: var(--ap-hairline-strong);
+  --theme-header-bg: var(--ap-header-bg);
+  --theme-header-border: var(--ap-hairline);
+  --theme-header-shadow: var(--ap-header-shadow);
+}
+
+

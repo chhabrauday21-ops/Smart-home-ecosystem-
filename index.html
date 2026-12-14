@@ -1,7 +1,20 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-product="waste-sorter">
   <head>
     <meta charset="UTF-8" />
+    <meta name="theme-color" content="#08090D" />
+    <script>
+      (function () {
+        try {
+          var mode = window.localStorage.getItem('autowaste-product-mode');
+          if (mode === 'air-purifier' || mode === 'waste-sorter') {
+            document.documentElement.setAttribute('data-product', mode);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', mode === 'air-purifier' ? '#04070D' : '#08090D');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Hexagonal Waste Separator System (WS-01A) — Autowaste Solutions Inc.</title>
     <meta name="description" content="AI-powered automated waste segregation machine using computer vision, capacitive moisture detection, and inductive metal sensing across five collection categories." />
