@@ -14,25 +14,25 @@ export type AirPurifierNavItem = NavItem<AirPurifierNavSectionId>;
 export const WASTE_SORTER_NAV_ITEMS: ReadonlyArray<WasteSorterNavItem> = [
   { id: 'hero', label: 'Overview', href: '#hero' },
   { id: 'engineering-design', label: 'Engineering', href: '#engineering-design' },
-  { id: 'sensor-hub', label: 'Detection System', href: '#sensor-hub' },
-  { id: 'carousel-showcase', label: 'Sorting Mechanism', href: '#carousel-showcase' },
-  { id: 'operating-cycle', label: 'Working Process', href: '#operating-cycle' },
-  { id: 'specifications', label: 'Specifications', href: '#specifications' },
+  { id: 'component-library', label: 'CAD Library', href: '#component-library' },
+  { id: 'engineering-docs', label: 'Documentation', href: '#engineering-docs' },
+  { id: 'operating-cycle', label: 'Process', href: '#operating-cycle' },
+  { id: 'specifications', label: 'Specs', href: '#specifications' },
 ];
 
 /** Backward-compatible export for any existing references. */
 export const NAV_ITEMS = WASTE_SORTER_NAV_ITEMS;
 
 /**
- * Product-specific navigation for Air Purifier.
- * Every destination maps strictly to an isolated placeholder section inside [data-product="air-purifier"].
+ * Product-specific navigation for Air Purifier (AeroSentinel blueprint).
+ * Every destination maps strictly to an isolated section inside [data-product="air-purifier"].
  */
 export const AIR_PURIFIER_NAV_ITEMS: ReadonlyArray<AirPurifierNavItem> = [
   { id: 'ap-overview', label: 'Overview', href: '#ap-overview' },
-  { id: 'ap-product-design', label: 'Product Design', href: '#ap-product-design' },
-  { id: 'ap-technology', label: 'Technology', href: '#ap-technology' },
-  { id: 'ap-working-process', label: 'Working Process', href: '#ap-working-process' },
-  { id: 'ap-specifications', label: 'Specifications', href: '#ap-specifications' },
+  { id: 'ap-architecture', label: 'Design & 3D', href: '#ap-architecture' },
+  { id: 'ap-filtration', label: 'Filtration & Flow', href: '#ap-filtration' },
+  { id: 'ap-electronics', label: 'Electronics', href: '#ap-electronics' },
+  { id: 'ap-specifications', label: 'Specs', href: '#ap-specifications' },
 ];
 
 const WASTE_SORTER_ID_SET = new Set<string>(WASTE_SORTER_NAV_ITEMS.map((item) => item.id));

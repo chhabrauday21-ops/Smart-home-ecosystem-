@@ -31,7 +31,7 @@ interface PageLayoutProps {
   onInspectSpec: (specId: FeatureSpecId) => void;
   onOpenSheet: (sheetId: InfoSheetId) => void;
   wasteSorterContent: React.ReactNode;
-  renderAirPurifierContent: (enterKey: number) => React.ReactNode;
+  renderAirPurifierContent: (enterKey: number, isActive: boolean) => React.ReactNode;
 }
 
 const EXIT_DURATION_SEC = 0.18;
@@ -59,6 +59,9 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   const [displayedMode, setDisplayedMode] = useState<ProductMode>(productMode);
   const [hasMountedWasteSorter, setHasMountedWasteSorter] = useState(
     productMode === 'waste-sorter'
+  );
+  const [hasMountedAirPurifier, setHasMountedAirPurifier] = useState(
+    productMode === 'air-purifier'
   );
   const [airEnterKey, setAirEnterKey] = useState(productMode === 'air-purifier' ? 1 : 0);
 
@@ -117,6 +120,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
       if (target === 'waste-sorter') {
         setHasMountedWasteSorter(true);
       } else {
+        setHasMountedAirPurifier(true);
         setAirEnterKey((prev) => prev + 1);
       }
       setDisplayedMode(target);
@@ -219,10 +223,17 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
             </div>
           )}
 
-          {/* Air Purifier view rendered cleanly isolated when active */}
-          {showAirPurifier && (
-            <div data-product="air-purifier" className="flex-1 flex flex-col">
-              <div className="flex-1">{renderAirPurifierContent(airEnterKey)}</div>
+          {/* Air Purifier stays mounted once visited to prevent WebGL rebuilds & preserve dashboard state; paused via active flag when hidden */}
+          {hasMountedAirPurifier && (
+            <div
+              data-product="air-purifier"
+              hidden={!showAirPurifier}
+              aria-hidden={!showAirPurifier}
+              className={showAirPurifier ? 'flex-1 flex flex-col' : 'hidden'}
+            >
+              <div className="flex-1">
+                {renderAirPurifierContent(airEnterKey, showAirPurifier)}
+              </div>
               <AirPurifierFooter
                 onSwitchToWasteSorter={() => onChangeProductMode('waste-sorter')}
               />

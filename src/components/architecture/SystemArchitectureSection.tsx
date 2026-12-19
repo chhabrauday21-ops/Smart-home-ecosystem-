@@ -170,7 +170,7 @@ export const SystemArchitectureSection: React.FC = () => {
                 </h2>
               </HeadingReveal>
               <p className="font-body text-body-md text-secondary-text">
-                Interactive architectural map distinguishing confirmed physical and AI subsystems from proposed machine-control logic. Select any subsystem, component, or flow layer to inspect logical boundaries.
+                Interactive architectural map distinguishing the verified WS-01A mechanical STL baseline from conceptual sensing, AI classification, and proposed machine-control layers not present in the supplied CAD files.
               </p>
             </div>
 
@@ -275,7 +275,7 @@ export const SystemArchitectureSection: React.FC = () => {
                   viewBox="0 0 880 572"
                   className="w-full h-auto select-none"
                   role="img"
-                  aria-label="Interactive system architecture diagram displaying Detection, AI Processing, Proposed Machine Control, and Mechanical subsystems with distinct flow lines"
+                  aria-label="Interactive system architecture diagram displaying conceptual Detection and AI Processing layers, Proposed Machine Control, and the verified Mechanical STL subsystem"
                 >
                   <defs>
                     <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">

@@ -5,8 +5,8 @@
 
 import { useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { AirPurifierPage } from './components/air-purifier/AirPurifierPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { AirPurifierPage } from './components/air-purifier/AirPurifierPage';
 import { AccountNotesModal } from './components/overlays/AccountNotesModal';
 import { CommandPaletteModal } from './components/overlays/CommandPaletteModal';
 import { InfoModal } from './components/overlays/InfoModal';
@@ -44,6 +44,7 @@ function AppContent() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [activeSpecId, setActiveSpecId] = useState<FeatureSpecId | null>(null);
   const [activeSheetId, setActiveSheetId] = useState<InfoSheetId | null>(null);
+  const [navTrigger, setNavTrigger] = useState<{ id: string; seq: number } | null>(null);
 
   const handleCloseAllOverlays = useCallback(() => {
     setCommandOpen(false);
@@ -81,8 +82,11 @@ function AppContent() {
       if (isWasteSorterNavId(id)) {
         setActiveSection(id);
       }
+      setNavTrigger((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
       window.requestAnimationFrame(() => {
-        scrollToProductSection('waste-sorter', id, getScrollBehavior());
+        window.requestAnimationFrame(() => {
+          scrollToProductSection('waste-sorter', id, getScrollBehavior());
+        });
       });
     },
     [productMode, setActiveSection]
@@ -96,8 +100,11 @@ function AppContent() {
         setActiveSheetId('docs');
         return;
       }
+      setNavTrigger((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
       window.requestAnimationFrame(() => {
-        scrollToProductSection('waste-sorter', id, getScrollBehavior());
+        window.requestAnimationFrame(() => {
+          scrollToProductSection('waste-sorter', id, getScrollBehavior());
+        });
       });
     },
     [productMode, setActiveSection]
@@ -131,14 +138,16 @@ function AppContent() {
         onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
         wasteSorterContent={
           <LandingPage
+            navTrigger={navTrigger}
             onScrollToSection={scrollToSection}
             onInspectSpec={(specId) => setActiveSpecId(specId)}
             onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
           />
         }
-        renderAirPurifierContent={(enterKey) => (
+        renderAirPurifierContent={(enterKey, isActive) => (
           <AirPurifierPage
             enterKey={enterKey}
+            active={isActive}
             onSwitchToWasteSorter={() => handleSwitchProductMode('waste-sorter')}
           />
         )}

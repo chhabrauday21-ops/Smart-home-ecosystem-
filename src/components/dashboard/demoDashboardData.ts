@@ -1,4 +1,9 @@
-import type { CarouselBinId } from '../carousel/carouselData';
+export type CarouselBinId =
+  | 'plastic'
+  | 'dry_waste'
+  | 'wet_organic'
+  | 'metallic'
+  | 'non_metallic';
 
 export type SystemStatusKey =
   | 'ready'

@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrandMark } from '../ui/BrandMark';
 import { AIR_PURIFIER_NAV_ITEMS, scrollToProductSection } from '../../data/navigation';
+import { AEROVEX_IDENTITY } from '../../data/airPurifierData';
 import { getScrollBehavior } from '../../utils/motion';
 
 interface AirPurifierFooterProps {
@@ -31,7 +32,7 @@ export const AirPurifierFooter: React.FC<AirPurifierFooterProps> = ({
               <BrandMark size="md" productMode="air-purifier" />
             </a>
             <p className="font-body text-body-md text-secondary-text max-w-md leading-relaxed">
-              {`AEROVEX AP-01 — Smart Air Purifier concept environment by Autowaste Solutions Inc.`}
+              {`NEXA HOME ecosystem (powered by NEXA ai) — ${AEROVEX_IDENTITY.productName} · ${AEROVEX_IDENTITY.modelClassification}.`}
             </p>
           </div>
 
@@ -63,8 +64,12 @@ export const AirPurifierFooter: React.FC<AirPurifierFooterProps> = ({
         </div>
 
         <div className="pt-unit-4 border-t border-[var(--ap-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-label-sm text-secondary-text">
-          <span>AEROVEX AP-01 · Autowaste Solutions Inc.</span>
-          <span className="text-[var(--ap-cyan)]/85">CONCEPT MODEL — SAMPLE SPECIFICATIONS — NOT VALIDATED</span>
+          <span>
+            NEXA HOME · powered by NEXA ai · {AEROVEX_IDENTITY.productName}
+          </span>
+          <span className="text-[var(--ap-cyan)]/85">
+            BLUEPRINT REFERENCE ONLY — NOT LAB VALIDATED OR MANUFACTURED
+          </span>
         </div>
       </div>
     </footer>

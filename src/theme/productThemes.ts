@@ -20,7 +20,7 @@ export const PRODUCT_THEMES: Readonly<Record<ProductMode, ProductThemeDefinition
     accentHex: '#46B980',
     secondaryHex: '#8B93A0',
     themeColor: '#08090D',
-    documentTitle: 'Hexagonal Waste Separator System (WS-01A) — Autowaste Solutions Inc.',
+    documentTitle: 'NEXA HOME powered by NEXA ai — Waste Sorter (WS-01A)',
   },
   'air-purifier': {
     id: 'air-purifier',
@@ -28,7 +28,7 @@ export const PRODUCT_THEMES: Readonly<Record<ProductMode, ProductThemeDefinition
     accentHex: '#389BFF',
     secondaryHex: '#22D3EE',
     themeColor: '#04070D',
-    documentTitle: 'AEROVEX AP-01 — Smart Air Purifier Concept | Autowaste Solutions Inc.',
+    documentTitle: 'NEXA HOME powered by NEXA ai — Air Purifier (AeroSentinel)',
   },
 };
 

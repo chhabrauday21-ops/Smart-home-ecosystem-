@@ -80,7 +80,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             <p className="font-body text-body-md text-secondary-text max-w-sm leading-relaxed">
-              Hexagonal Waste Separator System (DWG WS-01A) by Autowaste Solutions Inc. Multi-sensor automated sorting across five collection categories.
+              NEXA HOME ecosystem (powered by NEXA ai) — featuring the Hexagonal Waste Separator System (DWG WS-01A) and AeroSentinel Air Purifier.
             </p>
 
             <div className="hidden lg:inline-flex items-center gap-unit-2 px-unit-3 py-1 rounded-full bg-primary-background border border-white/[0.08]">
@@ -97,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({
               <span className="hidden md:inline">ENGINEERING DISPATCH · DWG WS-01A</span>
             </span>
             <p className="hidden md:block font-body text-body-md text-secondary-text">
-              Receive CAD revisions, sensor integration notes, and prototype validation reports as WS-01A progresses.
+              Receive CAD revisions, mechanical documentation updates, and prototype verification notes as WS-01A progresses.
             </p>
 
             <form
@@ -192,7 +192,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  AI Detection System
+                  Conceptual Sensor Bay
                 </a>
               </li>
               <li>
@@ -408,7 +408,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Row: Copyright & Engineering Notices */}
         <div className="pt-unit-4 md:pt-unit-6 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-unit-2 sm:gap-unit-4">
           <span className="font-mono text-label-sm text-secondary-text">
-            © 2026 AUTOWASTE SOLUTIONS INC.
+            © 2026 NEXA HOME · POWERED BY NEXA AI.
             <span className="hidden md:inline"> DRAWING NO: WS-01A.</span>
           </span>
           <div className="flex flex-wrap items-center gap-unit-4 md:gap-unit-6">
@@ -417,7 +417,7 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={() => onOpenSheet('privacy')}
               className="min-h-[40px] md:min-h-0 inline-flex items-center font-mono text-label-sm text-secondary-text hover:text-primary-text active:scale-[0.97] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
             >
-              AI Pipeline
+              CAD Explorer
             </button>
             <button
               type="button"

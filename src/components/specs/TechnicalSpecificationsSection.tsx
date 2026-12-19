@@ -14,13 +14,13 @@ import {
 } from './technicalSpecsData';
 
 const SPEC_TABS: { id: SpecCategoryId; label: string }[] = [
-  { id: 'all', label: 'All Blueprint Sheets' },
-  { id: 'structural', label: 'Structural' },
-  { id: 'collection', label: 'Collection' },
-  { id: 'detection', label: 'Detection' },
-  { id: 'control', label: 'Control' },
-  { id: 'material-legend', label: 'Material Legend' },
-  { id: 'unresolved', label: 'Unresolved Register' },
+  { id: 'all', label: 'All Spec Sheets' },
+  { id: 'structural', label: 'Enclosure & Rods' },
+  { id: 'collection', label: 'Carousel & Bins' },
+  { id: 'detection', label: 'Gear Transmission' },
+  { id: 'control', label: 'Hopper & Discharge' },
+  { id: 'material-legend', label: 'Color Legend' },
+  { id: 'unresolved', label: 'Not Verified' },
 ];
 
 interface SpecTableBlockProps {
@@ -89,10 +89,10 @@ const SpecTableBlock: React.FC<SpecTableBlockProps> = ({ indexLabel, title, rows
                     }
                   >
                     {isUnresolved
-                      ? 'Not specified in original blueprint'
+                      ? 'Not specified in supplied CAD files'
                       : isPartial
-                        ? 'Convention unspecified'
-                        : 'Confirmed'}
+                        ? 'To be confirmed'
+                        : 'Verified (CAD mesh)'}
                   </span>
                 </td>
                 <td className="py-3.5 px-unit-5 text-secondary-text align-top hidden md:table-cell">
@@ -125,11 +125,11 @@ export const TechnicalSpecificationsSection: React.FC = () => {
               </span>
               <HeadingReveal delay={0.04} yOffset={8}>
                 <h2 className="font-headline text-headline-md text-primary-text">
-                  Confirmed Drawing Specifications &amp; Material Legend
+                  Verified CAD Specifications &amp; Unverified Register
                 </h2>
               </HeadingReveal>
               <p className="font-body text-body-md text-secondary-text">
-                Verified technical parameters documented directly from Drawing WS-01A. Unresolved dimensions, actuator ratings, electrical values, and protocol selections are explicitly recorded as not specified in the original blueprint.
+                Verified mesh dimensions extracted directly from the 24 original binary STL files (units: mm, Z-up; not manufacturing tolerances). Bins are labelled Bin 1–Bin 4 until waste categories are confirmed. Unspecified motor/servo specs, sensors, AI software, electronics, materials, and gear tooth counts are flagged as not verified.
               </p>
             </div>
 
@@ -165,7 +165,7 @@ export const TechnicalSpecificationsSection: React.FC = () => {
                     </span>
                     <span
                       className={`font-mono text-[10px] whitespace-nowrap ${
-                        card.status === 'CONFIRMED' ? 'text-primary' : 'text-[#E5A93C]'
+                        card.status === 'VERIFIED STL' ? 'text-primary' : 'text-[#E5A93C]'
                       }`}
                     >
                       {card.status}
@@ -220,8 +220,8 @@ export const TechnicalSpecificationsSection: React.FC = () => {
         {showSection('structural') ? (
           <RevealBlock delay={0.03}>
             <SpecTableBlock
-              indexLabel="SHEET 01 · STRUCTURAL SPECIFICATIONS"
-              title="Hexagonal Frame, Geometry & Enclosure Glazing"
+              indexLabel="SHEET 01 · STRUCTURAL ENCLOSURE"
+              title="Hexagonal Frame, Corner Rods &amp; Panels (6.50 mm)"
               rows={STRUCTURAL_SPECS}
             />
           </RevealBlock>
@@ -230,8 +230,8 @@ export const TechnicalSpecificationsSection: React.FC = () => {
         {showSection('collection') ? (
           <RevealBlock delay={0.05}>
             <SpecTableBlock
-              indexLabel="SHEET 02 · COLLECTION SYSTEM"
-              title="Rotating Carousel, Drive Assembly & PVC Compartments"
+              indexLabel="SHEET 02 · CAROUSEL ASSEMBLY"
+              title="Circular Platform, Central Shaft &amp; Four Sector Bins"
               rows={COLLECTION_SPECS}
             />
           </RevealBlock>
@@ -240,8 +240,8 @@ export const TechnicalSpecificationsSection: React.FC = () => {
         {showSection('detection') ? (
           <RevealBlock delay={0.07}>
             <SpecTableBlock
-              indexLabel="SHEET 03 · DETECTION SYSTEM"
-              title="Fixed Integrated Sensor Hub Instrumentation"
+              indexLabel="SHEET 03 · GEAR TRANSMISSION"
+              title="Top-Mounted Compound Gear Train &amp; Sensor Scope"
               rows={DETECTION_SPECS}
             />
           </RevealBlock>
@@ -250,8 +250,8 @@ export const TechnicalSpecificationsSection: React.FC = () => {
         {showSection('control') ? (
           <RevealBlock delay={0.09}>
             <SpecTableBlock
-              indexLabel="SHEET 04 · CONTROL SYSTEM"
-              title="External Laptop AI & Holding Gate Actuation"
+              indexLabel="SHEET 04 · HOPPER &amp; DISCHARGE"
+              title="Hopper, Hinged Trapdoor, Link Bar &amp; Unverified Hardware"
               rows={CONTROL_SPECS}
             />
           </RevealBlock>
@@ -267,7 +267,7 @@ export const TechnicalSpecificationsSection: React.FC = () => {
                     SHEET 05 · MATERIAL &amp; HARDWARE LEGEND
                   </span>
                   <h3 className="font-headline text-title-md text-primary-text">
-                    Drawing WS-01A Material Legend Callouts
+                    3D Viewport Color Legend (Visual Distinction Only)
                   </h3>
                 </div>
                 <span className="font-mono text-[11px] text-secondary-text tabular-nums">

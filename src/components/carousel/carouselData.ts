@@ -1,9 +1,4 @@
-export type CarouselBinId =
-  | 'plastic'
-  | 'dry_waste'
-  | 'wet_organic'
-  | 'metallic'
-  | 'non_metallic';
+export type CarouselBinId = 'bin_01' | 'bin_02' | 'bin_03' | 'bin_04';
 
 export interface CarouselBinDefinition {
   id: CarouselBinId;
@@ -12,110 +7,97 @@ export interface CarouselBinDefinition {
   positionLabel: string;
   sectorIndex: number;
   angleDeg: number;
-  rimHex: number;
+  spanDeg: number;
   swatchHex: string;
-  detectionCue: string;
+  geometryNote: string;
   description: string;
 }
 
 export const CAROUSEL_BINS: readonly CarouselBinDefinition[] = [
   {
-    id: 'plastic',
+    id: 'bin_01',
     index: '01',
-    label: 'Plastic',
-    positionLabel: 'Position 01 · 0° (Reference)',
+    label: 'Bin 1',
+    positionLabel: 'Bin 1 · 0°',
     sectorIndex: 0,
     angleDeg: 0,
-    rimHex: 0x648ca8,
-    swatchHex: '#648CA8',
-    detectionCue: 'Computer vision classification',
-    description:
-      'Radial PVC compartment indexed beneath the release chute for polymer containers, films, and plastic items identified by vision.',
-  },
-  {
-    id: 'dry_waste',
-    index: '02',
-    label: 'Dry Waste',
-    positionLabel: 'Position 02 · 72°',
-    sectorIndex: 1,
-    angleDeg: 72,
-    rimHex: 0x8b93a0,
-    swatchHex: '#8B93A0',
-    detectionCue: 'Optical vision + low moisture response',
-    description:
-      'Radial PVC compartment rotated into the release zone for dry paper, cardboard, and low-moisture non-metallic fractions.',
-  },
-  {
-    id: 'wet_organic',
-    index: '03',
-    label: 'Wet Organic',
-    positionLabel: 'Position 03 · 144°',
-    sectorIndex: 2,
-    angleDeg: 144,
-    rimHex: 0x46b980,
+    spanDeg: 84,
     swatchHex: '#46B980',
-    detectionCue: 'Capacitive moisture detection',
+    geometryNote: 'bin_x4.stl · 53.91 × 104.38 × 255.00 mm · radial 26.27–79.39 mm',
     description:
-      'Radial PVC compartment aligned beneath the stationary holding gate when elevated moisture readings indicate wet organic waste.',
+      'Bin 1 (0° position) — instance 1 of 4 identical 84°-span sector bins (bin_x4.stl) on the Ø184 mm platform. Waste category and bin capacity to be confirmed.',
   },
   {
-    id: 'metallic',
+    id: 'bin_02',
+    index: '02',
+    label: 'Bin 2',
+    positionLabel: 'Bin 2 · 90°',
+    sectorIndex: 1,
+    angleDeg: 90,
+    spanDeg: 84,
+    swatchHex: '#B8A472',
+    geometryNote: 'bin_x4.stl · 53.91 × 104.38 × 255.00 mm · radial 26.27–79.39 mm',
+    description:
+      'Bin 2 (90° position) — instance 2 of 4 identical 84°-span sector bins (bin_x4.stl) rotated 90° from Bin 1. Waste category and bin capacity to be confirmed.',
+  },
+  {
+    id: 'bin_03',
+    index: '03',
+    label: 'Bin 3',
+    positionLabel: 'Bin 3 · 180°',
+    sectorIndex: 2,
+    angleDeg: 180,
+    spanDeg: 84,
+    swatchHex: '#4EA1B8',
+    geometryNote: 'bin_x4.stl · 53.91 × 104.38 × 255.00 mm · radial 26.27–79.39 mm',
+    description:
+      'Bin 3 (180° position) — instance 3 of 4 identical 84°-span sector bins (bin_x4.stl) rotated 180° from Bin 1. Waste category and bin capacity to be confirmed.',
+  },
+  {
+    id: 'bin_04',
     index: '04',
-    label: 'Metallic',
-    positionLabel: 'Position 04 · 216°',
+    label: 'Bin 4',
+    positionLabel: 'Bin 4 · 270°',
     sectorIndex: 3,
-    angleDeg: 216,
-    rimHex: 0xb8864c,
-    swatchHex: '#B8864C',
-    detectionCue: 'Inductive metal detector coil',
+    angleDeg: 270,
+    spanDeg: 84,
+    swatchHex: '#7A8690',
+    geometryNote: 'bin_x4.stl · 53.91 × 104.38 × 255.00 mm · radial 26.27–79.39 mm',
     description:
-      'Radial PVC compartment positioned beneath the release point when the inductive detector coil identifies metallic items.',
-  },
-  {
-    id: 'non_metallic',
-    index: '05',
-    label: 'Non-Metallic',
-    positionLabel: 'Position 05 · 288°',
-    sectorIndex: 4,
-    angleDeg: 288,
-    rimHex: 0x5a6270,
-    swatchHex: '#5A6270',
-    detectionCue: 'Zero inductive coil signal',
-    description:
-      'Radial PVC compartment aligned beneath the chute for inert non-metallic streams exhibiting no inductive coil response.',
+      'Bin 4 (270° position) — instance 4 of 4 identical 84°-span sector bins (bin_x4.stl) rotated 270° from Bin 1. Waste category and bin capacity to be confirmed.',
   },
 ] as const;
 
 export interface CarouselMechanicalComponent {
   name: string;
-  motionRole: 'Rotating' | 'Stationary';
+  location: 'Top' | 'Center' | 'Lower' | 'Unidentified';
   role: string;
 }
 
 export const CAROUSEL_MECHANICAL_COMPONENTS: readonly CarouselMechanicalComponent[] = [
   {
-    name: 'Five PVC collection bins',
-    motionRole: 'Rotating',
-    role: 'Conceptual 72° equally spaced compartments seated rigidly on the circular rotating platform.',
+    name: 'motor_pinion.stl',
+    location: 'Top',
+    role: 'Ø14.00 × 8.00 mm pinion (Ø4.00 mm bore) at Z = 404.50–412.50 mm. Motor model and specs not included.',
   },
   {
-    name: 'Circular rotating platform',
-    motionRole: 'Rotating',
-    role: '360-degree turntable deck indexing the active waste compartment beneath the release gate.',
+    name: 'compound_gear_A.stl & B.stl',
+    location: 'Top',
+    role: 'Dual-stage gears (Ø20/29 mm & Ø21/36.25 mm, Ø8.80 mm bore) inside gear_tray.stl driving the central shaft.',
   },
   {
-    name: 'Central vertical shaft',
-    motionRole: 'Stationary',
-    role: 'Conceptual fixed vertical support axle anchoring the bearing collar and upper bridge; exact rotating-shaft coupling remains subject to final CAD.',
+    name: 'center_rod_1 / 2 / 3_gear',
+    location: 'Center',
+    role: 'Ø16.00 mm vertical shaft stack with Ø39.00 mm integral gear flange at the upper end.',
   },
   {
-    name: 'Stepper motor & drive gear assembly',
-    motionRole: 'Stationary',
-    role: 'Fixed stepper housing mounting a rotating pinion gear meshed with the rotating central carousel spur gear.',
+    name: 'platform.stl & bin_x4.stl (×4)',
+    location: 'Lower',
+    role: 'Ø184.00 mm circular deck carrying 4 identical 84°-span bins (255.00 mm tall).',
   },
   {
-    name: 'Upper release point & holding gate',
-    motionRole: 'Stationary',
-    role: 'Fixed drop chute and servo-controlled trapdoor held stationary above the alignment zone.',
+    name: 'pivot_pin.stl',
+    location: 'Unidentified',
+    role: '18.00 × 15.59 × 18.35 mm part beneath platform center (Z = 6.15–24.50 mm). Exact role unconfirmed.',
   },
 ] as const;

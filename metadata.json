@@ -1,6 +1,6 @@
 {
-  "name": "STRATA — Deterministic Spatial Compute",
-  "description": "Deterministic spatial orchestration and zero-jitter optical compute infrastructure with real-time edge telemetry and hardware enclave isolation.",
+  "name": "Hexagonal Waste Separator System (WS-01A) — Autowaste Solutions Inc.",
+  "description": "Interactive 3D CAD viewer and verified mechanical specification portal for the Hexagonal Waste Separator System (WS-01A) prototype by Autowaste Solutions Inc. (24 binary STL files, 450 × 250 × 216.51 mm, four-bin carousel, top-mounted compound gear train).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

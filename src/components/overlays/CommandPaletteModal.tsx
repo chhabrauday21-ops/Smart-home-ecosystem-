@@ -70,11 +70,22 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   const actions = isAir
     ? [
-        ...AIR_PURIFIER_NAV_ITEMS.map((item) => ({
+        ...[
+          { id: 'ap-overview', label: '01 · Product Introduction', meta: '#ap-overview' },
+          { id: 'ap-architecture', label: '02 · Product Design & 3D Architecture', meta: '#ap-architecture' },
+          { id: 'ap-external', label: '03 · External Structure', meta: '#ap-external' },
+          { id: 'ap-internal', label: '04 · Internal Component Architecture', meta: '#ap-internal' },
+          { id: 'ap-filtration', label: '05 · Filtration System (2-Stage H13 HEPA)', meta: '#ap-filtration' },
+          { id: 'ap-airflow', label: '06 · Airflow Architecture', meta: '#ap-airflow' },
+          { id: 'ap-electronics', label: '07 · Mechanical & Electrical Components', meta: '#ap-electronics' },
+          { id: 'ap-working-process', label: '08 · Working Principle & PWM Console', meta: '#ap-working-process' },
+          { id: 'ap-control-dashboard', label: '08B · Simulated Dual-Fan Control Console', meta: '#ap-control-dashboard' },
+          { id: 'ap-specifications', label: '09 · Technical Specifications Matrix', meta: '#ap-specifications' },
+        ].map((item) => ({
           id: `ap-${item.id}`,
-          category: 'SECTION',
+          category: item.id === 'ap-control-dashboard' ? 'SIMULATION' : 'SECTION',
           label: item.label,
-          meta: item.href,
+          meta: item.meta,
           run: () => {
             onClose();
             window.requestAnimationFrame(() => {
@@ -97,7 +108,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         {
           id: 'mode-air-purifier',
           category: 'PRODUCT',
-          label: 'Switch to Air Purifier',
+          label: 'Switch to Air Purifier (AeroSentinel)',
           meta: 'Mode 02',
           run: () => {
             onClose();

@@ -566,7 +566,7 @@ export const DemoDashboardSection: React.FC = () => {
                 </h2>
               </HeadingReveal>
               <p className="font-body text-body-md text-secondary-text">
-                Step through simulated WS-01A operating states across inspection, laptop-based AI classification, five-bin carousel alignment, holding gate actuation, and chronological activity logging.
+                Simulated demonstration panel — illustrative only. Mechanical CAD repo verifies 4 sector bins (84° span) and a top-mounted gear train, with no electronics or sensors included in the STL files.
               </p>
             </div>
 
@@ -1035,17 +1035,17 @@ export const DemoDashboardSection: React.FC = () => {
                     04 · Carousel Status
                   </span>
                   <span className="font-mono text-[11px] text-secondary-text">
-                    Conceptual 72° Indexing (Sim.)
+                    Illustrative Sim. (Unverified)
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-unit-4 items-center">
-                  {/* Conceptual 5-Bin Radial Indicator */}
+                  {/* Illustrative Radial Indicator */}
                   <div className="sm:col-span-5 flex flex-col items-center justify-center">
                     <svg
                       viewBox="0 0 180 180"
                       role="img"
-                      aria-label={`Conceptual five-compartment carousel schematic showing ${alignedScenario.compartmentLabel}`}
+                      aria-label={`Illustrative simulated carousel schematic showing ${alignedScenario.compartmentLabel}`}
                       className="w-40 h-40"
                     >
                       {/* Fixed Release Point Indicator at Top (12 o'clock) */}

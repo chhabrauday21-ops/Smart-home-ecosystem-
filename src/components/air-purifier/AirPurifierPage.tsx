@@ -1,33 +1,48 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowLeft,
   Box,
-  Layers,
-  Shield,
-  SlidersHorizontal,
+  Cpu,
+  MapPin,
+  ShieldAlert,
   Wind,
 } from 'lucide-react';
-import aerovexHeroImg from '../../assets/images/aerovex_ap01_hero_1797223900938.jpg';
-import aerovexExplodedImg from '../../assets/images/aerovex_ap01_exploded_1797223900785.jpg';
 import { Button } from '../ui/Button';
 import { RevealBlock } from '../ui/MotionPrimitives';
-import { ResilientImage } from '../ui/ResilientImage';
 import { AirflowBackdrop } from './AirflowBackdrop';
+import {
+  AerovexControlDashboard,
+  createInitialDashboardActivity,
+  DashboardActivityEntry,
+  formatDashboardTimestamp,
+} from './AerovexControlDashboard';
 import { AerovexControlPreview } from './AerovexControlPreview';
-import { AerovexViewerSection } from './AerovexViewerSection';
+import {
+  AerovexViewerSection,
+  ViewerFocusRequest,
+} from './AerovexViewerSection';
+import { ExternalStructureSection } from './ExternalStructureSection';
+import { HeroProduct3DCard } from './HeroProduct3DCard';
+import { InternalArchitectureSection } from './InternalArchitectureSection';
+import { AIRFLOW_STAGES } from './three/aerovexAirflow';
+import type { AerovexPartId } from './three/aerovexParts';
+import type { AerovexCameraPresetId } from './three/aerovexPresets';
 import {
   AEROVEX_DISCLAIMER,
-  AEROVEX_FEATURE_CARDS,
   AEROVEX_FILTRATION_STAGES,
   AEROVEX_HERO_HIGHLIGHTS,
   AEROVEX_IDENTITY,
   AEROVEX_OPERATING_MODES,
   AEROVEX_SPEC_ROWS,
   AEROVEX_WORKING_PROCESS,
-  AerovexFeatureCard,
   AerovexOperatingModeId,
+  BlueprintVerificationStatus,
+  ELECTRONICS_SUBSYSTEMS,
+  MODEL_DIMENSION_COMPARISON_REPORT,
+  PROTOTYPE_SCALE_COMPARISON,
 } from '../../data/airPurifierData';
 import { scrollToProductSection } from '../../data/navigation';
 import {
@@ -39,40 +54,166 @@ import { AirPurifierNavSectionId } from '../../types/strata';
 
 interface AirPurifierPageProps {
   enterKey?: number;
+  active?: boolean;
   onSwitchToWasteSorter: () => void;
 }
 
-const FEATURE_ICON_MAP: Record<AerovexFeatureCard['icon'], React.ReactNode> = {
-  layers: <Layers size={18} strokeWidth={1.75} aria-hidden="true" />,
-  sliders: <SlidersHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />,
-  wind: <Wind size={18} strokeWidth={1.75} aria-hidden="true" />,
-  shield: <Shield size={18} strokeWidth={1.75} aria-hidden="true" />,
-};
+const SECTION_INDEX: ReadonlyArray<{
+  num: string;
+  id: AirPurifierNavSectionId;
+  label: string;
+}> = [
+  { num: '01', id: 'ap-overview', label: 'Introduction' },
+  { num: '02', id: 'ap-architecture', label: 'Design & CAD' },
+  { num: '03', id: 'ap-external', label: 'External' },
+  { num: '04', id: 'ap-internal', label: 'Internal Stack' },
+  { num: '05', id: 'ap-filtration', label: 'Filtration' },
+  { num: '06', id: 'ap-airflow', label: 'Airflow' },
+  { num: '07', id: 'ap-electronics', label: 'Electronics' },
+  { num: '08', id: 'ap-working-process', label: 'Working' },
+  { num: '09', id: 'ap-specifications', label: 'Specs Matrix' },
+];
+
+type SpecFilterGroup = 'all' | 'dimensions' | 'structure' | 'filtration' | 'electronics';
+
+const SPEC_FILTERS: ReadonlyArray<{ id: SpecFilterGroup; label: string }> = [
+  { id: 'all', label: 'All Entries' },
+  { id: 'dimensions', label: 'Dimensions' },
+  { id: 'structure', label: 'External & Shell' },
+  { id: 'filtration', label: 'Filtration & Fans' },
+  { id: 'electronics', label: 'AI, Solar & Wiring' },
+];
 
 function scrollToAirSection(id: AirPurifierNavSectionId) {
   scrollToProductSection('air-purifier', id, getScrollBehavior());
 }
 
+function getStatusTextClass(status: BlueprintVerificationStatus): string {
+  switch (status) {
+    case 'Verified':
+      return 'text-[var(--ap-cyan)]';
+    case 'Partially verified':
+      return 'text-[var(--ap-ice)]/85';
+    case 'Unclear':
+      return 'text-amber-300';
+    case 'Not specified':
+      return 'text-secondary-text';
+  }
+}
+
 export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
   enterKey = 0,
+  active = true,
   onSwitchToWasteSorter,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+
+  // Interactive 3D & PWM simulator state
   const [operatingMode, setOperatingMode] = useState<AerovexOperatingModeId>('auto');
   const [fanLevel, setFanLevel] = useState<1 | 2 | 3>(2);
+  const [activity, setActivity] = useState<DashboardActivityEntry[]>(() =>
+    createInitialDashboardActivity(),
+  );
+  const [focusRequest, setFocusRequest] = useState<ViewerFocusRequest | null>(null);
 
-  const handleSelectMode = (nextMode: AerovexOperatingModeId) => {
+  // Section 07 · Mechanical & Electrical subsystem tab
+  const [electronicsTab, setElectronicsTab] =
+    useState<(typeof ELECTRONICS_SUBSYSTEMS)[number]['id']>('architecture');
+
+  // Section 09 · Specifications verification filter
+  const [specFilter, setSpecFilter] = useState<SpecFilterGroup>('all');
+
+  const appendActivity = (
+    category: DashboardActivityEntry['category'],
+    message: string,
+  ) => {
+    setActivity((prev) =>
+      [
+        {
+          id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          timestamp: formatDashboardTimestamp(),
+          category,
+          message,
+        },
+        ...prev,
+      ].slice(0, 12),
+    );
+  };
+
+  const fanLabelFor = (lvl: 1 | 2 | 3) =>
+    lvl === 1 ? 'Level 1 (35%)' : lvl === 2 ? 'Level 2 (65%)' : 'Level 3 (100%)';
+
+  const handleSelectMode = (
+    nextMode: AerovexOperatingModeId,
+    source: 'dashboard' | 'sync' = 'sync',
+  ) => {
     setOperatingMode(nextMode);
     const meta = AEROVEX_OPERATING_MODES.find((m) => m.id === nextMode);
     if (meta) {
       setFanLevel(meta.defaultFanLevel);
+      appendActivity(
+        'PWM Profile',
+        source === 'dashboard'
+          ? `PWM profile changed to ${meta.label} (conceptual default: ${fanLabelFor(meta.defaultFanLevel)}).`
+          : `PWM profile synced to ${meta.label} from 3D/OLED preview (${fanLabelFor(meta.defaultFanLevel)}).`,
+      );
     }
   };
 
-  const handleSelectFanLevel = (level: 1 | 2 | 3) => {
+  const handleSelectFanLevel = (
+    level: 1 | 2 | 3,
+    source: 'dashboard' | 'sync' = 'sync',
+  ) => {
     setOperatingMode('manual');
     setFanLevel(level);
+    appendActivity(
+      'Fan Duty',
+      source === 'dashboard'
+        ? `Manual Dual-Fan PWM set to ${fanLabelFor(level)} via Dual MOSFETs.`
+        : `Dual-Fan PWM synced to ${fanLabelFor(level)} from preview.`,
+    );
   };
+
+  const handleResetDemo = () => {
+    setOperatingMode('auto');
+    setFanLevel(2);
+    setActivity([
+      {
+        id: `reset-${Date.now()}`,
+        timestamp: formatDashboardTimestamp(),
+        category: 'Status Update',
+        message:
+          'Simulator reset to blueprint OLED baseline (32 - NORMAL, Auto Profile, Level 2).',
+      },
+    ]);
+  };
+
+  const triggerFocusIn3D = (
+    partId: AerovexPartId | null,
+    opts?: {
+      cameraPreset?: AerovexCameraPresetId;
+      showAirflow?: boolean;
+      explode?: boolean;
+    },
+  ) => {
+    setFocusRequest({
+      partId,
+      cameraPreset: opts?.cameraPreset,
+      showAirflow: opts?.showAirflow,
+      explode: opts?.explode,
+      nonce: Date.now(),
+    });
+    scrollToAirSection('ap-architecture');
+  };
+
+  const filteredSpecs = useMemo(() => {
+    if (specFilter === 'all') return AEROVEX_SPEC_ROWS;
+    return AEROVEX_SPEC_ROWS.filter((row) => row.group === specFilter);
+  }, [specFilter]);
+
+  const activeElectronics =
+    ELECTRONICS_SUBSYSTEMS.find((item) => item.id === electronicsTab) ??
+    ELECTRONICS_SUBSYSTEMS[0];
 
   const heroInitial = (y: number, scale?: number) =>
     prefersReducedMotion
@@ -86,10 +227,12 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
 
   return (
     <div className="air-canvas text-primary-text transition-colors duration-300 overflow-x-clip">
-      {/* 01 · Overview */}
+      {/* =========================================================================
+          01 · PRODUCT INTRODUCTION
+         ========================================================================= */}
       <section
         id="ap-overview"
-        aria-label="AEROVEX AP-01 overview"
+        aria-label="01 Product Introduction — AeroSentinel"
         className="relative border-b border-[var(--ap-hairline)]"
       >
         <AirflowBackdrop className="opacity-80" />
@@ -99,20 +242,23 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
           className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[min(780px,120vw)] h-[360px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(47,142,255,0.16),rgba(34,211,238,0.05)_48%,transparent_75%)] blur-2xl"
         />
 
-        <div className="relative max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-12 md:pt-unit-16 pb-unit-12 md:pb-unit-16">
-          {/* Mandatory Concept Disclaimer Strip */}
+        <div className="relative max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-12 md:pt-unit-16 pb-unit-10 md:pb-unit-14">
+          {/* Crisp bordered engineering notice */}
           <motion.div
             key={`ap-hero-disclaimer-${enterKey}`}
             initial={heroInitial(6)}
             animate={{ opacity: 1, y: 0 }}
             transition={heroTransition(0.01, 0.36)}
-            className="mb-unit-6 md:mb-unit-8 border-l-2 border-[var(--ap-cyan)] pl-unit-3 py-1"
+            className="mb-unit-6 md:mb-unit-8 rounded-md border border-[var(--ap-hairline-strong)] bg-[rgba(6,11,20,0.85)] px-unit-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
             role="note"
-            aria-label="Concept model notice"
+            aria-label="Blueprint engineering notice"
           >
-            <p className="font-mono text-[11px] sm:text-label-sm tracking-[0.06em] text-[var(--ap-ice)]/95">
+            <p className="font-mono text-[11px] sm:text-label-sm tracking-[0.05em] text-[var(--ap-ice)]/95">
               {AEROVEX_DISCLAIMER}
             </p>
+            <span className="font-mono text-[10px] text-[var(--ap-cyan)]">
+              01 · Product Introduction
+            </span>
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-8 lg:gap-unit-12 items-center">
@@ -127,19 +273,13 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-label-sm"
               >
                 <span className="air-gradient-accent">
-                  {AEROVEX_IDENTITY.brand}
-                </span>
-                <span className="text-secondary-text" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-secondary-text tabular-nums">
-                  Model {AEROVEX_IDENTITY.modelNumber}
+                  NEXA HOME · powered by NEXA ai
                 </span>
                 <span className="text-secondary-text" aria-hidden="true">
                   ·
                 </span>
                 <span className="text-secondary-text">
-                  {AEROVEX_IDENTITY.productType}
+                  {AEROVEX_IDENTITY.brand}
                 </span>
               </motion.div>
 
@@ -152,8 +292,8 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 <h1 className="font-headline text-display-lg-mobile md:text-display-lg air-gradient-text text-balance">
                   {AEROVEX_IDENTITY.productName}
                 </h1>
-                <p className="font-headline text-title-lg text-[var(--ap-ice)]/90 font-normal">
-                  {AEROVEX_IDENTITY.designCategory}
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--ap-cyan)]">
+                  {AEROVEX_IDENTITY.modelClassification}
                 </p>
               </motion.div>
 
@@ -161,9 +301,9 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 initial={heroInitial(10)}
                 animate={{ opacity: 1, y: 0 }}
                 transition={heroTransition(0.14, 0.48)}
-                className="font-body text-body-lg text-secondary-text max-w-[58ch] leading-relaxed"
+                className="font-body text-body-lg text-secondary-text max-w-[60ch] leading-relaxed"
               >
-                {AEROVEX_IDENTITY.positioning} Combining a matte black and graphite cylindrical enclosure with electric-blue cyan illumination, a conceptual three-stage filtration stack, and a {AEROVEX_IDENTITY.controlInterface.toLowerCase()} offering {AEROVEX_IDENTITY.operatingModesLabel} modes.
+                Single-sheet structural concept for a compact hexagonal tower combining dual DC brushless fans, dual cylindrical H13 HEPA filter discs, a 5V mini solar cap, and a partitioned top-level ESP32 / TinyML controller head driving a public OLED AQI screen and status LED bar.
               </motion.p>
 
               <motion.div
@@ -174,18 +314,18 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
               >
                 <Button
                   variant="primary"
-                  onClick={() => scrollToAirSection('ap-product-design')}
+                  onClick={() => scrollToAirSection('ap-architecture')}
                   className="h-11 px-unit-5 text-label-lg whitespace-nowrap shrink-0 w-full sm:w-auto"
                 >
                   <Box size={15} strokeWidth={1.8} aria-hidden="true" />
-                  <span>Explore product design</span>
+                  <span>Inspect 3D Architecture</span>
                 </Button>
                 <Button
                   variant="secondary"
                   onClick={() => scrollToAirSection('ap-specifications')}
                   className="h-11 px-unit-5 text-label-lg whitespace-nowrap shrink-0 w-full sm:w-auto"
                 >
-                  <span>Sample specifications</span>
+                  <span>Specifications Matrix</span>
                   <ArrowDown size={15} strokeWidth={2} aria-hidden="true" />
                 </Button>
               </motion.div>
@@ -194,10 +334,10 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 initial={heroInitial(6)}
                 animate={{ opacity: 1, y: 0 }}
                 transition={heroTransition(0.24, 0.44)}
-                className="pt-unit-4 space-y-unit-4 max-w-xl"
+                className="pt-unit-4 space-y-unit-4 max-w-2xl"
               >
                 <div className="air-accent-rule-left" aria-hidden="true" />
-                <dl className="grid grid-cols-1 sm:grid-cols-3 gap-unit-4 sm:gap-unit-5">
+                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-unit-4">
                   {AEROVEX_HERO_HIGHLIGHTS.map((item) => (
                     <div key={item.label} className="space-y-1">
                       <dt className="font-mono text-[11px] text-secondary-text">
@@ -206,7 +346,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                       <dd className="font-headline text-title-md text-primary-text tabular-nums">
                         {item.value}
                       </dd>
-                      <dd className="font-mono text-[10px] text-[var(--ap-cyan)]/80">
+                      <dd className="font-mono text-[10px] text-[var(--ap-cyan)]/85">
                         {item.note}
                       </dd>
                     </div>
@@ -215,7 +355,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
               </motion.div>
             </div>
 
-            {/* Hero Studio Concept Render */}
+            {/* Interactive 3D Product Showcase (replaces static blueprint sheet in product display) */}
             <motion.div
               key={`ap-hero-visual-${enterKey}`}
               initial={heroInitial(14, 0.985)}
@@ -223,212 +363,536 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
               transition={heroTransition(0.11, 0.56)}
               className="lg:col-span-5"
             >
-              <div className="air-panel air-panel-edge rounded-xl overflow-hidden max-w-[460px] mx-auto lg:max-w-none flex flex-col">
-                <div
-                  aria-hidden="true"
-                  className="air-accent-rule absolute top-0 left-0 right-0 z-10 opacity-85"
-                />
-                <div className="relative aspect-square w-full bg-[#04070D]">
-                  <ResilientImage
-                    src={aerovexHeroImg}
-                    alt="AEROVEX AP-01 concept smart air purifier in matte black and graphite with glowing electric-blue cyan crown ring"
-                    fallbackLabel="AEROVEX // AP-01"
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050911]/90 via-[#050911]/30 to-transparent"
-                  />
-                </div>
-                <div className="px-unit-4 sm:px-unit-5 py-unit-3 border-t border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.88)] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="text-[var(--ap-ice)]/90 tabular-nums">
-                    AEROVEX AP-01 · Concept Render
-                  </span>
-                  <span className="text-secondary-text">
-                    Illustrative only
-                  </span>
-                </div>
-              </div>
+              <HeroProduct3DCard
+                active={active}
+                mode={operatingMode}
+                fanLevel={fanLevel}
+                onInspectFull3D={() => scrollToAirSection('ap-architecture')}
+              />
             </motion.div>
           </div>
+
+          {/* 9-Section Information Architecture Quick Index */}
+          <nav
+            aria-label="AeroSentinel 9-section engineering index"
+            className="mt-unit-8 pt-unit-5 border-t border-[var(--ap-hairline)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-1.5"
+          >
+            {SECTION_INDEX.map((sec) => (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => scrollToAirSection(sec.id)}
+                className="px-2.5 py-2 rounded-md border border-[var(--ap-hairline)] bg-[#050911]/80 hover:border-[var(--ap-cyan)]/60 hover:bg-[var(--ap-electric)]/12 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
+              >
+                <span className="font-mono text-[10px] text-[var(--ap-cyan)] tabular-nums block">
+                  {sec.num}
+                </span>
+                <span className="font-mono text-[11px] text-[var(--ap-ice)] block truncate">
+                  {sec.label}
+                </span>
+              </button>
+            ))}
+          </nav>
         </div>
       </section>
 
-      {/* 02 · Product Design & Feature Cards */}
+      {/* =========================================================================
+          02 · PRODUCT DESIGN AND ARCHITECTURE
+         ========================================================================= */}
       <section
-        id="ap-product-design"
-        aria-label="AEROVEX AP-01 product design and key features"
-        className="relative max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-12 md:pt-unit-16 pb-unit-8 md:pb-unit-12 space-y-unit-8 md:space-y-unit-12"
+        id="ap-architecture"
+        aria-label="02 Product Design and Architecture"
+        className="relative max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-12 md:pt-unit-16 pb-unit-8 md:pb-unit-12 space-y-unit-6 md:space-y-unit-8"
       >
         <RevealBlock yOffset={12}>
           <AerovexViewerSection
+            active={active}
             mode={operatingMode}
             fanLevel={fanLevel}
-            onSelectMode={handleSelectMode}
+            focusRequest={focusRequest}
+            onSelectMode={(m) => handleSelectMode(m, 'sync')}
           />
         </RevealBlock>
 
-        <RevealBlock yOffset={12}>
+        {/* Scale Distinction Panel: Blueprint Dimensions vs. User-Supplied Prototype Scale */}
+        <RevealBlock yOffset={10}>
           <div className="air-panel rounded-xl overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="air-accent-rule absolute top-0 left-0 right-0 opacity-85"
-            />
-
-            <div className="px-unit-5 sm:px-unit-8 py-unit-5 border-b border-[var(--ap-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="px-unit-5 sm:px-unit-8 py-unit-5 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-end justify-between gap-3">
               <div className="space-y-1">
                 <span className="font-mono text-label-sm air-gradient-accent block">
-                  Companion Concept Illustration
+                  Dimensional Scale Separation
                 </span>
                 <h3 className="font-headline text-title-lg text-primary-text">
-                  Exploded Concept Architecture
+                  Blueprint Tabletop Scale vs. Full-Scale Prototype Dimensions
                 </h3>
               </div>
               <span className="font-mono text-[11px] text-secondary-text">
-                Concept illustration · Not final CAD
+                Direct visual dimensions preserved in mm
               </span>
             </div>
 
-            <div className="relative aspect-[16/9] w-full bg-[#04070D]">
-              <ResilientImage
-                src={aerovexExplodedImg}
-                alt="Exploded isometric concept illustration of AEROVEX AP-01 showing outer perforated graphite enclosure, conceptual Pre-filter mesh, pleated HEPA-type filter, Activated Carbon filter, lower fan base, and illuminated cyan top crown"
-                fallbackLabel="AEROVEX // AP-01"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="px-unit-5 sm:px-unit-8 py-unit-4 border-t border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.72)] flex flex-col md:flex-row md:items-center justify-between gap-2">
-              <p className="font-body text-body-md text-secondary-text">
-                Visualizes the proposed stacked enclosure separating the outer intake shell, three conceptual filter layers, drive base, and top control bezel.
-              </p>
-              <span className="font-mono text-[10px] sm:text-[11px] text-[var(--ap-cyan)]/90 shrink-0">
-                {AEROVEX_DISCLAIMER}
-              </span>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[var(--ap-hairline-strong)] bg-[rgba(5,9,17,0.75)] font-mono text-[11px] text-secondary-text">
+                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-8 font-normal w-[22%]">
+                      Dimension
+                    </th>
+                    <th scope="col" className="py-3 px-unit-4 font-normal w-[25%]">
+                      Blueprint Printed Value
+                    </th>
+                    <th scope="col" className="py-3 px-unit-4 font-normal w-[23%]">
+                      User-Supplied Scale
+                    </th>
+                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-8 font-normal w-[30%]">
+                      Verification Notes
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--ap-hairline)]">
+                  {PROTOTYPE_SCALE_COMPARISON.map((row) => (
+                    <tr key={row.parameter} className="hover:bg-white/[0.02] transition-colors">
+                      <th
+                        scope="row"
+                        className="py-3.5 px-unit-5 sm:px-unit-8 font-body text-body-md font-normal text-primary-text"
+                      >
+                        {row.parameter}
+                      </th>
+                      <td className="py-3.5 px-unit-4 font-mono text-[12px] text-[var(--ap-ice)] tabular-nums">
+                        {row.blueprintValue}
+                      </td>
+                      <td className="py-3.5 px-unit-4 font-mono text-[12px] text-[var(--ap-cyan)] tabular-nums">
+                        {row.prototypeScaleValue}
+                      </td>
+                      <td className="py-3.5 px-unit-5 sm:px-unit-8 font-body text-[13px] text-secondary-text">
+                        {row.notes}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </RevealBlock>
 
-        {/* Feature Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-unit-4 sm:gap-unit-5">
-          {AEROVEX_FEATURE_CARDS.map((card, idx) => (
-            <RevealBlock key={card.index} delay={idx * 0.05} yOffset={10}>
-              <article className="air-panel air-panel-edge rounded-xl p-unit-5 sm:p-unit-6 h-full flex flex-col justify-between gap-unit-4">
-                <div className="space-y-unit-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="w-10 h-10 rounded-lg border border-[var(--ap-hairline-strong)] bg-[rgba(10,18,30,0.85)] flex items-center justify-center text-[var(--ap-cyan)]">
-                      {FEATURE_ICON_MAP[card.icon]}
-                    </div>
-                    <span className="font-mono text-[11px] text-secondary-text tabular-nums">
-                      {card.index} · {card.category}
-                    </span>
-                  </div>
-                  <h3 className="font-headline text-title-lg text-primary-text">
-                    {card.title}
-                  </h3>
-                  <p className="font-body text-body-md text-secondary-text leading-relaxed">
-                    {card.description}
-                  </p>
-                </div>
-                <div className="air-accent-rule-left w-24 opacity-70" aria-hidden="true" />
-              </article>
-            </RevealBlock>
-          ))}
-        </div>
+        {/* Refined 3D Model vs. Original Blueprint Dimensional Comparison Report */}
+        <RevealBlock yOffset={10}>
+          <div className="air-panel rounded-xl overflow-hidden">
+            <div className="px-unit-5 sm:px-unit-8 py-unit-5 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-end justify-between gap-3">
+              <div className="space-y-1">
+                <span className="font-mono text-label-sm air-gradient-accent block">
+                  3D CAD Verification Audit · Scale 1.000 Unit = 100.0 mm
+                </span>
+                <h3 className="font-headline text-title-lg text-primary-text">
+                  Refined 3D Model vs. Original Blueprint Comparison
+                </h3>
+              </div>
+              <span className="font-mono text-[11px] text-secondary-text">
+                Verified labels preserved · Unspecified measurements marked Estimated
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[var(--ap-hairline-strong)] bg-[rgba(5,9,17,0.75)] font-mono text-[11px] text-secondary-text">
+                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-6 font-normal w-[24%]">
+                      Structural Feature
+                    </th>
+                    <th scope="col" className="py-3 px-unit-4 font-normal w-[19%]">
+                      Original Blueprint
+                    </th>
+                    <th scope="col" className="py-3 px-unit-4 font-normal w-[21%]">
+                      Current 3D Model
+                    </th>
+                    <th scope="col" className="py-3 px-unit-4 font-normal w-[13%]">
+                      Difference
+                    </th>
+                    <th scope="col" className="py-3 px-unit-4 font-normal w-[9%]">
+                      Status
+                    </th>
+                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-6 font-normal w-[14%]">
+                      Reference Basis
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--ap-hairline)]">
+                  {MODEL_DIMENSION_COMPARISON_REPORT.map((row) => (
+                    <tr key={row.feature} className="hover:bg-white/[0.02] transition-colors align-top">
+                      <th
+                        scope="row"
+                        className="py-3.5 px-unit-5 sm:px-unit-6 font-body text-body-md font-normal text-primary-text"
+                      >
+                        {row.feature}
+                      </th>
+                      <td className="py-3.5 px-unit-4 font-mono text-[11px] text-secondary-text">
+                        {row.originalBlueprintDimension}
+                      </td>
+                      <td className="py-3.5 px-unit-4 font-mono text-[11px] text-[var(--ap-ice)] tabular-nums">
+                        {row.currentModelDimension}
+                      </td>
+                      <td className="py-3.5 px-unit-4 font-mono text-[11px] text-[var(--ap-cyan)] tabular-nums">
+                        {row.difference}
+                      </td>
+                      <td
+                        className={`py-3.5 px-unit-4 font-mono text-[11px] whitespace-nowrap ${
+                          row.status === 'Verified' ? 'text-[var(--ap-cyan)]' : 'text-amber-300'
+                        }`}
+                      >
+                        {row.status}
+                      </td>
+                      <td className="py-3.5 px-unit-5 sm:px-unit-6 font-body text-[12px] text-secondary-text leading-snug">
+                        {row.notes}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </RevealBlock>
       </section>
 
-      {/* 03 · Technology & Conceptual Controls */}
+      {/* =========================================================================
+          03 · EXTERNAL STRUCTURE
+         ========================================================================= */}
+      <ExternalStructureSection
+        onFocus3DPart={(partId) => triggerFocusIn3D(partId)}
+        onSet3DCameraPreset={(preset) => triggerFocusIn3D(null, { cameraPreset: preset })}
+      />
+
+      {/* =========================================================================
+          04 · INTERNAL ENGINEERING ARCHITECTURE
+         ========================================================================= */}
+      <InternalArchitectureSection
+        active={active}
+        onInspectInFull3D={(partId) => triggerFocusIn3D(partId, { explode: true })}
+      />
+
+      {/* =========================================================================
+          05 · FILTRATION SYSTEM & 06 · AIRFLOW ARCHITECTURE
+         ========================================================================= */}
       <section
-        id="ap-technology"
-        aria-label="AEROVEX AP-01 conceptual filtration and digital control panel"
+        id="ap-filtration"
+        aria-label="05 Filtration System"
         className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-5 lg:gap-unit-6 items-stretch">
-          <RevealBlock yOffset={10} className="lg:col-span-7">
-            <div className="air-panel rounded-xl overflow-hidden h-full flex flex-col">
-              <div className="px-unit-5 sm:px-unit-8 pt-unit-6 pb-unit-5 border-b border-[var(--ap-hairline)] space-y-unit-2">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-label-sm">
-                  <span className="air-gradient-accent">03 · Technology</span>
-                  <span className="text-secondary-text" aria-hidden="true">
-                    ·
+          {/* 05 · Filtration System */}
+          <RevealBlock yOffset={10} className="lg:col-span-6">
+            <div className="air-panel rounded-xl overflow-hidden h-full flex flex-col justify-between">
+              <div>
+                <div className="px-unit-5 sm:px-unit-8 pt-unit-6 pb-unit-5 border-b border-[var(--ap-hairline)] space-y-unit-2">
+                  <span className="font-mono text-label-sm air-gradient-accent block">
+                    05 · Filtration System
                   </span>
-                  <span className="text-secondary-text">
-                    Conceptual filtration stack
-                  </span>
+                  <h2 className="font-headline text-headline-md text-primary-text">
+                    2-Stage H13 HEPA Disc Architecture
+                  </h2>
+                  <p className="font-body text-body-md text-secondary-text leading-relaxed">
+                    Both the isometric cutaway and internal cross-section drawings document strictly two cylindrical pleated H13 HEPA filter discs separated by Booster Fan 2.
+                  </p>
                 </div>
-                <h2 className="font-headline text-headline-md text-primary-text text-balance">
-                  Three-Stage Filtration Concept
-                </h2>
-                <p className="font-body text-body-md text-secondary-text max-w-[58ch] leading-relaxed">
-                  Conceptual air treatment architecture pairing three sequential filter stages with a top-mounted digital status display. These stages are demonstration placeholders and have not been lab-tested or certified.
-                </p>
-              </div>
 
-              <ol className="divide-y divide-[var(--ap-hairline)] flex-1">
-                {AEROVEX_FILTRATION_STAGES.map((item) => (
-                  <li
-                    key={item.stage}
-                    className="px-unit-5 sm:px-unit-8 py-unit-5 flex flex-col sm:flex-row sm:items-start gap-unit-3 sm:gap-unit-5"
-                  >
-                    <span className="font-mono text-label-lg air-gradient-accent tabular-nums shrink-0 sm:w-8">
-                      {item.stage}
-                    </span>
-                    <div className="space-y-1 flex-1">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="font-headline text-title-md text-primary-text">
-                          {item.name}
-                        </h3>
+                <ol className="divide-y divide-[var(--ap-hairline)]">
+                  {AEROVEX_FILTRATION_STAGES.map((stage) => (
+                    <li key={stage.stage} className="p-unit-5 sm:px-unit-8 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-label-sm text-[var(--ap-cyan)] tabular-nums">
+                          Stage {stage.stage}
+                        </span>
                         <span className="font-mono text-[11px] text-secondary-text">
-                          {item.note}
+                          {stage.note}
                         </span>
                       </div>
-                      <p className="font-body text-body-md text-secondary-text leading-relaxed">
-                        {item.role}
+                      <h3 className="font-headline text-title-md text-primary-text">
+                        {stage.name}
+                      </h3>
+                      <p className="font-mono text-[11px] text-[var(--ap-ice)]/80">
+                        Blueprint Callout: {stage.blueprintLabel}
                       </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                      <p className="font-body text-body-md text-secondary-text leading-relaxed">
+                        {stage.role}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
 
-              <div className="px-unit-5 sm:px-unit-8 py-unit-4 border-t border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.68)] font-mono text-[11px] text-secondary-text flex flex-wrap items-center justify-between gap-2">
-                <span>Display: {AEROVEX_IDENTITY.display}</span>
-                <span>Modes: {AEROVEX_IDENTITY.operatingModesLabel}</span>
+              <div className="px-unit-5 sm:px-unit-8 py-unit-4 border-t border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.85)] space-y-1.5">
+                <span className="font-mono text-[11px] text-amber-300 flex items-center gap-1.5">
+                  <AlertTriangle size={13} aria-hidden="true" />
+                  <span>Explicitly Absent from Blueprint</span>
+                </span>
+                <p className="font-mono text-[11px] text-secondary-text leading-relaxed">
+                  No pre-filter mesh, no activated carbon layer, no filter dimensions, no sealing gasket callout, no filter-replacement hatch, and no verified CADR / m³/h / efficiency ratings exist on the blueprint.
+                </p>
               </div>
             </div>
           </RevealBlock>
 
-          <RevealBlock delay={0.06} yOffset={10} className="lg:col-span-5">
-            <AerovexControlPreview
-              mode={operatingMode}
-              fanLevel={fanLevel}
-              onSelectMode={handleSelectMode}
-              onSelectFanLevel={handleSelectFanLevel}
-            />
+          {/* 06 · Airflow Architecture */}
+          <RevealBlock delay={0.05} yOffset={10} className="lg:col-span-6">
+            <div
+              id="ap-airflow"
+              aria-label="06 Airflow Architecture"
+              className="air-panel rounded-xl overflow-hidden h-full flex flex-col justify-between"
+            >
+              <div>
+                <div className="px-unit-5 sm:px-unit-8 pt-unit-6 pb-unit-5 border-b border-[var(--ap-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <span className="font-mono text-label-sm air-gradient-accent block">
+                      06 · Airflow Architecture
+                    </span>
+                    <h2 className="font-headline text-headline-md text-primary-text">
+                      Bottom-Up Axial Flow Topology
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => triggerFocusIn3D(null, { showAirflow: true })}
+                    className="min-h-[36px] px-3 rounded-md border border-[var(--ap-cyan)]/60 bg-[var(--ap-electric)]/18 hover:bg-[var(--ap-electric)]/28 font-mono text-[11px] text-white inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                  >
+                    <Wind size={13} aria-hidden="true" />
+                    <span>Launch 3D Flow</span>
+                  </button>
+                </div>
+
+                <ol className="divide-y divide-[var(--ap-hairline)]">
+                  {AIRFLOW_STAGES.map((stage) => (
+                    <li
+                      key={stage.id}
+                      className="px-unit-5 sm:px-unit-8 py-3.5 flex items-start justify-between gap-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: stage.swatchHex }}
+                        />
+                        <div className="space-y-0.5">
+                          <h3 className="font-headline text-label-lg text-[var(--ap-ice)]">
+                            {stage.label}
+                          </h3>
+                          <p className="font-body text-[13px] text-secondary-text leading-relaxed">
+                            {stage.description}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          triggerFocusIn3D(stage.partId, { showAirflow: true })
+                        }
+                        className="font-mono text-[10px] text-[var(--ap-cyan)] hover:text-white shrink-0 pt-0.5"
+                      >
+                        3D Stage
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="px-unit-5 sm:px-unit-8 py-unit-4 border-t border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.85)] space-y-1.5">
+                <span className="font-mono text-[11px] text-amber-300 flex items-center gap-1.5">
+                  <ShieldAlert size={13} aria-hidden="true" />
+                  <span>Blueprint Airflow Conflicts &amp; Gaps</span>
+                </span>
+                <p className="font-mono text-[11px] text-secondary-text leading-relaxed">
+                  1) Short gap between Inlet Fan 1 and Lower HEPA lacks an arrow in Cross-Section View; 2) Top-Down View points Exhaust Vents to the top cap rim rather than upper side louvers; 3) Isometric shows 5 intake slats/face vs. 1 open side cutout per side in section.
+                </p>
+              </div>
+            </div>
           </RevealBlock>
         </div>
       </section>
 
-      {/* 04 · Working Process */}
+      {/* =========================================================================
+          07 · MECHANICAL AND ELECTRICAL COMPONENTS
+         ========================================================================= */}
+      <section
+        id="ap-electronics"
+        aria-label="07 Mechanical and Electrical Components"
+        className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12"
+      >
+        <RevealBlock yOffset={10}>
+          <div className="air-panel air-panel-edge rounded-xl overflow-hidden">
+            <div className="px-unit-5 sm:px-unit-8 py-unit-6 border-b border-[var(--ap-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="font-mono text-label-sm air-gradient-accent block">
+                  07 · Mechanical &amp; Electrical Components
+                </span>
+                <h2 className="font-headline text-headline-md text-primary-text">
+                  ESP32 AI Controller, Wiring Schematic &amp; Solar / Dual-Fan Stage
+                </h2>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Electrical and mechanical subsystem documentation"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {ELECTRONICS_SUBSYSTEMS.map((tab) => {
+                  const isActive = electronicsTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setElectronicsTab(tab.id)}
+                      className={`min-h-[36px] px-3 rounded-md font-mono text-[11px] border transition-colors ${
+                        isActive
+                          ? 'border-[var(--ap-cyan)]/70 bg-[var(--ap-electric)]/22 text-white'
+                          : 'border-[var(--ap-hairline)] bg-white/[0.02] text-secondary-text hover:text-[var(--ap-ice)]'
+                      }`}
+                    >
+                      {tab.id === 'architecture'
+                        ? 'AI Architecture'
+                        : tab.id === 'wiring'
+                          ? 'Wiring Schematic'
+                          : 'Solar & Dual Fans'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--ap-hairline)]">
+              <div className="lg:col-span-7 p-unit-5 sm:p-unit-8 space-y-unit-5">
+                <div className="space-y-2">
+                  <p className="font-mono text-[11px] text-[var(--ap-cyan)]">
+                    {activeElectronics.sourceLabel}
+                  </p>
+                  <h3 className="font-headline text-title-lg text-primary-text">
+                    {activeElectronics.title}
+                  </h3>
+                  <p className="font-body text-body-md text-secondary-text leading-relaxed">
+                    {activeElectronics.summary}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5">
+                  {activeElectronics.nodes.map((node) => (
+                    <div
+                      key={node.label}
+                      className="rounded-md border border-[var(--ap-hairline)] bg-[#050911] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div>
+                        <span className="font-mono text-[10px] text-[var(--ap-cyan)] uppercase block">
+                          {node.label}
+                        </span>
+                        <span className="font-body text-body-md text-[var(--ap-ice)]">
+                          {node.detail}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[11px] text-secondary-text shrink-0">
+                        {node.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-md border border-amber-400/35 bg-amber-950/20 px-4 py-3 space-y-1">
+                  <span className="font-mono text-[11px] text-amber-300 flex items-center gap-1.5">
+                    <AlertTriangle size={13} aria-hidden="true" />
+                    <span>Blueprint Gaps &amp; Unclear Markings</span>
+                  </span>
+                  <p className="font-mono text-[11px] text-secondary-text leading-relaxed">
+                    {activeElectronics.discrepancies}
+                  </p>
+                </div>
+              </div>
+
+              {/* Clean Engineering Block Schematic Derived Strictly from Blueprint */}
+              <div className="lg:col-span-5 p-unit-5 sm:p-unit-8 bg-[#050911] flex flex-col justify-between gap-unit-4">
+                <div className="space-y-1">
+                  <span className="font-mono text-[11px] text-secondary-text flex items-center gap-1.5">
+                    <Cpu size={13} className="text-[var(--ap-cyan)]" aria-hidden="true" />
+                    <span>Verbatim Blueprint Wiring &amp; AI Signal Topology</span>
+                  </span>
+                  <p className="font-mono text-[10px] text-[var(--ap-cyan)]/85">
+                    Preserves exact schematic labels including &quot;Battery/Pewar&quot; typo
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[var(--ap-hairline-strong)] bg-[#04070d] p-4 space-y-4 font-mono text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 items-center text-center">
+                    <div className="rounded border border-[var(--ap-cyan)]/45 bg-[var(--ap-electric)]/12 px-2 py-2.5 text-[var(--ap-ice)]">
+                      5V Mini Solar Panel
+                    </div>
+                    <div className="text-[var(--ap-cyan)]">→</div>
+                    <div className="rounded border border-amber-400/40 bg-amber-950/15 px-2 py-2.5 text-amber-200">
+                      Battery/Pewar [sic]
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center text-[var(--ap-cyan)]">↓</div>
+
+                  <div className="grid grid-cols-3 gap-2 items-center text-center">
+                    <div className="rounded border border-[var(--ap-hairline)] bg-white/[0.03] px-2 py-2 text-secondary-text">
+                      PM2.5/10 · MQ-135 · Temp · Humidity
+                    </div>
+                    <div className="rounded border border-[var(--ap-cyan)]/75 bg-[var(--ap-electric)]/22 px-2 py-3 text-white font-semibold">
+                      ESP32 + TinyML Algorithm
+                    </div>
+                    <div className="rounded border border-[var(--ap-cyan)]/45 bg-[var(--ap-electric)]/12 px-2 py-2.5 text-[var(--ap-ice)]">
+                      Public AQI OLED + LED Bar
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center text-[var(--ap-cyan)]">↓</div>
+
+                  <div className="grid grid-cols-3 gap-2 items-center text-center">
+                    <div className="rounded border border-[var(--ap-hairline-strong)] bg-white/[0.04] px-2 py-2 text-[var(--ap-ice)]">
+                      Dual MOSFETs
+                    </div>
+                    <div className="text-[var(--ap-cyan)]">→</div>
+                    <div className="rounded border border-[var(--ap-cyan)]/45 bg-[var(--ap-electric)]/12 px-2 py-2 text-[var(--ap-ice)]">
+                      Inlet Fan 1 &amp; Booster Fan 2
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--ap-hairline)]">
+                  <span className="font-mono text-[10px] text-secondary-text">
+                    No physical wire chase or PCB pinout drawn
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => triggerFocusIn3D('controller-bay', { explode: true })}
+                    className="font-mono text-[11px] text-[var(--ap-cyan)] hover:text-white transition-colors"
+                  >
+                    Focus Head Bay in 3D →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </RevealBlock>
+      </section>
+
+      {/* =========================================================================
+          08 · WORKING PRINCIPLE + INTERACTIVE PWM CONSOLE + SCHOOL ZONE NETWORK
+         ========================================================================= */}
       <section
         id="ap-working-process"
-        aria-label="AEROVEX AP-01 conceptual working process"
-        className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12"
+        aria-label="08 Working Principle"
+        className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12 space-y-unit-6 lg:space-y-unit-8"
       >
         <RevealBlock yOffset={10}>
           <div className="air-panel rounded-xl overflow-hidden">
             <div className="px-unit-5 sm:px-unit-8 py-unit-6 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-end justify-between gap-3">
               <div className="space-y-unit-2">
                 <span className="font-mono text-label-sm air-gradient-accent block">
-                  04 · Working Process
+                  08 · Working Principle
                 </span>
                 <h2 className="font-headline text-headline-md text-primary-text">
-                  Conceptual Airflow Sequence
+                  4-Step Conceptual Filtration &amp; Control Cycle
                 </h2>
               </div>
               <span className="font-mono text-[11px] text-secondary-text">
-                Illustrative operating cycle · Not validated
+                Derived from Cross-Section &amp; AI Controller Architecture · Not lab validated
               </span>
             </div>
 
@@ -436,35 +900,111 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
               {AEROVEX_WORKING_PROCESS.map((item, idx) => (
                 <li
                   key={item.step}
-                  className={`p-unit-5 sm:p-unit-6 space-y-unit-3 ${
+                  className={`p-unit-5 sm:p-unit-6 flex flex-col justify-between gap-unit-3 ${
                     idx >= 2 ? 'sm:border-t sm:border-[var(--ap-hairline)] lg:border-t-0' : ''
                   } ${
                     idx % 2 === 1 ? 'sm:border-l sm:border-[var(--ap-hairline)] lg:border-l-0' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-label-sm air-gradient-accent tabular-nums">
-                      Step {item.step}
-                    </span>
-                    <span className="air-accent-rule-left flex-1 opacity-55" aria-hidden="true" />
+                  <div className="space-y-unit-3">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-label-sm air-gradient-accent tabular-nums">
+                        Step {item.step}
+                      </span>
+                      <span className="air-accent-rule-left flex-1 opacity-55" aria-hidden="true" />
+                    </div>
+                    <h3 className="font-headline text-title-md text-primary-text">
+                      {item.title}
+                    </h3>
+                    <p className="font-body text-body-md text-secondary-text leading-relaxed">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="font-headline text-title-md text-primary-text">
-                    {item.title}
-                  </h3>
-                  <p className="font-body text-body-md text-secondary-text leading-relaxed">
-                    {item.description}
-                  </p>
+                  <div className="pt-2 border-t border-[var(--ap-hairline)] space-y-1 font-mono text-[10px]">
+                    <p className="text-[var(--ap-cyan)]">Support: {item.blueprintSupport}</p>
+                    <p className="text-secondary-text">Gap: {item.gapNote}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         </RevealBlock>
+
+        {/* Preview + School Zone Network Deployment Context Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-5 lg:gap-unit-6 items-stretch">
+          <RevealBlock yOffset={10} className="lg:col-span-6">
+            <AerovexControlPreview
+              mode={operatingMode}
+              fanLevel={fanLevel}
+              onSelectMode={(m) => handleSelectMode(m, 'sync')}
+              onSelectFanLevel={(lvl) => handleSelectFanLevel(lvl, 'sync')}
+            />
+          </RevealBlock>
+
+          <RevealBlock delay={0.05} yOffset={10} className="lg:col-span-6">
+            <div className="air-panel air-panel-edge rounded-xl overflow-hidden h-full flex flex-col justify-between p-unit-5 sm:p-unit-6 space-y-unit-5">
+              <div className="space-y-unit-2">
+                <span className="font-mono text-[11px] air-gradient-accent flex items-center gap-1.5">
+                  <MapPin size={13} aria-hidden="true" />
+                  <span>Blueprint Diagram: School Zone Network Deployment</span>
+                </span>
+                <h3 className="font-headline text-title-lg text-primary-text">
+                  Proposed Micro-Location Nodes Around School Zones
+                </h3>
+                <p className="font-body text-body-md text-secondary-text leading-relaxed">
+                  The bottom-right deployment inset illustrates three AeroSentinel units positioned outdoors at school-vicinity checkpoints linked by dashed lines.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                {[
+                  { label: 'Node 01', blueprintText: 'Schoo! Gute [sic]', role: 'School gate entrance checkpoint' },
+                  { label: 'Node 02', blueprintText: 'Bus Stop', role: 'Student transit boarding zone' },
+                  { label: 'Node 03', blueprintText: 'TraRic Signal [sic]', role: 'Adjacent road traffic signal junction' },
+                ].map((node) => (
+                  <div
+                    key={node.label}
+                    className="rounded-lg border border-[var(--ap-hairline)] bg-[#050911] p-3 space-y-1.5"
+                  >
+                    <span className="font-mono text-[10px] text-[var(--ap-cyan)] block">
+                      {node.label}
+                    </span>
+                    <p className="font-headline text-label-lg text-[var(--ap-ice)]">
+                      {node.blueprintText}
+                    </p>
+                    <p className="font-body text-[12px] text-secondary-text leading-snug">
+                      {node.role}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-md border border-[var(--ap-hairline)] bg-[#050911] px-4 py-3 font-mono text-[11px] text-secondary-text leading-relaxed">
+                Missing Network Specs: No wireless radio standard (Wi-Fi, LoRa, cellular, ESP-NOW), backend server, cloud sync topology, outdoor weatherproof IP rating, or pole/ground anchoring hardware is specified on the sheet.
+              </div>
+            </div>
+          </RevealBlock>
+        </div>
+
+        {/* Full-Width Interactive PWM & Sensor Simulation Console */}
+        <RevealBlock delay={0.08} yOffset={12}>
+          <AerovexControlDashboard
+            mode={operatingMode}
+            fanLevel={fanLevel}
+            activity={activity}
+            onSelectMode={(m) => handleSelectMode(m, 'dashboard')}
+            onSelectFanLevel={(lvl) => handleSelectFanLevel(lvl, 'dashboard')}
+            onResetDemo={handleResetDemo}
+          />
+        </RevealBlock>
       </section>
 
-      {/* 05 · Technical Specifications Table */}
+      {/* =========================================================================
+          09 · TECHNICAL SPECIFICATIONS & VERIFICATION MATRIX
+         ========================================================================= */}
       <section
         id="ap-specifications"
-        aria-label="AEROVEX AP-01 sample technical specifications"
+        aria-label="09 Technical Specifications Verification Matrix"
         className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12"
       >
         <RevealBlock yOffset={10}>
@@ -477,84 +1017,102 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
             <div className="px-unit-5 sm:px-unit-8 py-unit-6 border-b border-[var(--ap-hairline)] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="space-y-unit-2">
                 <span className="font-mono text-label-sm air-gradient-accent block">
-                  05 · Specifications
+                  09 · Technical Specifications
                 </span>
                 <h2 className="font-headline text-headline-md text-primary-text">
-                  Sample Technical Specification Table
+                  Verified Blueprint Audit Matrix
                 </h2>
-                <p className="font-body text-body-md text-secondary-text max-w-[64ch] leading-relaxed">
-                  All values below are fictional placeholders created solely for website demonstration. They are not tested, certified, verified, or final product specifications.
+                <p className="font-body text-body-md text-secondary-text max-w-[66ch] leading-relaxed">
+                  Every specification below traces directly to the uploaded AeroSentinel blueprint, preserving original units, OCR/label typos, ambiguities, and explicitly unverified claims.
                 </p>
               </div>
-              <div
-                role="note"
-                className="border-l-2 border-[var(--ap-cyan)] pl-unit-3 py-1 shrink-0"
-              >
-                <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--ap-ice)] block">
-                  {AEROVEX_DISCLAIMER}
-                </span>
+
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter specification matrix">
+                {SPEC_FILTERS.map((f) => {
+                  const activeBtn = specFilter === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setSpecFilter(f.id)}
+                      aria-pressed={activeBtn}
+                      className={`min-h-[34px] px-3 rounded-md font-mono text-[11px] border transition-colors ${
+                        activeBtn
+                          ? 'border-[var(--ap-cyan)]/70 bg-[var(--ap-electric)]/22 text-white'
+                          : 'border-[var(--ap-hairline)] bg-white/[0.02] text-secondary-text hover:text-[var(--ap-ice)]'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[540px] border-collapse text-left">
+              <table className="w-full min-w-[780px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[var(--ap-hairline-strong)] bg-[rgba(5,9,17,0.75)] font-mono text-[11px] text-secondary-text">
-                    <th scope="col" className="py-unit-3 px-unit-5 sm:px-unit-8 font-normal w-[36%]">
-                      Parameter
+                    <th scope="col" className="py-unit-3 px-unit-5 sm:px-unit-6 font-normal w-[19%]">
+                      Parameter / Component
                     </th>
-                    <th scope="col" className="py-unit-3 px-unit-4 font-normal w-[42%]">
-                      Sample Value
+                    <th scope="col" className="py-unit-3 px-unit-4 font-normal w-[20%]">
+                      Blueprint Reference
                     </th>
-                    <th scope="col" className="py-unit-3 px-unit-5 sm:px-unit-8 font-normal w-[22%] text-right">
+                    <th scope="col" className="py-unit-3 px-unit-4 font-normal w-[25%]">
+                      Extracted Information
+                    </th>
+                    <th scope="col" className="py-unit-3 px-unit-4 font-normal w-[13%]">
                       Status
+                    </th>
+                    <th scope="col" className="py-unit-3 px-unit-5 sm:px-unit-6 font-normal w-[23%]">
+                      Audit Notes
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--ap-hairline)]">
-                  {AEROVEX_SPEC_ROWS.map((row) => (
-                    <tr
-                      key={row.parameter}
-                      className="transition-colors hover:bg-white/[0.02]"
-                    >
+                  {filteredSpecs.map((row) => (
+                    <tr key={row.parameter} className="transition-colors hover:bg-white/[0.02] align-top">
                       <th
                         scope="row"
-                        className="py-3.5 px-unit-5 sm:px-unit-8 font-body text-body-md font-normal text-secondary-text"
+                        className="py-3.5 px-unit-5 sm:px-unit-6 font-body text-body-md font-normal text-primary-text"
                       >
                         {row.parameter}
                       </th>
+                      <td className="py-3.5 px-unit-4 font-mono text-[11px] text-secondary-text">
+                        {row.blueprintReference}
+                      </td>
                       <td
-                        className={`py-3.5 px-unit-4 font-body text-body-md text-[var(--ap-ice)] ${
-                          row.tabular ? 'tabular-nums font-mono text-[13px]' : ''
+                        className={`py-3.5 px-unit-4 font-body text-[14px] text-[var(--ap-ice)] ${
+                          row.tabular ? 'tabular-nums font-mono text-[12px]' : ''
                         }`}
                       >
-                        {row.value}
+                        {row.extractedInfo}
                       </td>
-                      <td className="py-3.5 px-unit-5 sm:px-unit-8 font-mono text-[11px] text-[var(--ap-cyan)]/85 text-right whitespace-nowrap">
+                      <td className={`py-3.5 px-unit-4 font-mono text-[11px] whitespace-nowrap ${getStatusTextClass(row.status)}`}>
                         {row.status}
+                      </td>
+                      <td className="py-3.5 px-unit-5 sm:px-unit-6 font-body text-[13px] text-secondary-text leading-snug">
+                        {row.notes}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-
-            <div className="px-unit-5 sm:px-unit-8 py-unit-4 border-t border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.65)] font-mono text-[11px] text-secondary-text">
-              Notice: {AEROVEX_IDENTITY.productName} ({AEROVEX_IDENTITY.brand}) is a conceptual demonstration model. Actual engineering specs, dimensions, electrical ratings, and test results are not yet supplied.
-            </div>
           </div>
         </RevealBlock>
       </section>
 
-      {/* Quiet Mode Return Strip */}
+      {/* Quiet Mode Return Strip to Waste Sorter */}
       <section
         aria-label="Switch back to Waste Sorter"
-        className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-6 pb-unit-12 md:pb-unit-16"
+        className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-4 pb-unit-12 md:pb-unit-16"
       >
         <div className="air-panel air-panel-edge rounded-xl p-unit-5 sm:p-unit-6 flex flex-col sm:flex-row sm:items-center justify-between gap-unit-4">
           <div className="space-y-1">
             <span className="font-mono text-label-sm text-secondary-text block">
-              Product Mode 01
+              NEXA HOME · powered by NEXA ai · Product Mode 01
             </span>
             <p className="font-headline text-title-md text-primary-text">
               Hexagonal Waste Separator System (WS-01A)

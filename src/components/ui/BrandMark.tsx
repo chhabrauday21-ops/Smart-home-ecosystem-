@@ -73,8 +73,21 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
           </svg>
         )}
       </span>
-      <span className="font-headline text-title-md text-primary-text tracking-tight whitespace-nowrap transition-colors duration-state-change group-hover:text-white">
-        {isAir ? 'AEROVEX' : 'AUTOWASTE'}
+      <span className="flex flex-col leading-none gap-[2px]">
+        <span
+          className={`font-headline font-semibold tracking-tight text-primary-text whitespace-nowrap transition-colors duration-state-change group-hover:text-white ${
+            size === 'sm' ? 'text-[14px]' : 'text-[15px]'
+          }`}
+        >
+          NEXA HOME
+        </span>
+        <span
+          className={`font-mono tracking-[0.04em] text-secondary-text whitespace-nowrap ${
+            size === 'sm' ? 'text-[8.5px]' : 'text-[9.5px]'
+          }`}
+        >
+          powered by <span className="text-primary font-medium">NEXA ai</span>
+        </span>
       </span>
     </span>
   );

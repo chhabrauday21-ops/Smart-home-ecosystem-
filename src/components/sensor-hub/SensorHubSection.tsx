@@ -23,29 +23,29 @@ export const SensorHubSection: React.FC = () => {
           {/* Header */}
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
             <div className="space-y-unit-2 max-w-2xl">
-              <span className="font-mono text-label-sm uppercase text-primary block">
-                04 · INSPECTION CHAMBER · FIXED INTEGRATED SENSOR HUB
+              <span className="font-mono text-label-sm uppercase text-[#E5A93C] block">
+                04 · CONCEPTUAL ONLY · NOT PRESENT IN SUPPLIED STL FILES
               </span>
               <HeadingReveal delay={0.04} yOffset={8}>
                 <h2 className="font-headline text-headline-md text-primary-text">
-                  Fixed Tri-Modal Inspection Suite
+                  Conceptual Future Inspection Bay
                 </h2>
               </HeadingReveal>
               <p className="font-body text-body-md text-secondary-text">
-                Stationary annular sensor hub rigidly mounted inside the upper hexagonal enclosure between the waste funnel and servo trapdoor. Select any sensor below or within the technical schematic to inspect its function and chamber position.
+                No camera, moisture probes, metal detector coil, LED array, or sensor brackets exist in the supplied 24 binary STL files. This schematic documents conceptual sensing elements proposed for future evaluation above Hopper.stl / _trapdoor.stl — no sensor models or readings are verified.
               </p>
             </div>
 
-            <div className="flex items-center gap-unit-3 shrink-0 px-3.5 py-2 rounded-md bg-primary-background border border-white/[0.08]">
-              <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
-                anchor
+            <div className="flex items-center gap-unit-3 shrink-0 px-3.5 py-2 rounded-md bg-[#221d14] border border-[#c9a35b]/45">
+              <span className="material-symbols-outlined text-[18px] text-[#E5A93C]" aria-hidden="true">
+                info
               </span>
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-secondary-text">
-                  HUB MOUNTING
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#f0d9a4]">
+                  CAD REPO STATUS
                 </span>
-                <span className="font-mono text-label-sm text-primary-text whitespace-nowrap">
-                  Fixed Structural Struts
+                <span className="font-mono text-label-sm text-[#e8cf9b] whitespace-nowrap">
+                  Not in STL · To Be Confirmed
                 </span>
               </div>
             </div>
@@ -66,7 +66,7 @@ export const SensorHubSection: React.FC = () => {
                   viewBox="0 0 820 530"
                   className="w-full h-auto select-none"
                   role="img"
-                  aria-label="Cross-sectional technical diagram of the fixed integrated sensor hub showing the AI Vision Camera, Capacitive Moisture Probes, Inductive Metal Detector Coil, and High-Intensity LED Array"
+                  aria-label="Conceptual cross-sectional schematic illustrating proposed future inspection elements (camera, moisture probes, inductive coil, LED array) not physically present in the supplied WS-01A STL files"
                 >
                   <defs>
                     <pattern id="hubGrid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -261,7 +261,7 @@ export const SensorHubSection: React.FC = () => {
                       fill="#9A9DA8"
                       className="font-mono text-[10px]"
                     >
-                      FIXED SENSOR HUB BORE
+                      CONCEPTUAL BAY (NOT IN STL)
                     </text>
                   </g>
 
@@ -305,7 +305,7 @@ export const SensorHubSection: React.FC = () => {
                       fill="#9A9DA8"
                       className="font-mono text-[10px]"
                     >
-                      SERVO HOLDING TRAPDOOR (INSPECTION ZONE)
+                      _TRAPDOOR.STL (CONCEPTUAL INSPECTION ZONE)
                     </text>
                   </g>
 
@@ -699,7 +699,7 @@ export const SensorHubSection: React.FC = () => {
                 {/* Schematic Legend Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2 border-t border-white/[0.06] font-mono text-[11px] text-secondary-text">
                   <span>Click any sensor node or callout label to inspect</span>
-                  <span>Conceptual CAD illustration · Fixed mount</span>
+                  <span>Conceptual proposal · Absent from WS-01A STL files</span>
                 </div>
               </div>
             </div>

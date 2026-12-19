@@ -3,56 +3,96 @@ import type { AerovexOperatingModeId } from '../../../data/airPurifierData';
 import {
   AP01_DIM,
   createAirflowCurves,
-  createAirfoilBladeGeometry,
-  createCurvedImpellerBladeGeometry,
-  createHollowRoundedRectShape,
+  createAxialFanBladeGeometry,
+  createAxialFanFrameGeometry,
+  createBaseFlangeShape,
+  createHexagonShape,
+  createHollowHexagonShape,
   createPleatedCylinderGeometry,
-  createRoundedRectShape,
+  createSolarWedgePedestalGeometry,
   extrudeVertical,
 } from './aerovexGeometry';
 import {
   AerovexMaterialSet,
   createAerovexMaterials,
 } from './aerovexMaterials';
+import {
+  AEROVEX_PARTS,
+  AerovexPartId,
+  AerovexViewMode,
+} from './aerovexParts';
+
+export interface AerovexAssemblyPositions {
+  intakeOffsetY: number;
+  fan1Y: number;
+  hepa1Y: number;
+  fan2Y: number;
+  hepa2Y: number;
+  exhaustOffsetY: number;
+  partitionY: number;
+}
 
 export interface AerovexModelHandle {
   root: THREE.Group;
   materials: AerovexMaterialSet;
+  interactables: THREE.Object3D[];
+  partAnchors: Readonly<Record<AerovexPartId, THREE.Object3D>>;
+  getAssemblyPositions: () => Readonly<AerovexAssemblyPositions>;
   setMode: (mode: AerovexOperatingModeId, fanLevel: 1 | 2 | 3) => void;
   setExploded: (amount: number) => void;
   setAirflowVisible: (visible: boolean) => void;
   spinImpeller: (deltaSec: number, active: boolean) => void;
+  updateViewState: (
+    viewMode: AerovexViewMode,
+    selectedId: AerovexPartId | null,
+    hoveredId: AerovexPartId | null,
+    exploded: number,
+    showAirflow: boolean,
+    deltaSec: number,
+    instant?: boolean,
+  ) => boolean;
   dispose: () => void;
 }
 
-function trackGeo<T extends THREE.BufferGeometry>(
-  list: THREE.BufferGeometry[],
-  geo: T,
-): T {
-  list.push(geo);
-  return geo;
+function createChamferedShelfShape(
+  outerHexR: number,
+  chamferDist: number,
+  innerHexR: number,
+): THREE.Shape {
+  const shape = new THREE.Shape();
+  const halfChamfer = Math.max(0, (outerHexR - chamferDist) * Math.sqrt(3));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const tx = -uy;
+    const ty = ux;
+    const px0 = ux * chamferDist - tx * halfChamfer;
+    const py0 = uy * chamferDist - ty * halfChamfer;
+    const px1 = ux * chamferDist + tx * halfChamfer;
+    const py1 = uy * chamferDist + ty * halfChamfer;
+    if (i === 0) shape.moveTo(px0, py0);
+    else shape.lineTo(px0, py0);
+    shape.lineTo(px1, py1);
+  }
+  shape.closePath();
+
+  const hole = new THREE.Path();
+  for (let i = 5; i >= 0; i--) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const x = Math.cos(a) * innerHexR;
+    const y = Math.sin(a) * innerHexR;
+    if (i === 5) hole.moveTo(x, y);
+    else hole.lineTo(x, y);
+  }
+  hole.closePath();
+  shape.holes.push(hole);
+  return shape;
 }
 
-function createBeveledFrameBox(
-  geos: THREE.BufferGeometry[],
-  outerW: number,
-  outerH: number,
-  cornerR: number,
-  wallThickness: number,
-  depth: number,
-): THREE.BufferGeometry {
-  const shape = createHollowRoundedRectShape(outerW, outerH, cornerR, wallThickness);
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: true,
-    bevelThickness: 0.005,
-    bevelSize: 0.004,
-    bevelSegments: 3,
-    curveSegments: 16,
-    steps: 1,
-  });
-  geo.computeVertexNormals();
-  return trackGeo(geos, geo);
+function trackGeo<T extends THREE.BufferGeometry>(list: THREE.BufferGeometry[], geo: T): T {
+  list.push(geo);
+  return geo;
 }
 
 function enableShadows(obj: THREE.Object3D, cast = true, receive = true) {
@@ -64,9 +104,200 @@ function enableShadows(obj: THREE.Object3D, cast = true, receive = true) {
   });
 }
 
+function buildAxialFanUnit(
+  geos: THREE.BufferGeometry[],
+  materials: AerovexMaterialSet,
+  name: string,
+): { group: THREE.Group; rotor: THREE.Group } {
+  const group = new THREE.Group();
+  group.name = name;
+
+  const frameGeo = trackGeo(
+    geos,
+    createAxialFanFrameGeometry(AP01_DIM.fanFrameW, 0.162, AP01_DIM.fanFrameH - 0.01),
+  );
+  const frameMesh = new THREE.Mesh(frameGeo, materials.graphiteMetal);
+  frameMesh.position.y = 0.004;
+  group.add(frameMesh);
+
+  // Stationary central DC motor stator housing & 4 radial support struts anchored to frame bore
+  const statorGeo = trackGeo(geos, new THREE.CylinderGeometry(0.052, 0.052, 0.044, 24));
+  const statorMesh = new THREE.Mesh(statorGeo, materials.darkTrim);
+  statorMesh.position.y = 0.036;
+  group.add(statorMesh);
+
+  const strutGeo = trackGeo(geos, new THREE.BoxGeometry(0.324, 0.012, 0.014));
+  for (const angle of [Math.PI / 4, -Math.PI / 4]) {
+    const strut = new THREE.Mesh(strutGeo, materials.darkTrim);
+    strut.position.y = 0.022;
+    strut.rotation.y = angle;
+    group.add(strut);
+  }
+
+  // Spinning 7-blade impeller rotor mounted on central motor shaft
+  const rotor = new THREE.Group();
+  rotor.position.y = AP01_DIM.fanFrameH * 0.56;
+
+  const hubGeo = trackGeo(geos, new THREE.CylinderGeometry(0.044, 0.048, 0.064, 24));
+  const hubMesh = new THREE.Mesh(hubGeo, materials.darkTrim);
+  rotor.add(hubMesh);
+
+  const bladeGeo = trackGeo(geos, createAxialFanBladeGeometry());
+  const bladeCount = 7;
+  for (let i = 0; i < bladeCount; i++) {
+    const blade = new THREE.Mesh(bladeGeo, materials.impellerMetal);
+    blade.scale.setScalar(0.86);
+    blade.rotation.y = (i / bladeCount) * Math.PI * 2;
+    rotor.add(blade);
+  }
+
+  group.add(rotor);
+  return { group, rotor };
+}
+
+function buildHepaDiscUnit(
+  geos: THREE.BufferGeometry[],
+  materials: AerovexMaterialSet,
+  name: string,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.name = name;
+
+  const pleatGeo = trackGeo(
+    geos,
+    createPleatedCylinderGeometry(AP01_DIM.hepaR - 0.034, AP01_DIM.hepaR, AP01_DIM.hepaH - 0.026, 44),
+  );
+  const mediaMesh = new THREE.Mesh(pleatGeo, materials.hepaMedia);
+  mediaMesh.position.y = 0.013;
+  group.add(mediaMesh);
+
+  // Inner cylindrical center liner sleeve
+  const coreSleeveGeo = trackGeo(
+    geos,
+    new THREE.CylinderGeometry(0.056, 0.056, AP01_DIM.hepaH - 0.012, 24),
+  );
+  const coreSleeve = new THREE.Mesh(coreSleeveGeo, materials.darkTrim);
+  coreSleeve.position.y = AP01_DIM.hepaH / 2;
+  group.add(coreSleeve);
+
+  // Upper & lower filter housing end-cap collars
+  const capRingGeo = trackGeo(
+    geos,
+    new THREE.CylinderGeometry(AP01_DIM.hepaR + 0.006, AP01_DIM.hepaR + 0.006, 0.016, 36),
+  );
+  const botCap = new THREE.Mesh(capRingGeo, materials.graphiteMetal);
+  botCap.position.y = 0.008;
+  const topCap = new THREE.Mesh(capRingGeo, materials.graphiteMetal);
+  topCap.position.y = AP01_DIM.hepaH - 0.008;
+  group.add(botCap, topCap);
+
+  return group;
+}
+
 /**
- * Builds the complete modular procedural AEROVEX AP-01 Smart Air Purifier concept tower.
- * Pivoted at bottom-center (0, 0, 0) so concealed support feet rest flush on y = 0.
+ * Builds an open-aperture 6-sided louvered band with top/bottom perimeter collar rings,
+ * 6 corner vertical stiles, and real 3D angled slats spanning open air channels.
+ */
+function buildOpenLouverBand(
+  geos: THREE.BufferGeometry[],
+  group: THREE.Group,
+  options: {
+    baseY: number;
+    bandH: number;
+    collarH: number;
+    slatCount: number;
+    slatHeight: number;
+    slatTiltX: number;
+    ringMat: THREE.Material;
+    slatMat: THREE.Material;
+    faceDist: number;
+    hexRadius: number;
+    wallThickness: number;
+  },
+) {
+  const {
+    baseY,
+    bandH,
+    collarH,
+    slatCount,
+    slatHeight,
+    slatTiltX,
+    ringMat,
+    slatMat,
+    faceDist,
+    hexRadius,
+    wallThickness,
+  } = options;
+
+  const collarShape = createHollowHexagonShape(hexRadius, wallThickness);
+  const collarGeo = trackGeo(
+    geos,
+    extrudeVertical(collarShape, collarH, {
+      bevelEnabled: true,
+      bevelThickness: 0.003,
+      bevelSize: 0.003,
+      bevelSegments: 1,
+    }),
+  );
+
+  const botCollar = new THREE.Mesh(collarGeo, ringMat);
+  botCollar.position.y = baseY;
+  const topCollar = new THREE.Mesh(collarGeo, ringMat);
+  topCollar.position.y = baseY + bandH - collarH;
+  group.add(botCollar, topCollar);
+
+  const apertureH = bandH - collarH * 2;
+  const stileGeo = trackGeo(geos, new THREE.CylinderGeometry(0.022, 0.022, apertureH + 0.004, 6));
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const stile = new THREE.Mesh(stileGeo, ringMat);
+    stile.position.set(
+      Math.cos(angle) * (hexRadius - 0.014),
+      baseY + collarH + apertureH / 2,
+      -Math.sin(angle) * (hexRadius - 0.014),
+    );
+    stile.rotation.y = angle;
+    group.add(stile);
+  }
+
+  const facetW = hexRadius;
+  const apertureW = facetW - 0.056;
+  const slatGeo = trackGeo(geos, new THREE.BoxGeometry(apertureW, slatHeight, 0.024));
+  const jambGeo = trackGeo(geos, new THREE.BoxGeometry(0.012, apertureH + 0.002, wallThickness));
+
+  const padY = 0.02;
+  const slatSpan = Math.max(0.01, apertureH - padY * 2);
+  const slatStep = slatCount > 1 ? slatSpan / (slatCount - 1) : 0;
+
+  for (let f = 0; f < 6; f++) {
+    const angle = (f / 6) * Math.PI * 2 + Math.PI / 6;
+    const faceHolder = new THREE.Group();
+    faceHolder.position.set(
+      Math.sin(angle) * (faceDist - wallThickness * 0.45),
+      baseY + bandH / 2,
+      Math.cos(angle) * (faceDist - wallThickness * 0.45),
+    );
+    faceHolder.rotation.y = angle;
+
+    const jambL = new THREE.Mesh(jambGeo, ringMat);
+    jambL.position.set(-apertureW / 2 - 0.005, 0, 0);
+    const jambR = new THREE.Mesh(jambGeo, ringMat);
+    jambR.position.set(apertureW / 2 + 0.005, 0, 0);
+    faceHolder.add(jambL, jambR);
+
+    for (let s = 0; s < slatCount; s++) {
+      const slat = new THREE.Mesh(slatGeo, slatMat);
+      slat.position.set(0, -slatSpan / 2 + s * slatStep, 0.003);
+      slat.rotation.x = slatTiltX;
+      faceHolder.add(slat);
+    }
+    group.add(faceHolder);
+  }
+}
+
+/**
+ * Builds the dimensionally refined AeroSentinel Hexagonal Smart Air Purifier Mini-Tower
+ * with fully separated exterior shroud panels and documented internal assembly sub-meshes.
  */
 export function buildAerovexModel(
   maxAnisotropy: number,
@@ -75,714 +306,654 @@ export function buildAerovexModel(
   const materials = createAerovexMaterials(maxAnisotropy, isSoftwareGl);
   const geos: THREE.BufferGeometry[] = [];
   const root = new THREE.Group();
-  root.name = 'AEROVEX_AP01_ConceptRoot';
+  root.name = 'AeroSentinel_BlueprintRoot';
 
   let currentFanLevel: 1 | 2 | 3 = 2;
   let currentMode: AerovexOperatingModeId = 'auto';
+  let currentPanelAlpha = 1.0;
+  let panelTransparentApplied = false;
+
+  const faceDist = AP01_DIM.hexRadius * Math.cos(Math.PI / 6);
 
   // ------------------------------------------------------------------
-  // 1. BASE & CONCEALED SUPPORT STRUCTURE (flush at y = 0)
+  // 1. HEAVY BASE MOUNTING FLANGE (85mm x 95mm · 4 bolt holes + floor)
   // ------------------------------------------------------------------
   const baseGroup = new THREE.Group();
-  baseGroup.name = 'AP01_BaseAndSupports';
+  baseGroup.name = 'AS_BaseMountingFlange';
 
-  // 4 recessed elastomer support feet
-  const footGeo = trackGeo(geos, new THREE.CylinderGeometry(0.056, 0.064, AP01_DIM.footHeight, 20));
-  const footPositions: Array<[number, number]> = [
-    [-0.24, -0.14],
-    [0.24, -0.14],
-    [-0.24, 0.14],
-    [0.24, 0.14],
+  const flangeShape = createBaseFlangeShape(AP01_DIM.baseFlangeW, AP01_DIM.baseFlangeD);
+  const flangeGeo = trackGeo(
+    geos,
+    extrudeVertical(flangeShape, AP01_DIM.baseFlangeH, {
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
+      bevelSegments: 2,
+    }),
+  );
+  const flangeMesh = new THREE.Mesh(flangeGeo, materials.graphiteMetal);
+  baseGroup.add(flangeMesh);
+
+  const washerGeo = trackGeo(geos, new THREE.RingGeometry(0.024, 0.04, 24));
+  const holePositions: Array<[number, number]> = [
+    [0, AP01_DIM.baseFlangeD / 2 - 0.072],
+    [0, -AP01_DIM.baseFlangeD / 2 + 0.072],
+    [-AP01_DIM.baseFlangeW / 2 + 0.07, 0],
+    [AP01_DIM.baseFlangeW / 2 - 0.07, 0],
   ];
-  for (const [fx, fz] of footPositions) {
-    const foot = new THREE.Mesh(footGeo, materials.rubberBase);
-    foot.position.set(fx, AP01_DIM.footHeight / 2, fz);
-    foot.castShadow = true;
-    foot.receiveShadow = true;
-    baseGroup.add(foot);
+  for (const [hx, hz] of holePositions) {
+    const washer = new THREE.Mesh(washerGeo, materials.impellerMetal);
+    washer.rotation.x = -Math.PI / 2;
+    washer.position.set(hx, AP01_DIM.baseFlangeH + 0.001, hz);
+    baseGroup.add(washer);
   }
 
-  // Concealed weighted matte plinth (slightly inset for floating architectural shadow line)
-  const plinthShape = createRoundedRectShape(0.75, 0.49, 0.148);
-  const plinthGeo = trackGeo(
-    geos,
-    extrudeVertical(plinthShape, AP01_DIM.basePlateHeight, {
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 3,
-    }),
-  );
-  const plinthMesh = new THREE.Mesh(plinthGeo, materials.graphiteMetal);
-  plinthMesh.position.y = AP01_DIM.basePlateY;
-  baseGroup.add(plinthMesh);
-
-  // Subtle recessed electric-blue under-glow light guide strip
-  const baseGlowCoreShape = createHollowRoundedRectShape(0.768, 0.508, 0.152, 0.02);
-  const baseGlowCoreGeo = trackGeo(
-    geos,
-    extrudeVertical(baseGlowCoreShape, AP01_DIM.baseGlowHeight, {
-      bevelEnabled: false,
-      curveSegments: 22,
-    }),
-  );
-  const baseGlowCore = new THREE.Mesh(baseGlowCoreGeo, materials.blueGlowCore);
-  baseGlowCore.position.y = AP01_DIM.baseGlowY;
-  baseGlowCore.castShadow = false;
-  baseGroup.add(baseGlowCore);
-
-  // Frosted blue diffuser sleeve shielding the base LED strip
-  const baseDiffuserShape = createHollowRoundedRectShape(0.782, 0.522, 0.155, 0.008);
-  const baseDiffuserGeo = trackGeo(
-    geos,
-    extrudeVertical(baseDiffuserShape, AP01_DIM.baseGlowHeight + 0.004, {
-      bevelEnabled: false,
-      curveSegments: 22,
-    }),
-  );
-  const baseDiffuser = new THREE.Mesh(baseDiffuserGeo, materials.blueDiffuser);
-  baseDiffuser.position.y = AP01_DIM.baseGlowY - 0.002;
-  baseDiffuser.renderOrder = 2;
-  baseDiffuser.castShadow = false;
-  baseGroup.add(baseDiffuser);
-
-  // Machined beveled base collar transitioning cleanly into matte lower tower body
-  const collarShape = createRoundedRectShape(0.822, 0.562, 0.162);
-  const collarGeo = trackGeo(
-    geos,
-    extrudeVertical(collarShape, AP01_DIM.baseCollarHeight, {
-      bevelThickness: 0.011,
-      bevelSize: 0.012,
-      bevelSegments: 4,
-    }),
-  );
-  const collarMesh = new THREE.Mesh(collarGeo, materials.darkTrim);
-  collarMesh.position.y = AP01_DIM.baseCollarY;
-  baseGroup.add(collarMesh);
+  const baseFloorShape = createHexagonShape(AP01_DIM.hexRadius - 0.004);
+  const baseFloorGeo = trackGeo(geos, extrudeVertical(baseFloorShape, 0.014));
+  const baseFloorMesh = new THREE.Mesh(baseFloorGeo, materials.darkTrim);
+  baseFloorMesh.position.y = AP01_DIM.baseFlangeH;
+  baseGroup.add(baseFloorMesh);
 
   enableShadows(baseGroup, true, true);
-  baseGlowCore.castShadow = false;
-  baseDiffuser.castShadow = false;
   root.add(baseGroup);
 
   // ------------------------------------------------------------------
-  // 2. LOWER BODY SHELL (uninterrupted matte-black beveled tower)
+  // 2. LOWER AIR INTAKE LOUVER SLOTS (Open 3D apertures · 5 slats / face)
   // ------------------------------------------------------------------
-  const lowerShellGroup = new THREE.Group();
-  lowerShellGroup.name = 'AP01_LowerBodyShell';
+  const intakeGroup = new THREE.Group();
+  intakeGroup.name = 'AS_AirIntakeLouvers';
 
-  const bodyShape = createRoundedRectShape(
-    AP01_DIM.towerW,
-    AP01_DIM.towerD,
-    AP01_DIM.cornerRadius,
-  );
-  const lowerShellGeo = trackGeo(
-    geos,
-    extrudeVertical(bodyShape, AP01_DIM.lowerShellHeight, {
-      bevelThickness: 0.018,
-      bevelSize: 0.014,
-      bevelSegments: 5,
-      curveSegments: 28,
-    }),
-  );
-  const lowerShellMesh = new THREE.Mesh(lowerShellGeo, materials.matteBody);
-  lowerShellMesh.position.y = AP01_DIM.lowerShellY;
-  lowerShellGroup.add(lowerShellMesh);
+  buildOpenLouverBand(geos, intakeGroup, {
+    baseY: AP01_DIM.intakeY,
+    bandH: AP01_DIM.intakeH,
+    collarH: 0.024,
+    slatCount: 5,
+    slatHeight: 0.011,
+    slatTiltX: 0.28,
+    ringMat: materials.darkTrim,
+    slatMat: materials.graphiteMetal,
+    faceDist,
+    hexRadius: AP01_DIM.hexRadius,
+    wallThickness: AP01_DIM.wallThickness,
+  });
 
-  // Subtle laser-etched AEROVEX AP-01 lower front wordmark
-  const wordmarkGeo = trackGeo(geos, new THREE.PlaneGeometry(0.32, 0.08));
-  const wordmarkMesh = new THREE.Mesh(wordmarkGeo, materials.frontWordmarkPlate);
-  wordmarkMesh.position.set(0, 0.34, AP01_DIM.towerD / 2 + 0.002);
-  lowerShellGroup.add(wordmarkMesh);
-
-  // Architectural recessed mid-seam shadow collar between lower & upper housing
-  const seamCoreShape = createRoundedRectShape(
-    AP01_DIM.towerW - 0.036,
-    AP01_DIM.towerD - 0.036,
-    AP01_DIM.cornerRadius - 0.01,
-  );
-  const seamCoreGeo = trackGeo(
-    geos,
-    extrudeVertical(seamCoreShape, AP01_DIM.seamGap + 0.016, {
-      bevelEnabled: false,
-      curveSegments: 24,
-    }),
-  );
-  const seamCoreMesh = new THREE.Mesh(seamCoreGeo, materials.cavityDark);
-  seamCoreMesh.position.y = AP01_DIM.lowerShellY + AP01_DIM.lowerShellHeight - 0.008;
-  lowerShellGroup.add(seamCoreMesh);
-
-  // Fine hairline cyan accent band nestled cleanly inside the mid-seam shadow gap
-  const seamAccentShape = createHollowRoundedRectShape(
-    AP01_DIM.towerW - 0.018,
-    AP01_DIM.towerD - 0.018,
-    AP01_DIM.cornerRadius - 0.005,
-    0.01,
-  );
-  const seamAccentGeo = trackGeo(
-    geos,
-    extrudeVertical(seamAccentShape, 0.006, {
-      bevelEnabled: false,
-      curveSegments: 24,
-    }),
-  );
-  const seamAccentMesh = new THREE.Mesh(seamAccentGeo, materials.cyanAccentLine);
-  seamAccentMesh.position.y = AP01_DIM.lowerShellY + AP01_DIM.lowerShellHeight + 0.006;
-  seamAccentMesh.castShadow = false;
-  lowerShellGroup.add(seamAccentMesh);
-
-  enableShadows(lowerShellGroup, true, true);
-  seamAccentMesh.castShadow = false;
-  root.add(lowerShellGroup);
+  enableShadows(intakeGroup, true, true);
+  root.add(intakeGroup);
 
   // ------------------------------------------------------------------
-  // 3. LEFT & RIGHT SIDE INTAKE VENTILATION GRILLES (Instanced 3D louvers)
+  // 3A. EXTERIOR HEXAGONAL SHROUD PANELS (Hidden cleanly in Internal View)
   // ------------------------------------------------------------------
-  const leftIntakeGroup = new THREE.Group();
-  leftIntakeGroup.name = 'AP01_LeftIntakeGrille';
-  const rightIntakeGroup = new THREE.Group();
-  rightIntakeGroup.name = 'AP01_RightIntakeGrille';
+  const exteriorPanelsGroup = new THREE.Group();
+  exteriorPanelsGroup.name = 'AS_HexExteriorPanels';
 
-  const intakeFrameGeo = createBeveledFrameBox(
+  const midStartY = AP01_DIM.intakeY + AP01_DIM.intakeH; // 0.335
+  const midH = AP01_DIM.exhaustY - midStartY; // 0.975
+  const panelShape = new THREE.Shape();
+  const pw = AP01_DIM.hexRadius - 0.022;
+  const ph = midH - 0.012;
+  panelShape.moveTo(-pw / 2, -ph / 2);
+  panelShape.lineTo(pw / 2, -ph / 2);
+  panelShape.lineTo(pw / 2, ph / 2);
+  panelShape.lineTo(-pw / 2, ph / 2);
+  panelShape.closePath();
+  const midPanelGeo = trackGeo(
     geos,
-    AP01_DIM.sideIntakeD + 0.026,
-    AP01_DIM.sideIntakeH + 0.026,
-    0.028,
-    0.015,
-    0.016,
+    new THREE.ExtrudeGeometry(panelShape, {
+      depth: AP01_DIM.wallThickness - 0.006,
+      bevelEnabled: true,
+      bevelThickness: 0.003,
+      bevelSize: 0.003,
+      bevelSegments: 2,
+      steps: 1,
+    }),
   );
-  const intakeBackplateGeo = trackGeo(
-    geos,
-    new THREE.PlaneGeometry(AP01_DIM.sideIntakeD, AP01_DIM.sideIntakeH),
-  );
-  const intakeRibGeo = trackGeo(
-    geos,
-    new THREE.BoxGeometry(0.01, AP01_DIM.sideIntakeH - 0.012, 0.01),
-  );
+  midPanelGeo.translate(0, 0, -(AP01_DIM.wallThickness - 0.006) / 2);
+  midPanelGeo.computeVertexNormals();
 
-  // Precision angled louver blades rendered efficiently via InstancedMesh
-  const slatCount = 26;
-  const intakeSlatGeo = trackGeo(
-    geos,
-    createAirfoilBladeGeometry(AP01_DIM.sideIntakeD - 0.014, 0.02, 0.0055),
-  );
-  // Orient blade along local Z-axis horizontally across the intake opening
-  intakeSlatGeo.rotateZ(Math.PI / 2);
+  const midBaseR = faceDist - AP01_DIM.wallThickness * 0.48;
+  const midCenterY = midStartY + midH / 2;
+  const midPanels: Array<{ mesh: THREE.Mesh; angle: number; baseY: number }> = [];
 
-  const dummy = new THREE.Object3D();
-
-  for (const [side, group] of [
-    [-1, leftIntakeGroup],
-    [1, rightIntakeGroup],
-  ] as Array<[number, THREE.Group]>) {
-    const sideHolder = new THREE.Group();
-    sideHolder.position.set(
-      side * (AP01_DIM.towerW / 2 - 0.002),
-      AP01_DIM.sideIntakeCenterY,
-      0,
+  for (let f = 0; f < 6; f++) {
+    const angle = (f / 6) * Math.PI * 2 + Math.PI / 6;
+    const panelMesh = new THREE.Mesh(midPanelGeo, materials.matteBody);
+    panelMesh.position.set(
+      Math.sin(angle) * midBaseR,
+      midCenterY,
+      Math.cos(angle) * midBaseR,
     );
-    sideHolder.rotation.y = side === 1 ? Math.PI / 2 : -Math.PI / 2;
-
-    // Dark recessed acoustic cavity
-    const backplate = new THREE.Mesh(intakeBackplateGeo, materials.cavityDark);
-    backplate.position.z = 0.003;
-    sideHolder.add(backplate);
-
-    // Beveled dark metallic structural perimeter bezel
-    const frame = new THREE.Mesh(intakeFrameGeo, materials.graphiteMetal);
-    frame.position.z = 0.002;
-    sideHolder.add(frame);
-
-    // 2 fine vertical structural stiffening ribs behind the outer slats
-    for (const rx of [-0.048, 0.048]) {
-      const rib = new THREE.Mesh(intakeRibGeo, materials.darkTrim);
-      rib.position.set(rx, 0, 0.009);
-      sideHolder.add(rib);
-    }
-
-    // Instanced angled louver slats
-    const slats = new THREE.InstancedMesh(intakeSlatGeo, materials.darkTrim, slatCount);
-    slats.castShadow = true;
-    slats.receiveShadow = true;
-    const spanH = AP01_DIM.sideIntakeH - 0.048;
-    for (let i = 0; i < slatCount; i++) {
-      const t = i / (slatCount - 1);
-      const y = -spanH / 2 + t * spanH;
-      dummy.position.set(0, y, 0.013);
-      dummy.rotation.set(0.32, 0, 0); // angled downward to shield internal cavity
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      slats.setMatrixAt(i, dummy.matrix);
-    }
-    slats.instanceMatrix.needsUpdate = true;
-    slats.computeBoundingSphere();
-    sideHolder.add(slats);
-
-    // Subtle vertical electric-blue micro light slit recessed along inner rear edge
-    const edgeSlitGeo = trackGeo(geos, new THREE.BoxGeometry(0.0035, AP01_DIM.sideIntakeH - 0.14, 0.004));
-    const edgeSlit = new THREE.Mesh(edgeSlitGeo, materials.cyanAccentLine);
-    edgeSlit.position.set(
-      side === 1 ? -(AP01_DIM.sideIntakeD / 2 - 0.003) : AP01_DIM.sideIntakeD / 2 - 0.003,
-      0,
-      0.012,
-    );
-    edgeSlit.castShadow = false;
-    sideHolder.add(edgeSlit);
-
-    group.add(sideHolder);
-    enableShadows(group, true, true);
-    edgeSlit.castShadow = false;
-    root.add(group);
+    panelMesh.rotation.y = angle;
+    panelMesh.renderOrder = 3;
+    panelMesh.userData.isExteriorPanel = true;
+    exteriorPanelsGroup.add(panelMesh);
+    midPanels.push({ mesh: panelMesh, angle, baseY: midCenterY });
   }
 
+  const headPanelShape = new THREE.Shape();
+  const hpw = AP01_DIM.hexRadius - 0.022;
+  const hph = AP01_DIM.controllerH - 0.01;
+  headPanelShape.moveTo(-hpw / 2, -hph / 2);
+  headPanelShape.lineTo(hpw / 2, -hph / 2);
+  headPanelShape.lineTo(hpw / 2, hph / 2);
+  headPanelShape.lineTo(-hpw / 2, hph / 2);
+  headPanelShape.closePath();
+
+  const headPanelGeo = trackGeo(
+    geos,
+    new THREE.ExtrudeGeometry(headPanelShape, {
+      depth: AP01_DIM.wallThickness - 0.004,
+      bevelEnabled: true,
+      bevelThickness: 0.0025,
+      bevelSize: 0.0025,
+      bevelSegments: 2,
+      steps: 1,
+    }),
+  );
+  headPanelGeo.translate(0, 0, -(AP01_DIM.wallThickness - 0.004) / 2);
+  headPanelGeo.computeVertexNormals();
+
+  const headBaseR = faceDist - AP01_DIM.wallThickness * 0.45;
+  const headCenterY = AP01_DIM.controllerY + AP01_DIM.controllerH / 2;
+  const headPanels: Array<{ mesh: THREE.Mesh; angle: number; baseY: number }> = [];
+
+  for (let f = 0; f < 6; f++) {
+    const angle = (f / 6) * Math.PI * 2 + Math.PI / 6;
+    const headPanel = new THREE.Mesh(headPanelGeo, materials.matteBodyUpper);
+    headPanel.position.set(
+      Math.sin(angle) * headBaseR,
+      headCenterY,
+      Math.cos(angle) * headBaseR,
+    );
+    headPanel.rotation.y = angle;
+    headPanel.renderOrder = 3;
+    headPanel.userData.isExteriorPanel = true;
+    exteriorPanelsGroup.add(headPanel);
+    headPanels.push({ mesh: headPanel, angle, baseY: headCenterY });
+  }
+
+  enableShadows(exteriorPanelsGroup, true, true);
+  root.add(exteriorPanelsGroup);
+
   // ------------------------------------------------------------------
-  // 4. INTERNAL CONCEPTUAL 3-STAGE FILTER CORE & CENTRIFUGAL IMPELLER
-  //    (Hidden cleanly inside shell at exploded = 0; revealed on explode)
+  // 3B. INTERNAL STRUCTURAL SUPPORTS (6 Pillars + 4 Stepped Ledges + Partition)
+  // ------------------------------------------------------------------
+  const internalSupportsGroup = new THREE.Group();
+  internalSupportsGroup.name = 'AS_InternalSupports';
+
+  const pillarsLedgesGroup = new THREE.Group();
+  pillarsLedgesGroup.name = 'AS_PillarsAndLedges';
+
+  const pillarH = AP01_DIM.topCapY - AP01_DIM.baseFlangeH;
+  const pillarBaseY = AP01_DIM.baseFlangeH + pillarH / 2;
+  const pillarGeo = trackGeo(geos, new THREE.CylinderGeometry(0.015, 0.015, pillarH, 6));
+  // Seated cleanly inside louver stiles (0.274 + 0.015 = 0.289) and outside shelves/HEPA caps (0.274 - 0.015 = 0.259 > 0.254)
+  const pillarRadius = 0.274;
+  const pillars: Array<{ mesh: THREE.Mesh; angle: number }> = [];
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const pillar = new THREE.Mesh(pillarGeo, materials.graphiteMetal);
+    pillar.position.set(
+      Math.cos(angle) * pillarRadius,
+      pillarBaseY,
+      -Math.sin(angle) * pillarRadius,
+    );
+    pillar.rotation.y = angle;
+    pillarsLedgesGroup.add(pillar);
+    pillars.push({ mesh: pillar, angle });
+  }
+
+  const shelfShape = createChamferedShelfShape(0.292, 0.254, 0.22);
+  const shelfGeo = trackGeo(geos, extrudeVertical(shelfShape, 0.014));
+  const shelfBaseHeights = [
+    AP01_DIM.fan1Y - 0.014,
+    AP01_DIM.hepa1Y - 0.014,
+    AP01_DIM.fan2Y - 0.014,
+    AP01_DIM.hepa2Y - 0.014,
+  ];
+  const shelfExplodeY = [0.32, 0.56, 0.8, 1.04];
+  const shelves: Array<{ mesh: THREE.Mesh; baseY: number; offsetY: number }> = [];
+  for (let i = 0; i < shelfBaseHeights.length; i++) {
+    const sy = shelfBaseHeights[i];
+    const shelf = new THREE.Mesh(shelfGeo, materials.darkTrim);
+    shelf.position.y = sy;
+    pillarsLedgesGroup.add(shelf);
+    shelves.push({ mesh: shelf, baseY: sy, offsetY: shelfExplodeY[i] });
+  }
+
+  internalSupportsGroup.add(pillarsLedgesGroup);
+
+  const partitionShape = createHexagonShape(AP01_DIM.hexRadius - 0.006);
+  const partitionGeo = trackGeo(geos, extrudeVertical(partitionShape, AP01_DIM.partitionH));
+  const partitionMesh = new THREE.Mesh(partitionGeo, materials.darkTrim);
+  partitionMesh.position.y = AP01_DIM.partitionY;
+  internalSupportsGroup.add(partitionMesh);
+
+  enableShadows(internalSupportsGroup, true, true);
+  root.add(internalSupportsGroup);
+
+  // ------------------------------------------------------------------
+  // 4. INTERNAL STACK SEQUENCE: FAN 1 -> HEPA 1 -> FAN 2 -> HEPA 2
   // ------------------------------------------------------------------
   const internalGroup = new THREE.Group();
-  internalGroup.name = 'AP01_InternalConceptualCore';
-  internalGroup.visible = false; // toggled visible immediately when exploded > 0.005
+  internalGroup.name = 'AS_UpdatedStackSequence';
 
-  // Lower fan shroud + rotating radial impeller
-  const impellerGroup = new THREE.Group();
-  impellerGroup.name = 'AP01_CentrifugalImpeller';
-  impellerGroup.position.y = 0.24;
+  const fan1Unit = buildAxialFanUnit(geos, materials, 'AS_InletFan1');
+  fan1Unit.group.position.y = AP01_DIM.fan1Y;
+  internalGroup.add(fan1Unit.group);
 
-  const hubGeo = trackGeo(geos, new THREE.CylinderGeometry(0.06, 0.068, 0.14, 24));
-  const hub = new THREE.Mesh(hubGeo, materials.darkTrim);
-  hub.position.y = 0.07;
-  impellerGroup.add(hub);
+  const hepa1Group = buildHepaDiscUnit(geos, materials, 'AS_LowerHEPA1');
+  hepa1Group.position.y = AP01_DIM.hepa1Y;
+  internalGroup.add(hepa1Group);
 
-  const shroudRingGeo = trackGeo(geos, new THREE.TorusGeometry(0.18, 0.012, 12, 32));
-  const shroudRing = new THREE.Mesh(shroudRingGeo, materials.graphiteMetal);
-  shroudRing.rotation.x = Math.PI / 2;
-  shroudRing.position.y = 0.13;
-  impellerGroup.add(shroudRing);
+  const fan2Unit = buildAxialFanUnit(geos, materials, 'AS_BoosterFan2');
+  fan2Unit.group.position.y = AP01_DIM.fan2Y;
+  internalGroup.add(fan2Unit.group);
 
-  const bladeCount = 11;
-  const bladeGeo = trackGeo(geos, createCurvedImpellerBladeGeometry());
-  const blades = new THREE.InstancedMesh(bladeGeo, materials.impellerMetal, bladeCount);
-  for (let i = 0; i < bladeCount; i++) {
-    dummy.position.set(0, 0.01, 0);
-    dummy.rotation.set(0, (i / bladeCount) * Math.PI * 2, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    blades.setMatrixAt(i, dummy.matrix);
-  }
-  blades.instanceMatrix.needsUpdate = true;
-  blades.computeBoundingSphere();
-  impellerGroup.add(blades);
-  internalGroup.add(impellerGroup);
-
-  // Stage 03: Activated Carbon core cylinder (inner)
-  const carbonGroup = new THREE.Group();
-  carbonGroup.name = 'AP01_Stage03_ActivatedCarbon';
-  carbonGroup.position.y = 0.44;
-  const carbonCylGeo = trackGeo(geos, new THREE.CylinderGeometry(0.135, 0.135, 0.56, 32));
-  const carbonCyl = new THREE.Mesh(carbonCylGeo, materials.carbonCore);
-  carbonCyl.position.y = 0.28;
-  carbonGroup.add(carbonCyl);
-
-  const capRingGeo = trackGeo(geos, new THREE.CylinderGeometry(0.145, 0.145, 0.025, 32));
-  const carbonBotCap = new THREE.Mesh(capRingGeo, materials.darkTrim);
-  carbonBotCap.position.y = 0.0125;
-  const carbonTopCap = new THREE.Mesh(capRingGeo, materials.darkTrim);
-  carbonTopCap.position.y = 0.56 - 0.0125;
-  carbonGroup.add(carbonBotCap, carbonTopCap);
-  internalGroup.add(carbonGroup);
-
-  // Stage 02: Real star-pleated HEPA-type filter cartridge
-  const hepaGroup = new THREE.Group();
-  hepaGroup.name = 'AP01_Stage02_PleatedHEPA';
-  hepaGroup.position.y = 0.44;
-  const hepaGeo = trackGeo(geos, createPleatedCylinderGeometry(0.16, 0.195, 0.52, 42));
-  const hepaMesh = new THREE.Mesh(hepaGeo, materials.hepaMedia);
-  hepaMesh.position.y = 0.02;
-  hepaGroup.add(hepaMesh);
-
-  const hepaCapGeo = trackGeo(geos, new THREE.CylinderGeometry(0.2, 0.2, 0.026, 36));
-  const hepaBotCap = new THREE.Mesh(hepaCapGeo, materials.graphiteMetal);
-  hepaBotCap.position.y = 0.013;
-  const hepaTopCap = new THREE.Mesh(hepaCapGeo, materials.graphiteMetal);
-  hepaTopCap.position.y = 0.55;
-  hepaGroup.add(hepaBotCap, hepaTopCap);
-  internalGroup.add(hepaGroup);
-
-  // Stage 01: Outer Pre-filter mesh sleeve
-  const preFilterGroup = new THREE.Group();
-  preFilterGroup.name = 'AP01_Stage01_PreFilter';
-  preFilterGroup.position.y = 0.44;
-  const preMeshGeo = trackGeo(geos, new THREE.CylinderGeometry(0.218, 0.218, 0.56, 36, 1, true));
-  const preMesh = new THREE.Mesh(preMeshGeo, materials.preFilterMesh);
-  preMesh.position.y = 0.28;
-  preFilterGroup.add(preMesh);
-
-  const preRingGeo = trackGeo(geos, new THREE.TorusGeometry(0.218, 0.012, 10, 36));
-  const preBotRing = new THREE.Mesh(preRingGeo, materials.darkTrim);
-  preBotRing.rotation.x = Math.PI / 2;
-  preBotRing.position.y = 0.012;
-  const preTopRing = new THREE.Mesh(preRingGeo, materials.darkTrim);
-  preTopRing.rotation.x = Math.PI / 2;
-  preTopRing.position.y = 0.548;
-  preFilterGroup.add(preBotRing, preTopRing);
-  internalGroup.add(preFilterGroup);
+  const hepa2Group = buildHepaDiscUnit(geos, materials, 'AS_UpperHEPA2');
+  hepa2Group.position.y = AP01_DIM.hepa2Y;
+  internalGroup.add(hepa2Group);
 
   enableShadows(internalGroup, true, true);
   root.add(internalGroup);
 
   // ------------------------------------------------------------------
-  // 5. UPPER BODY SHELL + FRONT OUTLET + FRONT DISPLAY (translates +Y on explode)
+  // 5. CLEAN AIR EXHAUST VENTS (Open 3D apertures · 8 slats / face)
   // ------------------------------------------------------------------
-  const upperAssemblyGroup = new THREE.Group();
-  upperAssemblyGroup.name = 'AP01_UpperAssembly';
+  const exhaustGroup = new THREE.Group();
+  exhaustGroup.name = 'AS_CleanAirExhaustVents';
 
-  const upperShellGeo = trackGeo(
-    geos,
-    extrudeVertical(bodyShape, AP01_DIM.upperShellHeight, {
-      bevelThickness: 0.016,
-      bevelSize: 0.014,
-      bevelSegments: 5,
-      curveSegments: 28,
-    }),
-  );
-  const upperShellMesh = new THREE.Mesh(upperShellGeo, materials.matteBodyUpper);
-  upperShellMesh.position.y = AP01_DIM.upperShellY;
-  upperAssemblyGroup.add(upperShellMesh);
+  buildOpenLouverBand(geos, exhaustGroup, {
+    baseY: AP01_DIM.exhaustY,
+    bandH: AP01_DIM.exhaustH,
+    collarH: 0.026,
+    slatCount: 8,
+    slatHeight: 0.01,
+    slatTiltX: -0.26,
+    ringMat: materials.matteBodyUpper,
+    slatMat: materials.graphiteMetal,
+    faceDist,
+    hexRadius: AP01_DIM.hexRadius,
+    wallThickness: AP01_DIM.wallThickness,
+  });
 
-  // Subtle vertical shoulder accent grooves flanking the front face
-  const shoulderTrimGeo = trackGeo(geos, new THREE.BoxGeometry(0.008, 0.88, 0.008));
-  for (const sx of [-0.258, 0.258]) {
-    const trim = new THREE.Mesh(shoulderTrimGeo, materials.darkTrim);
-    trim.position.set(sx, AP01_DIM.upperShellY + 0.515, AP01_DIM.towerD / 2 - 0.001);
-    upperAssemblyGroup.add(trim);
-  }
+  enableShadows(exhaustGroup, true, true);
+  root.add(exhaustGroup);
 
   // ------------------------------------------------------------------
-  // 6. FRONT VERTICAL AIR OUTLET GRILLE (upper front section)
+  // 6. TOP-LEVEL SLIM AI CONTROLLER ELECTRONICS (ESP32, TinyML, MQ-135, PM2.5)
   // ------------------------------------------------------------------
-  const frontOutletGroup = new THREE.Group();
-  frontOutletGroup.name = 'AP01_FrontVerticalOutlet';
-  frontOutletGroup.position.set(0, AP01_DIM.frontOutletCenterY, AP01_DIM.towerD / 2 - 0.002);
+  const electronicsGroup = new THREE.Group();
+  electronicsGroup.name = 'AS_ControllerElectronics';
 
-  // Deep acoustic cavity backing
-  const outletBackGeo = trackGeo(
-    geos,
-    new THREE.PlaneGeometry(AP01_DIM.frontOutletW - 0.01, AP01_DIM.frontOutletH - 0.01),
-  );
-  const outletBack = new THREE.Mesh(outletBackGeo, materials.cavityDark);
-  outletBack.position.z = 0.004;
-  frontOutletGroup.add(outletBack);
+  const pcbGeo = trackGeo(geos, new THREE.BoxGeometry(0.195, 0.018, 0.185));
+  const pcbMesh = new THREE.Mesh(pcbGeo, materials.pcbMat);
+  pcbMesh.position.set(-0.025, AP01_DIM.controllerY + 0.085, -0.01);
+  electronicsGroup.add(pcbMesh);
 
-  // Beveled dark graphite perimeter bezel
-  const outletFrameGeo = createBeveledFrameBox(
-    geos,
-    AP01_DIM.frontOutletW + 0.028,
-    AP01_DIM.frontOutletH + 0.028,
-    0.044,
-    0.02,
-    0.018,
-  );
-  const outletFrame = new THREE.Mesh(outletFrameGeo, materials.graphiteMetal);
-  outletFrame.position.z = 0.002;
-  frontOutletGroup.add(outletFrame);
+  // TinyML IC package & mounting frame seated cleanly on ESP32 PCB
+  const tinyMlBaseGeo = trackGeo(geos, new THREE.BoxGeometry(0.082, 0.006, 0.082));
+  const tinyMlBase = new THREE.Mesh(tinyMlBaseGeo, materials.impellerMetal);
+  tinyMlBase.position.set(-0.025, AP01_DIM.controllerY + 0.096, -0.01);
+  electronicsGroup.add(tinyMlBase);
 
-  // Inner subtle electric-blue perimeter light guide strip glowing softly inside the outlet recess
-  const outletLightGeo = createBeveledFrameBox(
-    geos,
-    AP01_DIM.frontOutletW - 0.004,
-    AP01_DIM.frontOutletH - 0.004,
-    0.032,
-    0.0045,
-    0.005,
-  );
-  const outletLight = new THREE.Mesh(outletLightGeo, materials.blueGlowCore);
-  outletLight.position.z = 0.006;
-  outletLight.castShadow = false;
-  frontOutletGroup.add(outletLight);
+  const tinyMlChipGeo = trackGeo(geos, new THREE.BoxGeometry(0.068, 0.012, 0.068));
+  const tinyMlChip = new THREE.Mesh(tinyMlChipGeo, materials.darkTrim);
+  tinyMlChip.position.set(-0.025, AP01_DIM.controllerY + 0.103, -0.01);
+  electronicsGroup.add(tinyMlChip);
 
-  // 19 precision vertical airfoil outlet vanes via InstancedMesh
-  const vaneCount = 19;
-  const vaneGeo = trackGeo(
-    geos,
-    createAirfoilBladeGeometry(AP01_DIM.frontOutletH - 0.028, 0.02, 0.006),
-  );
-  const vanes = new THREE.InstancedMesh(vaneGeo, materials.darkTrim, vaneCount);
-  vanes.castShadow = true;
-  vanes.receiveShadow = true;
-  const vaneSpanW = AP01_DIM.frontOutletW - 0.056;
-  for (let i = 0; i < vaneCount; i++) {
-    const t = i / (vaneCount - 1);
-    const vx = -vaneSpanW / 2 + t * vaneSpanW;
-    dummy.position.set(vx, 0, 0.014);
-    dummy.rotation.set(0, 0.14 * ((t - 0.5) * 2), 0); // subtle outward aerodynamic fan splay
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    vanes.setMatrixAt(i, dummy.matrix);
-  }
-  vanes.instanceMatrix.needsUpdate = true;
-  vanes.computeBoundingSphere();
-  frontOutletGroup.add(vanes);
+  // MQ-135 cylindrical metallic gas sensor + base flange
+  const mqCollarGeo = trackGeo(geos, new THREE.CylinderGeometry(0.032, 0.032, 0.012, 16));
+  const mqCollar = new THREE.Mesh(mqCollarGeo, materials.darkTrim);
+  mqCollar.position.set(0.082, AP01_DIM.controllerY + 0.092, -0.062);
+  electronicsGroup.add(mqCollar);
 
-  // Two subtle horizontal cross-baffle tie bars behind vanes
-  const crossBarGeo = trackGeo(
-    geos,
-    new THREE.BoxGeometry(AP01_DIM.frontOutletW - 0.02, 0.009, 0.008),
-  );
-  for (const cy of [-0.14, 0.14]) {
-    const bar = new THREE.Mesh(crossBarGeo, materials.graphiteMetal);
-    bar.position.set(0, cy, 0.009);
-    frontOutletGroup.add(bar);
-  }
+  const mqGeo = trackGeo(geos, new THREE.CylinderGeometry(0.028, 0.028, 0.044, 16));
+  const mqMesh = new THREE.Mesh(mqGeo, materials.impellerMetal);
+  mqMesh.position.set(0.082, AP01_DIM.controllerY + 0.114, -0.062);
+  electronicsGroup.add(mqMesh);
 
-  upperAssemblyGroup.add(frontOutletGroup);
+  // PM2.5 particulate sensor block + optical vent slit
+  const pmGeo = trackGeo(geos, new THREE.BoxGeometry(0.078, 0.04, 0.068));
+  const pmMesh = new THREE.Mesh(pmGeo, materials.graphiteMetal);
+  pmMesh.position.set(0.086, AP01_DIM.controllerY + 0.105, 0.044);
+  electronicsGroup.add(pmMesh);
+
+  const pmSlitGeo = trackGeo(geos, new THREE.BoxGeometry(0.008, 0.022, 0.042));
+  const pmSlit = new THREE.Mesh(pmSlitGeo, materials.cavityDark);
+  pmSlit.position.set(0.124, AP01_DIM.controllerY + 0.107, 0.044);
+  electronicsGroup.add(pmSlit);
+
+  enableShadows(electronicsGroup, true, true);
+  root.add(electronicsGroup);
 
   // ------------------------------------------------------------------
-  // 7. FRONT DIGITAL DISPLAY PANEL & STATUS LIGHTING
+  // 6B. CONCEPTUAL SCHEMATIC WIRING HARNESS (Solar -> ESP32 -> OLED / Dual Fans)
+  // ------------------------------------------------------------------
+  const wiringGroup = new THREE.Group();
+  wiringGroup.name = 'AS_SchematicWiringHarness';
+
+  const upperWiringGroup = new THREE.Group();
+  const spineCornerX = -0.222;
+  const spineCornerZ = -0.128;
+  const spineBottomY = AP01_DIM.fan1Y + 0.055;
+  const spineTopY = AP01_DIM.controllerY + 0.02;
+  const spineBaseSpan = spineTopY - spineBottomY;
+
+  // 1) 5V Solar Cap -> ESP32 PCB power lead
+  const solarCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.02, AP01_DIM.topCapY - 0.004, -0.04),
+    new THREE.Vector3(-0.02, AP01_DIM.controllerY + 0.19, -0.04),
+    new THREE.Vector3(-0.025, AP01_DIM.controllerY + 0.12, -0.04),
+    new THREE.Vector3(-0.025, AP01_DIM.controllerY + 0.095, -0.03),
+  ]);
+  upperWiringGroup.add(
+    new THREE.Mesh(trackGeo(geos, new THREE.TubeGeometry(solarCurve, 18, 0.0065, 8, false)), materials.wiringMat),
+  );
+
+  // 2) ESP32 PCB <-> Public AQI OLED bidirectional ribbon/wire
+  const dispAngle = Math.PI / 6;
+  const oledBackX = Math.sin(dispAngle) * (faceDist - 0.018);
+  const oledBackZ = Math.cos(dispAngle) * (faceDist - 0.018);
+  const oledCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.015, AP01_DIM.controllerY + 0.095, 0.045),
+    new THREE.Vector3(0.06, AP01_DIM.controllerY + 0.135, 0.115),
+    new THREE.Vector3(oledBackX, AP01_DIM.controllerY + 0.172, oledBackZ),
+  ]);
+  upperWiringGroup.add(
+    new THREE.Mesh(trackGeo(geos, new THREE.TubeGeometry(oledCurve, 16, 0.0065, 8, false)), materials.wiringMat),
+  );
+
+  // 3) ESP32 PCB -> Top of vertical dual-fan PWM spine
+  const spineEntryCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.095, AP01_DIM.controllerY + 0.092, -0.055),
+    new THREE.Vector3(-0.18, AP01_DIM.controllerY + 0.07, -0.1),
+    new THREE.Vector3(spineCornerX, spineTopY, spineCornerZ),
+  ]);
+  upperWiringGroup.add(
+    new THREE.Mesh(
+      trackGeo(geos, new THREE.TubeGeometry(spineEntryCurve, 16, 0.0065, 8, false)),
+      materials.wiringMat,
+    ),
+  );
+  wiringGroup.add(upperWiringGroup);
+
+  // 4) Vertical PWM bus spine running down back-left internal corner pillar
+  const spineGeo = trackGeo(geos, new THREE.CylinderGeometry(0.0065, 0.0065, spineBaseSpan, 8));
+  const spineMesh = new THREE.Mesh(spineGeo, materials.wiringMat);
+  spineMesh.position.set(spineCornerX, (spineBottomY + spineTopY) / 2, spineCornerZ);
+  wiringGroup.add(spineMesh);
+
+  // 5) Booster Fan 2 PWM branch lead
+  const fan2LeadGroup = new THREE.Group();
+  const fan2Curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(spineCornerX, AP01_DIM.fan2Y + 0.055, spineCornerZ),
+    new THREE.Vector3(-0.155, AP01_DIM.fan2Y + 0.052, -0.115),
+    new THREE.Vector3(-0.05, AP01_DIM.fan2Y + 0.036, -0.035),
+  ]);
+  fan2LeadGroup.add(
+    new THREE.Mesh(trackGeo(geos, new THREE.TubeGeometry(fan2Curve, 14, 0.006, 8, false)), materials.wiringMat),
+  );
+  wiringGroup.add(fan2LeadGroup);
+
+  // 6) Inlet Fan 1 PWM branch lead
+  const fan1LeadGroup = new THREE.Group();
+  const fan1Curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(spineCornerX, AP01_DIM.fan1Y + 0.055, spineCornerZ),
+    new THREE.Vector3(-0.155, AP01_DIM.fan1Y + 0.052, -0.115),
+    new THREE.Vector3(-0.05, AP01_DIM.fan1Y + 0.036, -0.035),
+  ]);
+  fan1LeadGroup.add(
+    new THREE.Mesh(trackGeo(geos, new THREE.TubeGeometry(fan1Curve, 14, 0.006, 8, false)), materials.wiringMat),
+  );
+  wiringGroup.add(fan1LeadGroup);
+
+  enableShadows(wiringGroup, false, false);
+  root.add(wiringGroup);
+
+  // ------------------------------------------------------------------
+  // 7. PUBLIC AQI SCREEN (OLED) & LED STATUS BAR (Front-Right Facet)
   // ------------------------------------------------------------------
   const displayGroup = new THREE.Group();
-  displayGroup.name = 'AP01_FrontDigitalDisplay';
-  displayGroup.position.set(0, AP01_DIM.displayCenterY, AP01_DIM.towerD / 2 - 0.001);
+  displayGroup.name = 'AS_PublicAqiOled';
 
-  // Machined outer bezel ring
-  const dispFrameGeo = createBeveledFrameBox(
-    geos,
-    AP01_DIM.displayW + 0.024,
-    AP01_DIM.displayH + 0.024,
-    0.03,
-    0.014,
-    0.012,
+  const dispHolder = new THREE.Group();
+  dispHolder.position.set(
+    Math.sin(dispAngle) * (faceDist + 0.002),
+    AP01_DIM.controllerY + 0.175,
+    Math.cos(dispAngle) * (faceDist + 0.002),
   );
-  const dispFrame = new THREE.Mesh(dispFrameGeo, materials.graphiteMetal);
-  dispFrame.position.z = 0.001;
-  displayGroup.add(dispFrame);
+  dispHolder.rotation.y = dispAngle;
 
-  // Recessed dark screen backplate with live dynamic CanvasTexture
-  const screenGeo = trackGeo(
-    geos,
-    new THREE.PlaneGeometry(AP01_DIM.displayW - 0.008, AP01_DIM.displayH - 0.008),
-  );
+  const bezelGeo = trackGeo(geos, new THREE.BoxGeometry(0.215, 0.118, 0.018));
+  const bezelMesh = new THREE.Mesh(bezelGeo, materials.darkTrim);
+  dispHolder.add(bezelMesh);
+
+  const screenGeo = trackGeo(geos, new THREE.PlaneGeometry(0.188, 0.092));
   const screenMesh = new THREE.Mesh(screenGeo, materials.displayScreen);
-  screenMesh.position.z = 0.008;
-  screenMesh.castShadow = false;
-  displayGroup.add(screenMesh);
+  screenMesh.position.z = 0.0105;
+  dispHolder.add(screenMesh);
 
-  // Flush optical smoked glass cover lens
-  const glassGeo = trackGeo(
-    geos,
-    new THREE.PlaneGeometry(AP01_DIM.displayW, AP01_DIM.displayH),
-  );
+  const glassGeo = trackGeo(geos, new THREE.PlaneGeometry(0.198, 0.1));
   const glassMesh = new THREE.Mesh(glassGeo, materials.smokedGlass);
-  glassMesh.position.z = 0.014;
+  glassMesh.position.z = 0.012;
   glassMesh.renderOrder = 4;
-  glassMesh.castShadow = false;
-  displayGroup.add(glassMesh);
+  dispHolder.add(glassMesh);
 
-  // Subtle horizontal electric-blue status light bar beneath the display bezel
-  const statusBarGeo = trackGeo(geos, new THREE.BoxGeometry(0.18, 0.007, 0.006));
+  const statusBarGeo = trackGeo(geos, new THREE.BoxGeometry(0.195, 0.015, 0.014));
   const statusBar = new THREE.Mesh(statusBarGeo, materials.blueGlowCore);
-  statusBar.position.set(0, -(AP01_DIM.displayH / 2 + 0.028), 0.008);
-  statusBar.castShadow = false;
-  displayGroup.add(statusBar);
+  statusBar.position.set(0, -0.088, 0.004);
+  dispHolder.add(statusBar);
 
-  upperAssemblyGroup.add(displayGroup);
-
-  // ------------------------------------------------------------------
-  // 8. REAR SERVICE PANEL & POWER RECESS (full 360° industrial fidelity)
-  // ------------------------------------------------------------------
-  const rearGroup = new THREE.Group();
-  rearGroup.name = 'AP01_RearServicePanel';
-
-  // Magnetic rear filter-door hairline outline
-  const rearSeamGeo = createBeveledFrameBox(geos, 0.44, 0.78, 0.04, 0.008, 0.004);
-  const rearSeam = new THREE.Mesh(rearSeamGeo, materials.darkTrim);
-  rearSeam.position.set(0, 0.62, -(AP01_DIM.towerD / 2 + 0.001));
-  rearSeam.rotation.y = Math.PI;
-  lowerShellGroup.add(rearSeam);
-
-  // Rear concept spec plate
-  const specPlateGeo = trackGeo(geos, new THREE.PlaneGeometry(0.32, 0.2));
-  const specPlate = new THREE.Mesh(specPlateGeo, materials.rearSpecPlate);
-  specPlate.position.set(0, 0.52, -(AP01_DIM.towerD / 2 + 0.004));
-  specPlate.rotation.y = Math.PI;
-  lowerShellGroup.add(specPlate);
-
-  // Recessed rear handle grip pocket near upper rear edge
-  const handleFrameGeo = createBeveledFrameBox(geos, 0.24, 0.065, 0.024, 0.012, 0.009);
-  const handleFrame = new THREE.Mesh(handleFrameGeo, materials.graphiteMetal);
-  handleFrame.position.set(0, 1.94, -(AP01_DIM.towerD / 2));
-  handleFrame.rotation.y = Math.PI;
-  rearGroup.add(handleFrame);
-
-  const handleCavityGeo = trackGeo(geos, new THREE.PlaneGeometry(0.21, 0.045));
-  const handleCavity = new THREE.Mesh(handleCavityGeo, materials.cavityDark);
-  handleCavity.position.set(0, 1.94, -(AP01_DIM.towerD / 2 + 0.003));
-  handleCavity.rotation.y = Math.PI;
-  rearGroup.add(handleCavity);
-
-  // Lower rear power inlet recess
-  const powerRecessGeo = trackGeo(geos, new THREE.BoxGeometry(0.08, 0.055, 0.012));
-  const powerRecess = new THREE.Mesh(powerRecessGeo, materials.cavityDark);
-  powerRecess.position.set(0, 0.19, -(AP01_DIM.towerD / 2 + 0.001));
-  lowerShellGroup.add(powerRecess);
-
-  upperAssemblyGroup.add(rearGroup);
-  enableShadows(upperAssemblyGroup, true, true);
-  outletLight.castShadow = false;
-  screenMesh.castShadow = false;
-  glassMesh.castShadow = false;
-  statusBar.castShadow = false;
-  root.add(upperAssemblyGroup);
+  displayGroup.add(dispHolder);
+  root.add(displayGroup);
 
   // ------------------------------------------------------------------
-  // 9. TOP AIR OUTLET ASSEMBLY (translates higher +Y on explode)
+  // 8. ANGLED SOLAR PANEL CAP (Overhanging hex rim + wedge + 5V panel + notch)
   // ------------------------------------------------------------------
-  const topOutletGroup = new THREE.Group();
-  topOutletGroup.name = 'AP01_TopOutletAssembly';
+  const solarGroup = new THREE.Group();
+  solarGroup.name = 'AS_AngledSolarPanelCap';
 
-  // Sculpted outer graphite beveled rim ring leaving deep center outlet cavity
-  const topOuterShape = createHollowRoundedRectShape(
-    AP01_DIM.towerW - 0.004,
-    AP01_DIM.towerD - 0.004,
-    AP01_DIM.cornerRadius,
-    0.095,
-  );
-  const topOuterGeo = trackGeo(
+  const capBaseShape = createHexagonShape(AP01_DIM.capOverhangR);
+  const capBaseGeo = trackGeo(
     geos,
-    extrudeVertical(topOuterShape, AP01_DIM.topCapHeight, {
-      bevelThickness: 0.016,
-      bevelSize: 0.014,
-      bevelSegments: 5,
-      curveSegments: 28,
-    }),
-  );
-  const topOuterMesh = new THREE.Mesh(topOuterGeo, materials.graphiteMetal);
-  topOuterMesh.position.y = AP01_DIM.topCapY;
-  topOutletGroup.add(topOuterMesh);
-
-  // Dark inner acoustic chamber floor beneath top outlet vanes
-  const topChamberShape = createRoundedRectShape(
-    AP01_DIM.towerW - 0.18,
-    AP01_DIM.towerD - 0.18,
-    AP01_DIM.cornerRadius - 0.075,
-  );
-  const topChamberGeo = trackGeo(
-    geos,
-    extrudeVertical(topChamberShape, 0.024, { bevelEnabled: false, curveSegments: 24 }),
-  );
-  const topChamberFloor = new THREE.Mesh(topChamberGeo, materials.cavityDark);
-  topChamberFloor.position.y = AP01_DIM.topCapY + 0.022;
-  topOutletGroup.add(topChamberFloor);
-
-  // Recessed electric-blue illuminated crown perimeter ring
-  const crownGlowShape = createHollowRoundedRectShape(
-    AP01_DIM.towerW - 0.185,
-    AP01_DIM.towerD - 0.185,
-    AP01_DIM.cornerRadius - 0.072,
-    0.016,
-  );
-  const crownGlowGeo = trackGeo(
-    geos,
-    extrudeVertical(crownGlowShape, 0.02, { bevelEnabled: false, curveSegments: 26 }),
-  );
-  const crownGlowMesh = new THREE.Mesh(crownGlowGeo, materials.blueGlowCore);
-  crownGlowMesh.position.y = AP01_DIM.topCapY + 0.088;
-  crownGlowMesh.castShadow = false;
-  topOutletGroup.add(crownGlowMesh);
-
-  // Frosted acrylic diffuser ring capping the crown light guide
-  const crownDiffuserShape = createHollowRoundedRectShape(
-    AP01_DIM.towerW - 0.17,
-    AP01_DIM.towerD - 0.17,
-    AP01_DIM.cornerRadius - 0.068,
-    0.026,
-  );
-  const crownDiffuserGeo = trackGeo(
-    geos,
-    extrudeVertical(crownDiffuserShape, 0.012, {
-      bevelThickness: 0.003,
-      bevelSize: 0.003,
+    extrudeVertical(capBaseShape, AP01_DIM.topCapRimH, {
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
       bevelSegments: 2,
-      curveSegments: 26,
     }),
   );
-  const crownDiffuserMesh = new THREE.Mesh(crownDiffuserGeo, materials.blueDiffuser);
-  crownDiffuserMesh.position.y = AP01_DIM.topCapY + 0.104;
-  crownDiffuserMesh.renderOrder = 3;
-  crownDiffuserMesh.castShadow = false;
-  topOutletGroup.add(crownDiffuserMesh);
+  const capBaseMesh = new THREE.Mesh(capBaseGeo, materials.graphiteMetal);
+  capBaseMesh.position.y = AP01_DIM.topCapY;
+  solarGroup.add(capBaseMesh);
 
-  // Precision parallel top outlet airfoil louvers (InstancedMesh)
-  const topSlatCount = 17;
-  const topSlatGeo = trackGeo(
+  const innerRimShape = createHollowHexagonShape(AP01_DIM.capOverhangR - 0.032, 0.022);
+  const innerRimGeo = trackGeo(geos, extrudeVertical(innerRimShape, 0.007));
+  const innerRimMesh = new THREE.Mesh(innerRimGeo, materials.darkTrim);
+  innerRimMesh.position.y = AP01_DIM.topCapY + AP01_DIM.topCapRimH;
+  solarGroup.add(innerRimMesh);
+
+  const wedgeLowH = 0.01;
+  const wedgeHighH = 0.068;
+  const wedgeDepthZ = 0.34;
+  const wedgeWidthX = 0.365;
+  const wedgeGeo = trackGeo(
     geos,
-    createAirfoilBladeGeometry(AP01_DIM.towerD - 0.21, 0.026, 0.006),
+    createSolarWedgePedestalGeometry(wedgeWidthX, wedgeDepthZ, wedgeLowH, wedgeHighH),
   );
-  topSlatGeo.rotateX(Math.PI / 2); // span across Z depth
-  const topSlats = new THREE.InstancedMesh(topSlatGeo, materials.darkTrim, topSlatCount);
-  topSlats.castShadow = true;
-  topSlats.receiveShadow = true;
-  const topSpanX = AP01_DIM.towerW - 0.28;
-  for (let i = 0; i < topSlatCount; i++) {
-    const t = i / (topSlatCount - 1);
-    const tx = -topSpanX / 2 + t * topSpanX;
-    // Slight arc taper matching the inner rounded corner width
-    const edgeFactor = Math.abs(t - 0.5) * 2;
-    const lenScale = 1 - Math.pow(edgeFactor, 3.2) * 0.22;
-    dummy.position.set(tx, AP01_DIM.topCapY + 0.072, 0);
-    dummy.rotation.set(0, 0, -0.18);
-    dummy.scale.set(1, 1, lenScale);
-    dummy.updateMatrix();
-    topSlats.setMatrixAt(i, dummy.matrix);
-  }
-  topSlats.instanceMatrix.needsUpdate = true;
-  topSlats.computeBoundingSphere();
-  topOutletGroup.add(topSlats);
+  const wedgeMesh = new THREE.Mesh(wedgeGeo, materials.darkTrim);
+  wedgeMesh.position.set(0.012, AP01_DIM.topCapY + AP01_DIM.topCapRimH, 0);
+  solarGroup.add(wedgeMesh);
 
-  // Sleek central crown bar bridging the top outlet assembly
-  const centerBridgeShape = createRoundedRectShape(0.24, 0.075, 0.032);
-  const centerBridgeGeo = trackGeo(
-    geos,
-    extrudeVertical(centerBridgeShape, 0.022, {
-      bevelThickness: 0.005,
-      bevelSize: 0.005,
-      bevelSegments: 3,
-      curveSegments: 16,
-    }),
+  const slopeAngle = Math.atan2(wedgeHighH - wedgeLowH, wedgeDepthZ);
+  const wedgeTopCenterY =
+    AP01_DIM.topCapY +
+    AP01_DIM.topCapRimH +
+    (wedgeLowH + wedgeHighH) / 2 +
+    0.004 +
+    0.004 / Math.cos(slopeAngle);
+  const pvTiltHolder = new THREE.Group();
+  pvTiltHolder.position.set(
+    0.012,
+    wedgeTopCenterY + 0.009 / Math.cos(slopeAngle),
+    0,
   );
-  const centerBridge = new THREE.Mesh(centerBridgeGeo, materials.matteBodyUpper);
-  centerBridge.position.y = AP01_DIM.topCapY + 0.088;
-  topOutletGroup.add(centerBridge);
+  pvTiltHolder.rotation.x = slopeAngle;
 
-  // Subtle cyan center hairline power-indicator slit on crown bridge
-  const crownLineGeo = trackGeo(geos, new THREE.BoxGeometry(0.11, 0.004, 0.006));
-  const crownLine = new THREE.Mesh(crownLineGeo, materials.cyanAccentLine);
-  crownLine.position.y = AP01_DIM.topCapY + 0.111;
-  crownLine.castShadow = false;
-  topOutletGroup.add(crownLine);
+  const pvTrayGeo = trackGeo(geos, new THREE.BoxGeometry(0.375, 0.018, 0.352));
+  const pvTray = new THREE.Mesh(pvTrayGeo, materials.darkTrim);
+  pvTiltHolder.add(pvTray);
 
-  enableShadows(topOutletGroup, true, true);
-  crownGlowMesh.castShadow = false;
-  crownDiffuserMesh.castShadow = false;
-  crownLine.castShadow = false;
-  root.add(topOutletGroup);
+  const pvSurfaceGeo = trackGeo(geos, new THREE.PlaneGeometry(0.338, 0.318));
+  const pvSurface = new THREE.Mesh(pvSurfaceGeo, materials.solarPanelMat);
+  pvSurface.rotation.x = -Math.PI / 2;
+  pvSurface.position.y = 0.0098;
+  pvTiltHolder.add(pvSurface);
+  solarGroup.add(pvTiltHolder);
+
+  const notchFrameGeo = trackGeo(geos, new THREE.BoxGeometry(0.048, 0.012, 0.072));
+  const notchFrame = new THREE.Mesh(notchFrameGeo, materials.darkTrim);
+  notchFrame.position.set(-0.244, AP01_DIM.topCapY + AP01_DIM.topCapRimH + 0.003, 0);
+  solarGroup.add(notchFrame);
+
+  const notchGeo = trackGeo(geos, new THREE.BoxGeometry(0.036, 0.014, 0.058));
+  const notchMesh = new THREE.Mesh(notchGeo, materials.cavityDark);
+  notchMesh.position.set(-0.244, AP01_DIM.topCapY + AP01_DIM.topCapRimH + 0.004, 0);
+  solarGroup.add(notchMesh);
+
+  enableShadows(solarGroup, true, true);
+  root.add(solarGroup);
 
   // ------------------------------------------------------------------
-  // 10. OPTIONAL LAMINAR AIRFLOW GUIDE RIBBONS
+  // 9. AIRFLOW GUIDE RIBBONS & EXPLODED DATUM GUIDES
   // ------------------------------------------------------------------
   const airflowGroup = new THREE.Group();
-  airflowGroup.name = 'AP01_AirflowGuides';
+  airflowGroup.name = 'AS_AirflowGuides';
   airflowGroup.visible = false;
-
-  const curves = createAirflowCurves();
-  for (const curve of curves) {
-    const tubeGeo = trackGeo(geos, new THREE.TubeGeometry(curve, 28, 0.0055, 6, false));
+  const airflowRibbons: Array<{ posAttr: THREE.BufferAttribute; baseY: Float32Array }> = [];
+  for (const curve of createAirflowCurves()) {
+    const tubeGeo = trackGeo(geos, new THREE.TubeGeometry(curve, 32, 0.0045, 6, false));
+    const posAttr = tubeGeo.getAttribute('position') as THREE.BufferAttribute;
+    const baseY = new Float32Array(posAttr.count);
+    for (let i = 0; i < posAttr.count; i++) {
+      baseY[i] = posAttr.getY(i);
+    }
+    airflowRibbons.push({ posAttr, baseY });
     const ribbon = new THREE.Mesh(tubeGeo, materials.airflowRibbon);
-    ribbon.castShadow = false;
-    ribbon.receiveShadow = false;
     airflowGroup.add(ribbon);
   }
   root.add(airflowGroup);
 
-  // Apply initial state
+  const ribbonBaseAnchors = new Float32Array([
+    AP01_DIM.sideIntakeCenterY,
+    AP01_DIM.fan1Y,
+    AP01_DIM.hepa1Y,
+    AP01_DIM.fan2Y,
+    AP01_DIM.hepa2Y,
+    AP01_DIM.frontOutletCenterY,
+  ]);
+  const ribbonLiveAnchors = new Float32Array(ribbonBaseAnchors);
+
+  // 20 guide segments: main +Y axis, 6 mid radial, 6 head radial, 1 OLED radial, 6 corner pillar radial vectors
+  const GUIDE_SEGMENT_COUNT = 20;
+  const guidePositions = new Float32Array(GUIDE_SEGMENT_COUNT * 6);
+  const guideGeo = trackGeo(geos, new THREE.BufferGeometry());
+  const guideAttr = new THREE.BufferAttribute(guidePositions, 3);
+  guideGeo.setAttribute('position', guideAttr);
+  const guideMat = new THREE.LineDashedMaterial({
+    color: 0x38bdf8,
+    dashSize: 0.05,
+    gapSize: 0.036,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const guideLines = new THREE.LineSegments(guideGeo, guideMat);
+  guideLines.frustumCulled = false;
+  guideLines.visible = false;
+  root.add(guideLines);
+
+  const dispBaseR = faceDist + 0.002;
+  const dispBaseY = AP01_DIM.controllerY + 0.175;
+
+  const createAnchor = (name: string, parent: THREE.Object3D, x: number, y: number, z: number) => {
+    const anchor = new THREE.Object3D();
+    anchor.name = name;
+    anchor.position.set(x, y, z);
+    parent.add(anchor);
+    return anchor;
+  };
+
+  const wiringAnchor = createAnchor(
+    'Anchor_Wiring',
+    wiringGroup,
+    spineCornerX,
+    (spineBottomY + spineTopY) * 0.5,
+    spineCornerZ,
+  );
+
+  const assemblyPositions: AerovexAssemblyPositions = {
+    intakeOffsetY: 0,
+    fan1Y: AP01_DIM.fan1Y,
+    hepa1Y: AP01_DIM.hepa1Y,
+    fan2Y: AP01_DIM.fan2Y,
+    hepa2Y: AP01_DIM.hepa2Y,
+    exhaustOffsetY: 0,
+    partitionY: AP01_DIM.partitionY,
+  };
+
+  const partAnchors: Record<AerovexPartId, THREE.Object3D> = {
+    'solar-cap': createAnchor('Anchor_SolarCap', solarGroup, 0.0, AP01_DIM.topCapY + 0.085, 0.24),
+    'controller-bay': createAnchor(
+      'Anchor_ControllerBay',
+      electronicsGroup,
+      -0.14,
+      AP01_DIM.controllerY + 0.13,
+      0.04,
+    ),
+    'wiring-harness': wiringAnchor,
+    'aqi-oled': createAnchor('Anchor_Oled', dispHolder, 0.09, 0.015, 0.03),
+    'exhaust-vents': createAnchor(
+      'Anchor_Exhaust',
+      exhaustGroup,
+      0.26,
+      AP01_DIM.exhaustY + AP01_DIM.exhaustH / 2,
+      0.2,
+    ),
+    'upper-hepa-2': createAnchor('Anchor_UpperHepa', hepa2Group, -0.22, AP01_DIM.hepaH * 0.5, 0.15),
+    'booster-fan-2': createAnchor(
+      'Anchor_BoosterFan',
+      fan2Unit.group,
+      0.19,
+      AP01_DIM.fanFrameH * 0.5,
+      0.14,
+    ),
+    'lower-hepa-1': createAnchor('Anchor_LowerHepa', hepa1Group, -0.22, AP01_DIM.hepaH * 0.5, 0.15),
+    'inlet-fan-1': createAnchor(
+      'Anchor_InletFan',
+      fan1Unit.group,
+      0.19,
+      AP01_DIM.fanFrameH * 0.5,
+      0.14,
+    ),
+    'internal-supports': createAnchor(
+      'Anchor_Supports',
+      pillars[2].mesh,
+      0.0,
+      0.08,
+      0.0,
+    ),
+    'intake-louvers': createAnchor(
+      'Anchor_Intake',
+      intakeGroup,
+      0.26,
+      AP01_DIM.intakeY + AP01_DIM.intakeH / 2,
+      0.2,
+    ),
+    'hex-enclosure': createAnchor('Anchor_HexEnclosure', midPanels[0].mesh, 0.04, 0.15, 0.03),
+    'base-flange': createAnchor('Anchor_BaseFlange', baseGroup, 0.0, 0.04, 0.36),
+  };
+
   materials.updateDisplay(currentMode, currentFanLevel);
   materials.updateLightingState(currentMode, currentFanLevel);
 
@@ -793,28 +964,184 @@ export function buildAerovexModel(
     materials.updateLightingState(mode, fanLevel);
   };
 
+  const setGuideSegment = (
+    idx: number,
+    ax: number,
+    ay: number,
+    az: number,
+    bx: number,
+    by: number,
+    bz: number,
+  ) => {
+    const o = idx * 6;
+    guidePositions[o] = ax;
+    guidePositions[o + 1] = ay;
+    guidePositions[o + 2] = az;
+    guidePositions[o + 3] = bx;
+    guidePositions[o + 4] = by;
+    guidePositions[o + 5] = bz;
+  };
+
+  const mapRibbonY = (y0: number): number => {
+    if (y0 <= ribbonBaseAnchors[0]) {
+      return y0 + (ribbonLiveAnchors[0] - ribbonBaseAnchors[0]);
+    }
+    const lastIdx = ribbonBaseAnchors.length - 1;
+    if (y0 >= ribbonBaseAnchors[lastIdx]) {
+      return y0 + (ribbonLiveAnchors[lastIdx] - ribbonBaseAnchors[lastIdx]);
+    }
+    for (let k = 0; k < lastIdx; k++) {
+      const a0 = ribbonBaseAnchors[k];
+      const a1 = ribbonBaseAnchors[k + 1];
+      if (y0 <= a1) {
+        const u = (y0 - a0) / (a1 - a0);
+        return ribbonLiveAnchors[k] + (ribbonLiveAnchors[k + 1] - ribbonLiveAnchors[k]) * u;
+      }
+    }
+    return y0;
+  };
+
   const setExploded = (amount: number) => {
     const e = THREE.MathUtils.clamp(amount, 0, 1);
+    guideLines.visible = e > 0.03;
+    guideMat.opacity = THREE.MathUtils.clamp((e - 0.03) * 0.72, 0, 0.56);
 
-    // Reveal internal 3-stage filter stack and gently shift parts without overlap
-    internalGroup.visible = e > 0.008;
+    // Two-phase non-colliding separation:
+    // Phase 1 (0..0.48): stack & outer panels open rapidly while pillars lift clear of intake & exhaust bands.
+    // Phase 2 (0.48..1.0): corner pillars slide radially outward along corner bisectors between opened mid panels.
+    const p1 = THREE.MathUtils.clamp(e / 0.48, 0, 1);
+    const p2 = THREE.MathUtils.clamp((e - 0.48) / 0.52, 0, 1);
+    const s = 0.88 * p1 + 0.12 * e;
 
-    upperAssemblyGroup.position.y = e * 0.82;
-    topOutletGroup.position.y = e * 1.12;
+    // 1) Coaxial vertical stack separation (+Y, non-overlapping clearance from 0% to 100%)
+    intakeGroup.position.y = s * 0.16;
+    fan1Unit.group.position.y = AP01_DIM.fan1Y + s * 0.38;
+    hepa1Group.position.y = AP01_DIM.hepa1Y + s * 0.62;
+    fan2Unit.group.position.y = AP01_DIM.fan2Y + s * 0.86;
+    hepa2Group.position.y = AP01_DIM.hepa2Y + s * 1.1;
+    exhaustGroup.position.y = s * 1.34;
+    partitionMesh.position.y = AP01_DIM.partitionY + s * 1.56;
+    electronicsGroup.position.y = s * 1.78;
+    solarGroup.position.y = s * 2.04;
 
-    leftIntakeGroup.position.x = -e * 0.46;
-    rightIntakeGroup.position.x = e * 0.46;
+    assemblyPositions.intakeOffsetY = intakeGroup.position.y;
+    assemblyPositions.fan1Y = fan1Unit.group.position.y;
+    assemblyPositions.hepa1Y = hepa1Group.position.y;
+    assemblyPositions.fan2Y = fan2Unit.group.position.y;
+    assemblyPositions.hepa2Y = hepa2Group.position.y;
+    assemblyPositions.exhaustOffsetY = exhaustGroup.position.y;
+    assemblyPositions.partitionY = partitionMesh.position.y;
 
-    // Fan out the conceptual 3-stage filter stack cleanly so every layer reads clearly
-    impellerGroup.position.y = 0.24 + e * 0.08;
-    carbonGroup.position.y = 0.44 + e * 0.14;
-    carbonGroup.position.x = -e * 0.02;
+    // Sync stationary airflow guide tubes directly from live assembly positions
+    ribbonLiveAnchors[0] = AP01_DIM.sideIntakeCenterY + assemblyPositions.intakeOffsetY;
+    ribbonLiveAnchors[1] = assemblyPositions.fan1Y;
+    ribbonLiveAnchors[2] = assemblyPositions.hepa1Y;
+    ribbonLiveAnchors[3] = assemblyPositions.fan2Y;
+    ribbonLiveAnchors[4] = assemblyPositions.hepa2Y;
+    ribbonLiveAnchors[5] = AP01_DIM.frontOutletCenterY + assemblyPositions.exhaustOffsetY;
+    for (let r = 0; r < airflowRibbons.length; r++) {
+      const ribbon = airflowRibbons[r];
+      const { posAttr, baseY } = ribbon;
+      for (let v = 0; v < baseY.length; v++) {
+        posAttr.setY(v, mapRibbonY(baseY[v]));
+      }
+      posAttr.needsUpdate = true;
+    }
 
-    hepaGroup.position.y = 0.44 + e * 0.42;
-    hepaGroup.position.x = e * 0.28;
+    // 2) Public AQI OLED rises with controller bay and slides radially outward along +30° front-right facet normal
+    const dispR = dispBaseR + s * 0.48;
+    const dispY = dispBaseY + s * 1.78;
+    dispHolder.position.set(Math.sin(dispAngle) * dispR, dispY, Math.cos(dispAngle) * dispR);
 
-    preFilterGroup.position.y = 0.44 + e * 0.24;
-    preFilterGroup.position.x = -e * 0.36;
+    // 3) Radial explosion of all 6 mid & 6 head shroud panels along exact facet normals
+    const midExplodedR = midBaseR + s * 0.46;
+    const midExplodedY = midCenterY + s * 0.56;
+    for (let i = 0; i < midPanels.length; i++) {
+      const p = midPanels[i];
+      const sinA = Math.sin(p.angle);
+      const cosA = Math.cos(p.angle);
+      p.mesh.position.set(sinA * midExplodedR, midExplodedY, cosA * midExplodedR);
+      setGuideSegment(
+        1 + i,
+        sinA * 0.24,
+        midExplodedY,
+        cosA * 0.24,
+        sinA * midExplodedR,
+        midExplodedY,
+        cosA * midExplodedR,
+      );
+    }
+
+    const headExplodedR = headBaseR + s * 0.42;
+    const headExplodedY = headCenterY + s * 1.78;
+    for (let i = 0; i < headPanels.length; i++) {
+      const p = headPanels[i];
+      const sinA = Math.sin(p.angle);
+      const cosA = Math.cos(p.angle);
+      p.mesh.position.set(sinA * headExplodedR, headExplodedY, cosA * headExplodedR);
+      setGuideSegment(
+        7 + i,
+        sinA * 0.24,
+        headExplodedY,
+        cosA * 0.24,
+        sinA * headExplodedR,
+        headExplodedY,
+        cosA * headExplodedR,
+      );
+    }
+
+    // 4) Non-colliding separation of stepped support ledges (+Y between stack units) & 6 corner pillars (lift then outward radial along corners)
+    for (let i = 0; i < shelves.length; i++) {
+      const sh = shelves[i];
+      sh.mesh.position.y = sh.baseY + s * sh.offsetY;
+    }
+
+    const pillarExpR = pillarRadius + p2 * 0.216;
+    const pillarExpY = pillarBaseY + p1 * 0.46 + p2 * 0.08;
+    for (let i = 0; i < pillars.length; i++) {
+      const pl = pillars[i];
+      const cosA = Math.cos(pl.angle);
+      const sinA = Math.sin(pl.angle);
+      const px = cosA * pillarExpR;
+      const pz = -sinA * pillarExpR;
+      pl.mesh.position.set(px, pillarExpY, pz);
+      setGuideSegment(
+        14 + i,
+        cosA * pillarRadius,
+        pillarExpY,
+        -sinA * pillarRadius,
+        px,
+        pillarExpY,
+        pz,
+      );
+    }
+
+    // 5) Keep schematic wiring harness tracking exploded controller & dual fans
+    upperWiringGroup.position.y = s * 1.78;
+    fan1LeadGroup.position.y = s * 0.38;
+    fan2LeadGroup.position.y = s * 0.86;
+    const dynBottomY = spineBottomY + s * 0.38;
+    const dynTopY = spineTopY + s * 1.78;
+    spineMesh.position.y = (dynBottomY + dynTopY) / 2;
+    spineMesh.scale.y = (dynTopY - dynBottomY) / spineBaseSpan;
+    wiringAnchor.position.y = (dynBottomY + dynTopY) * 0.5;
+
+    // 6) Dynamic connector guide segments: vertical axis spine & OLED vector
+    setGuideSegment(0, 0, 0.07, 0, 0, AP01_DIM.topCapY + s * 2.04, 0);
+    setGuideSegment(
+      13,
+      Math.sin(dispAngle) * 0.25,
+      dispY,
+      Math.cos(dispAngle) * 0.25,
+      Math.sin(dispAngle) * dispR,
+      dispY,
+      Math.cos(dispAngle) * dispR,
+    );
+
+    if (guideLines.visible) {
+      guideAttr.needsUpdate = true;
+      guideLines.computeLineDistances();
+    }
   };
 
   const setAirflowVisible = (visible: boolean) => {
@@ -822,28 +1149,228 @@ export function buildAerovexModel(
   };
 
   const spinImpeller = (deltaSec: number, active: boolean) => {
-    if (!active || !internalGroup.visible) return;
+    if (!active) return;
     const speedRad =
-      currentMode === 'sleep'
-        ? 1.4
-        : currentMode === 'auto'
-          ? 2.8
-          : 1.8 + currentFanLevel * 1.4;
-    impellerGroup.rotation.y += deltaSec * speedRad;
+      currentMode === 'sleep' ? 1.8 : currentMode === 'auto' ? 3.2 : 2.0 + currentFanLevel * 1.6;
+    fan1Unit.rotor.rotation.y += deltaSec * speedRad;
+    fan2Unit.rotor.rotation.y += deltaSec * speedRad * 1.08;
+  };
+
+  // Interactive part tagging, highlight & component-isolation buckets
+  const interactables: THREE.Object3D[] = [];
+  const clonedMaterials: THREE.Material[] = [];
+  const protectedMaterials = new Set<THREE.Material>([
+    materials.blueGlowCore,
+    materials.cyanAccentLine,
+    materials.displayScreen,
+    materials.smokedGlass,
+    materials.cavityDark,
+    materials.airflowRibbon,
+    materials.contactShadow,
+  ]);
+
+  interface HighlightEntry {
+    mat: THREE.MeshStandardMaterial;
+    baseColor: THREE.Color;
+    baseEmissive: THREE.Color;
+    baseIntensity: number;
+  }
+
+  const partBuckets = new Map<
+    AerovexPartId,
+    {
+      entries: HighlightEntry[];
+      highlightCurrent: number;
+      dimCurrent: number;
+      cloneCache: Map<THREE.Material, THREE.MeshStandardMaterial>;
+    }
+  >();
+
+  const getBucket = (partId: AerovexPartId) => {
+    let bucket = partBuckets.get(partId);
+    if (!bucket) {
+      bucket = {
+        entries: [],
+        highlightCurrent: 0,
+        dimCurrent: 1,
+        cloneCache: new Map(),
+      };
+      partBuckets.set(partId, bucket);
+    }
+    return bucket;
+  };
+
+  const exteriorWallEntries: THREE.MeshStandardMaterial[] = [];
+
+  const tagPart = (container: THREE.Object3D, partId: AerovexPartId) => {
+    const bucket = getBucket(partId);
+    container.traverse((child) => {
+      if (!(child as THREE.Mesh).isMesh) return;
+      if (child.userData.aerovexPartId) return;
+      const mesh = child as THREE.Mesh;
+      mesh.userData.aerovexPartId = partId;
+      interactables.push(mesh);
+
+      const mat = mesh.material;
+      if (
+        !Array.isArray(mat) &&
+        !protectedMaterials.has(mat) &&
+        (mat as THREE.MeshStandardMaterial).isMeshStandardMaterial
+      ) {
+        let cloned = bucket.cloneCache.get(mat);
+        if (!cloned) {
+          cloned = (mat as THREE.MeshStandardMaterial).clone();
+          bucket.cloneCache.set(mat, cloned);
+          clonedMaterials.push(cloned);
+          bucket.entries.push({
+            mat: cloned,
+            baseColor: cloned.color.clone(),
+            baseEmissive: cloned.emissive.clone(),
+            baseIntensity: cloned.emissiveIntensity,
+          });
+          if (mesh.userData.isExteriorPanel) {
+            exteriorWallEntries.push(cloned);
+          }
+        }
+        mesh.material = cloned;
+      }
+    });
+  };
+
+  tagPart(solarGroup, 'solar-cap');
+  tagPart(displayGroup, 'aqi-oled');
+  tagPart(electronicsGroup, 'controller-bay');
+  tagPart(wiringGroup, 'wiring-harness');
+  tagPart(exhaustGroup, 'exhaust-vents');
+  tagPart(hepa2Group, 'upper-hepa-2');
+  tagPart(fan2Unit.group, 'booster-fan-2');
+  tagPart(hepa1Group, 'lower-hepa-1');
+  tagPart(fan1Unit.group, 'inlet-fan-1');
+  tagPart(internalSupportsGroup, 'internal-supports');
+  tagPart(intakeGroup, 'intake-louvers');
+  tagPart(exteriorPanelsGroup, 'hex-enclosure');
+  tagPart(baseGroup, 'base-flange');
+
+  const _highlightColor = new THREE.Color('#28a8ff');
+
+  const updateViewState = (
+    viewMode: AerovexViewMode,
+    selectedId: AerovexPartId | null,
+    hoveredId: AerovexPartId | null,
+    exploded: number,
+    showAirflow: boolean,
+    deltaSec: number,
+    instant = false,
+  ): boolean => {
+    let stillAnimating = false;
+
+    // 1) Resolve exterior shroud opacity & visibility for the 3 viewer modes
+    let targetPanelAlpha = 1.0;
+    if (viewMode === 'internal') {
+      targetPanelAlpha = 0.0;
+    } else if (viewMode === 'component') {
+      if (selectedId === 'hex-enclosure') {
+        targetPanelAlpha = 1.0;
+      } else if (selectedId === null || AEROVEX_PARTS[selectedId]?.isInternal) {
+        targetPanelAlpha = 0.12;
+      } else {
+        targetPanelAlpha = 1.0;
+      }
+    } else if (showAirflow && exploded < 0.25) {
+      targetPanelAlpha = 0.16;
+    }
+
+    if (instant) {
+      currentPanelAlpha = targetPanelAlpha;
+    } else if (Math.abs(currentPanelAlpha - targetPanelAlpha) > 0.004) {
+      currentPanelAlpha = THREE.MathUtils.damp(currentPanelAlpha, targetPanelAlpha, 8.5, deltaSec);
+      stillAnimating = true;
+    } else {
+      currentPanelAlpha = targetPanelAlpha;
+    }
+
+    exteriorPanelsGroup.visible = currentPanelAlpha > 0.025;
+    const shouldBeTransparent = currentPanelAlpha < 0.99;
+    for (const wallMat of exteriorWallEntries) {
+      if (panelTransparentApplied !== shouldBeTransparent) {
+        wallMat.transparent = shouldBeTransparent;
+        wallMat.depthWrite = !shouldBeTransparent;
+        wallMat.needsUpdate = true;
+      }
+      wallMat.opacity = currentPanelAlpha;
+    }
+    panelTransparentApplied = shouldBeTransparent;
+
+    // 2) Update selection/hover highlight and Component View isolation dimming
+    partBuckets.forEach((bucket, partId) => {
+      const highlightTarget =
+        partId === selectedId ? (viewMode === 'component' ? 0.64 : 0.54) : partId === hoveredId ? 0.26 : 0;
+      const dimTarget =
+        viewMode === 'component' &&
+        selectedId !== null &&
+        partId !== selectedId &&
+        partId !== hoveredId
+          ? 0.34
+          : 1.0;
+
+      if (instant) {
+        bucket.highlightCurrent = highlightTarget;
+        bucket.dimCurrent = dimTarget;
+      } else {
+        if (Math.abs(bucket.highlightCurrent - highlightTarget) > 0.002) {
+          bucket.highlightCurrent = THREE.MathUtils.damp(
+            bucket.highlightCurrent,
+            highlightTarget,
+            10,
+            deltaSec,
+          );
+          stillAnimating = true;
+        } else {
+          bucket.highlightCurrent = highlightTarget;
+        }
+        if (Math.abs(bucket.dimCurrent - dimTarget) > 0.003) {
+          bucket.dimCurrent = THREE.MathUtils.damp(bucket.dimCurrent, dimTarget, 9, deltaSec);
+          stillAnimating = true;
+        } else {
+          bucket.dimCurrent = dimTarget;
+        }
+      }
+
+      const amt = bucket.highlightCurrent;
+      const dim = bucket.dimCurrent;
+      for (const entry of bucket.entries) {
+        entry.mat.color.copy(entry.baseColor).multiplyScalar(dim);
+        if (amt > 0.001) {
+          entry.mat.emissive.copy(entry.baseEmissive).lerp(_highlightColor, 1);
+          entry.mat.emissiveIntensity = entry.baseIntensity * dim + amt;
+        } else {
+          entry.mat.emissive.copy(entry.baseEmissive);
+          entry.mat.emissiveIntensity = entry.baseIntensity * dim;
+        }
+      }
+    });
+
+    return stillAnimating;
   };
 
   const dispose = () => {
     for (const g of geos) g.dispose();
+    for (const m of clonedMaterials) m.dispose();
+    guideMat.dispose();
     materials.dispose();
   };
 
   return {
     root,
     materials,
+    interactables,
+    partAnchors,
+    getAssemblyPositions: () => assemblyPositions,
     setMode,
     setExploded,
     setAirflowVisible,
     spinImpeller,
+    updateViewState,
     dispose,
   };
 }

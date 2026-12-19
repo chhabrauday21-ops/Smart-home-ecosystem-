@@ -16,35 +16,35 @@ export const MemoryRingChart: React.FC = () => {
 
   const centerPercent =
     hoveredSegment === 'compute'
-      ? 'OPTICAL'
+      ? '33'
       : hoveredSegment === 'buffer'
-        ? 'DIELECTRIC'
+        ? '8'
         : hoveredSegment === 'headroom'
-          ? 'INDUCTIVE'
-          : '3 MODES';
+          ? '9'
+          : '50';
 
   const centerLabel =
     hoveredSegment === 'compute'
-      ? 'AI VISION'
+      ? 'FRAME & PANELS'
       : hoveredSegment === 'buffer'
-        ? 'MOISTURE'
+        ? 'CAROUSEL & SHAFT'
         : hoveredSegment === 'headroom'
-          ? 'METAL COIL'
-          : 'SENSOR HUB';
+          ? 'DRIVE & HOPPER'
+          : 'STL INSTANCES';
 
   return (
     <section
-      aria-label="Multi-modal integrated sensor hub visualization"
+      aria-label="Verified STL assembly component count breakdown"
       className="w-full rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 md:p-unit-6 grid grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-1 gap-x-unit-4 gap-y-unit-1 lg:gap-unit-5 items-center lg:items-stretch"
     >
       <header className="col-start-2 row-start-1 lg:col-start-1 lg:row-start-1 space-y-unit-1 min-w-0">
         <span className="font-mono text-label-sm uppercase text-primary block">
-          <span className="md:hidden">04 · SENSOR HUB</span>
-          <span className="hidden md:inline">04 · FIXED SENSOR HUB · TRI-MODAL INPUT</span>
+          <span className="md:hidden">04 · STL PARTS</span>
+          <span className="hidden md:inline">04 · ORIGINAL CAD · 50 PLACED INSTANCES</span>
         </span>
         <HeadingReveal delay={0.06} yOffset={8}>
           <h2 className="sr-only md:not-sr-only font-headline text-title-lg text-primary-text">
-            Classification Modality Suite
+            Subsystem Part Breakdown
           </h2>
         </HeadingReveal>
       </header>
@@ -55,7 +55,7 @@ export const MemoryRingChart: React.FC = () => {
             viewBox="0 0 180 180"
             className="w-full h-full -rotate-90"
             role="img"
-            aria-label="Fixed integrated sensor hub with computer vision, capacitive moisture detection, and inductive metal detection"
+            aria-label="Donut chart showing the 50 placed STL instances across Frame and Panels (33), Carousel and Shaft (8), and Top Drive and Hopper (9)"
           >
             {/* Track / Inductive Metal */}
             <circle

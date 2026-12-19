@@ -240,7 +240,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
 
       renderer.setClearColor(0x08090d, transparentBackground ? 0 : 1);
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(initialWidth, initialHeight);
+      renderer.setSize(initialWidth, initialHeight, false);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1037,34 +1037,40 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         },
       };
 
-      // Responsive container resize
+      // Responsive container resize (deferred via rAF with updateStyle=false to prevent ResizeObserver loops)
+      let resizeRafId = 0;
       const resizeObserver = new ResizeObserver((entries) => {
         const entry = entries[0];
         if (!entry || disposed) return;
         const w = Math.max(1, Math.floor(entry.contentRect.width));
         const h = Math.max(1, Math.floor(entry.contentRect.height));
-        cachedWidth = w;
-        cachedHeight = h;
+        if (w === cachedWidth && h === cachedHeight) return;
+        cancelAnimationFrame(resizeRafId);
+        resizeRafId = requestAnimationFrame(() => {
+          if (disposed) return;
+          cachedWidth = w;
+          cachedHeight = h;
 
-        const prevBase = baseDistance;
-        baseDistance = computeResponsiveDistance(w, h);
-        camera.fov = computeResponsiveFov(w);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+          const prevBase = baseDistance;
+          baseDistance = computeResponsiveDistance(w, h);
+          camera.fov = computeResponsiveFov(w);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
 
-        // Adjust zoom proportionally if breakpoint distance shifted and user isn't dragging
-        if (!isInteracting && Math.abs(prevBase - baseDistance) > 0.05) {
-          _offset.copy(camera.position).sub(controls.target);
-          _spherical.setFromVector3(_offset);
-          const ratio = _spherical.radius / prevBase;
-          _spherical.radius = THREE.MathUtils.clamp(baseDistance * ratio, MIN_DISTANCE, MAX_DISTANCE);
-          _offset.setFromSpherical(_spherical);
-          camera.position.copy(controls.target).add(_offset);
-          controls.update();
-        }
+          // Adjust zoom proportionally if breakpoint distance shifted and user isn't dragging
+          if (!isInteracting && Math.abs(prevBase - baseDistance) > 0.05) {
+            _offset.copy(camera.position).sub(controls.target);
+            _spherical.setFromVector3(_offset);
+            const ratio = _spherical.radius / prevBase;
+            _spherical.radius = THREE.MathUtils.clamp(baseDistance * ratio, MIN_DISTANCE, MAX_DISTANCE);
+            _offset.setFromSpherical(_spherical);
+            camera.position.copy(controls.target).add(_offset);
+            controls.update();
+          }
 
-        requestRender();
+          requestRender();
+        });
       });
       resizeObserver.observe(container);
 
@@ -1156,6 +1162,7 @@ export const CoreX1Canvas = React.forwardRef<CoreX1CanvasHandle, CoreX1CanvasPro
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
         }
+        cancelAnimationFrame(resizeRafId);
         intersectionObserver.disconnect();
         resizeObserver.disconnect();
         document.removeEventListener('visibilitychange', handleVisibilityChange);

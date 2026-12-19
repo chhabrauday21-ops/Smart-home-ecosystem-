@@ -1,6 +1,8 @@
 export type WasteSorterNavSectionId =
   | 'hero'
   | 'engineering-design'
+  | 'component-library'
+  | 'engineering-docs'
   | 'sensor-hub'
   | 'carousel-showcase'
   | 'operating-cycle'
@@ -8,8 +10,12 @@ export type WasteSorterNavSectionId =
 
 export type AirPurifierNavSectionId =
   | 'ap-overview'
-  | 'ap-product-design'
-  | 'ap-technology'
+  | 'ap-architecture'
+  | 'ap-external'
+  | 'ap-internal'
+  | 'ap-filtration'
+  | 'ap-airflow'
+  | 'ap-electronics'
   | 'ap-working-process'
   | 'ap-specifications';
 
@@ -25,6 +31,8 @@ export type ScrollSectionId =
   | 'about'
   | 'architecture'
   | 'engineering-design'
+  | 'component-library'
+  | 'engineering-docs'
   | 'ai-detection'
   | 'sensor-hub'
   | 'carousel'

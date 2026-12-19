@@ -98,26 +98,26 @@ const StageTechnicalDiagram: React.FC<{ stageNumber: number }> = ({ stageNumber 
           <line x1="136" y1="48" x2="148" y2="48" stroke="#9A9DA8" strokeWidth="1" />
           <line x1="136" y1="280" x2="148" y2="280" stroke="#9A9DA8" strokeWidth="1" />
           <text x="128" y="168" textAnchor="end" fill="#F5F5F7" className="font-mono text-[11px]">
-            1490 mm
+            450 mm
           </text>
           <rect x="196" y="54" width="88" height="26" rx="2" fill="#232938" stroke="#8D98A6" />
           <text x="240" y="71" textAnchor="middle" fill="#F5F5F7" className="font-mono text-[9px]">
-            CIRCULAR INPUT
+            HOPPER.STL
           </text>
           <rect x="184" y="102" width="112" height="34" rx="2" fill="rgba(70,185,128,0.14)" stroke="#46B980" />
           <text x="240" y="123" textAnchor="middle" fill="#46B980" className="font-mono text-[9px]">
-            FIXED SENSOR HUB
+            TOP GEAR TRAIN
           </text>
           <line x1="194" y1="168" x2="286" y2="168" stroke="#AEB7C4" strokeWidth="3" />
           <text x="240" y="160" textAnchor="middle" fill="#9A9DA8" className="font-mono text-[9px]">
-            SERVO HOLDING GATE
+            HINGED TRAPDOOR
           </text>
           <rect x="182" y="206" width="116" height="58" rx="3" fill="#1C2230" stroke="#648CA8" />
           <text x="240" y="232" textAnchor="middle" fill="#F5F5F7" className="font-mono text-[9px]">
-            5-BIN CAROUSEL
+            4-BIN CAROUSEL
           </text>
           <text x="240" y="248" textAnchor="middle" fill="#9A9DA8" className="font-mono text-[9px]">
-            STEPPER + CENTRAL SHAFT
+            Ø16 SHAFT · Ø184 DECK
           </text>
 
           {/* Right confirmation callouts */}
@@ -221,7 +221,7 @@ const StageTechnicalDiagram: React.FC<{ stageNumber: number }> = ({ stageNumber 
             strokeDasharray="4 3"
           />
           <text x="424" y="216" textAnchor="middle" fill="#7CC4FA" className="font-mono text-[10px]">
-            PROPOSED 5-BIN SECTOR TARGETING (5 × 72°)
+            PROPOSED 4-BIN SECTOR TARGETING (4 × 84° BINS)
           </text>
           <text x="424" y="236" textAnchor="middle" fill="#9A9DA8" className="font-mono text-[9px]">
             Verify aligned compartment index before opening servo trapdoor
@@ -266,40 +266,39 @@ const StageTechnicalDiagram: React.FC<{ stageNumber: number }> = ({ stageNumber 
           <text x="24" y="26" fill="#E5A93C" className="font-mono text-[10px]">
             UNRESOLVED MECHANICAL DIMENSIONS · REQUIRES CAD RESOLUTION
           </text>
-          {/* Hexagonal plan view contrasting flat-to-flat vs corner-to-corner 700 mm */}
+          {/* Hexagonal plan view showing verified 250 mm × 216.51 mm CAD mesh envelope */}
           <polygon
             points="175,64 247,106 247,190 175,232 103,190 103,106"
             fill="rgba(229,169,60,0.06)"
-            stroke="#E5A93C"
+            stroke="#46B980"
             strokeWidth="1.6"
           />
-          {/* Flat-to-flat horizontal arrow */}
-          <line x1="103" y1="148" x2="247" y2="148" stroke="#E5A93C" strokeWidth="1.5" strokeDasharray="4 3" />
-          <text x="175" y="140" textAnchor="middle" fill="#E5A93C" className="font-mono text-[9px]">
-            700 mm FLAT-TO-FLAT?
+          {/* Across-flats Y arrow */}
+          <line x1="103" y1="148" x2="247" y2="148" stroke="#46B980" strokeWidth="1.5" strokeDasharray="4 3" />
+          <text x="175" y="140" textAnchor="middle" fill="#46B980" className="font-mono text-[9px]">
+            216.51 mm (Y · FLATS)
           </text>
-          {/* Corner-to-corner vertical arrow */}
+          {/* Across-corners X arrow */}
           <line x1="175" y1="64" x2="175" y2="232" stroke="#7CC4FA" strokeWidth="1.2" strokeDasharray="3 3" />
           <text x="175" y="254" textAnchor="middle" fill="#7CC4FA" className="font-mono text-[9px]">
-            OR CORNER-TO-CORNER?
+            250.00 mm (X · CORNERS)
           </text>
           <text x="175" y="274" textAnchor="middle" fill="#9A9DA8" className="font-mono text-[9px]">
-            60° HEXAGONAL SIDE ANGLES
+            Z HEIGHT: 450.00 mm (MESH)
           </text>
 
-          {/* Right: 5-Bin Carousel Envelope Questions */}
+          {/* Right: 4-Bin Carousel Envelope Questions */}
           <circle cx="466" cy="148" r="78" fill="rgba(23,28,39,0.9)" stroke="#E5A93C" strokeDasharray="5 3" />
           <line x1="466" y1="148" x2="466" y2="70" stroke="rgba(255,255,255,0.22)" />
-          <line x1="466" y1="148" x2="540" y2="124" stroke="rgba(255,255,255,0.22)" />
-          <line x1="466" y1="148" x2="512" y2="211" stroke="rgba(255,255,255,0.22)" />
-          <line x1="466" y1="148" x2="420" y2="211" stroke="rgba(255,255,255,0.22)" />
-          <line x1="466" y1="148" x2="392" y2="124" stroke="rgba(255,255,255,0.22)" />
+          <line x1="466" y1="148" x2="544" y2="148" stroke="rgba(255,255,255,0.22)" />
+          <line x1="466" y1="148" x2="466" y2="226" stroke="rgba(255,255,255,0.22)" />
+          <line x1="466" y1="148" x2="388" y2="148" stroke="rgba(255,255,255,0.22)" />
           <circle cx="466" cy="148" r="10" fill="#AEB7C4" />
           <text x="466" y="252" textAnchor="middle" fill="#E5A93C" className="font-mono text-[9px]">
-            CAROUSEL DIAMETER &amp; BIN VOLUMES TBD
+            4 × 84° BINS · VOLUMES TBD
           </text>
           <text x="466" y="272" textAnchor="middle" fill="#9A9DA8" className="font-mono text-[9px]">
-            Drive gear ratio &amp; shaft bearings unspecified
+            Gear tooth counts, ratio &amp; bearings unspecified
           </text>
         </g>
       ) : null}
@@ -426,9 +425,9 @@ const StageTechnicalDiagram: React.FC<{ stageNumber: number }> = ({ stageNumber 
 
           <rect x="424" y="54" width="182" height="206" rx="4" fill="#171C27" stroke="rgba(255,255,255,0.18)" />
           <text x="515" y="78" textAnchor="middle" fill="#F5F5F7" className="font-mono text-[10px]">
-            5 TARGET CLASSES
+            4 TARGET BINS (TBD)
           </text>
-          {['01 · Plastic', '02 · Dry Waste', '03 · Wet Organic', '04 · Metallic', '05 · Non-Metallic'].map(
+          {['Bin 1 (TBD)', 'Bin 2 (TBD)', 'Bin 3 (TBD)', 'Bin 4 (TBD)'].map(
             (cat, i) => (
               <g key={cat}>
                 <rect
@@ -459,7 +458,7 @@ const StageTechnicalDiagram: React.FC<{ stageNumber: number }> = ({ stageNumber 
             PROPOSED SAFETY INTERLOCK PERMISSION CHAIN
           </text>
           {[
-            { x: 34, title: 'ACRYLIC PANELS', sub: 'Enclosure Closed' },
+            { x: 34, title: 'ENCLOSURE PANELS', sub: 'Doors Closed' },
             { x: 186, title: 'CAROUSEL HOMED', sub: 'Bin Index Verified' },
             { x: 338, title: 'GATE INTERLOCK', sub: 'No Jam / Fault' },
             { x: 490, title: 'SAFE RELEASE', sub: 'Trapdoor Permitted' },
@@ -513,7 +512,7 @@ const StageTechnicalDiagram: React.FC<{ stageNumber: number }> = ({ stageNumber 
             STAGED VERIFICATION PROGRAM · PRE-PROTOTYPE STATUS
           </text>
           {[
-            { x: 38, y: 196, w: 128, label: '01 · MECHANICS', desc: 'Homing & 72° Index' },
+            { x: 38, y: 196, w: 128, label: '01 · MECHANICS', desc: 'Homing & 90° Index' },
             { x: 186, y: 152, w: 128, label: '02 · SENSORS', desc: 'Moisture & Coil Cal' },
             { x: 334, y: 108, w: 128, label: '03 · AI MODEL', desc: 'Confusion Matrix' },
             { x: 482, y: 64, w: 128, label: '04 · FULL CYCLE', desc: 'Endurance & Safety' },

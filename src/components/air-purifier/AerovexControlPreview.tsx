@@ -38,6 +38,9 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
     AEROVEX_OPERATING_MODES.find((m) => m.id === activeMode) ??
     AEROVEX_OPERATING_MODES[0];
 
+  const selectedFanMeta =
+    AEROVEX_FAN_LEVELS.find((f) => f.level === fanLevel) ?? AEROVEX_FAN_LEVELS[1];
+
   const handleSelectMode = (modeId: AerovexOperatingModeId) => {
     if (onSelectMode) {
       onSelectMode(modeId);
@@ -59,9 +62,7 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
     }
   };
 
-  const handleModeKeyDown = (
-    e: React.KeyboardEvent<HTMLDivElement>,
-  ) => {
+  const handleModeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const idx = AEROVEX_OPERATING_MODES.findIndex((m) => m.id === activeMode);
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
@@ -107,18 +108,17 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
       <div className="px-unit-5 sm:px-unit-6 pt-unit-5 pb-unit-4 border-b border-[var(--ap-hairline)] flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
           <span className="font-mono text-[11px] air-gradient-accent block">
-            Conceptual Digital Control Panel
+            ESP32 Outputs · Public OLED &amp; LED Bar
           </span>
           <h3 className="font-headline text-title-md text-primary-text">
-            Mode &amp; Fan Concept Preview
+            Dual-Fan PWM &amp; OLED Preview
           </h3>
         </div>
         <span className="font-mono text-[11px] text-secondary-text">
-          UI preview only
+          Synced with 3D model
         </span>
       </div>
 
-      {/* Conceptual Digital Status Display */}
       <div className="p-unit-5 sm:p-unit-6 space-y-unit-5 flex-1 flex flex-col justify-between">
         <div className="rounded-lg border border-[var(--ap-hairline-strong)] bg-[#040810] p-unit-5 relative overflow-hidden">
           <div
@@ -128,18 +128,18 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
           <div className="relative flex items-start justify-between gap-4">
             <div className="space-y-1">
               <span className="font-mono text-[11px] text-secondary-text block">
-                Conceptual Digital Status Display
+                Public AQI Screen (Blueprint Ref: 32 - NORMAL)
               </span>
               <p className="font-headline text-headline-md text-[var(--ap-ice)] tracking-tight">
                 {selectedMode.label}
               </p>
               <p className="font-mono text-[11px] text-[var(--ap-cyan)]">
-                {selectedMode.fanBehavior}
+                {selectedMode.fanBehavior} · {selectedFanMeta.pwmLabel}
               </p>
             </div>
             <div className="text-right space-y-1 shrink-0">
               <span className="font-mono text-[11px] text-secondary-text block">
-                Fan Level
+                Fan 1 &amp; Fan 2
               </span>
               <p className="font-headline text-headline-md text-primary-text tabular-nums">
                 {fanLevel}
@@ -192,7 +192,7 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
               id="ap-mode-group-label"
               className="font-mono text-[11px] text-secondary-text block"
             >
-              Operating Mode (3 conceptual modes)
+              Conceptual ESP32 PWM Profile
             </span>
             <div
               role="radiogroup"
@@ -200,16 +200,16 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
               onKeyDown={handleModeKeyDown}
               className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#050911] border border-[var(--ap-hairline)]"
             >
-              {AEROVEX_OPERATING_MODES.map((mode) => {
-                const isSelected = mode.id === activeMode;
+              {AEROVEX_OPERATING_MODES.map((m) => {
+                const isSelected = m.id === activeMode;
                 return (
                   <button
-                    key={mode.id}
+                    key={m.id}
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
                     tabIndex={isSelected ? 0 : -1}
-                    onClick={() => handleSelectMode(mode.id)}
+                    onClick={() => handleSelectMode(m.id)}
                     className={`relative min-h-[40px] rounded-md px-2.5 flex items-center justify-center gap-1.5 font-headline text-label-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                       isSelected
                         ? 'text-white'
@@ -229,8 +229,8 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
                       />
                     )}
                     <span className="relative flex items-center gap-1.5">
-                      {MODE_ICON_MAP[mode.id]}
-                      <span>{mode.label}</span>
+                      {MODE_ICON_MAP[m.id]}
+                      <span>{m.label}</span>
                     </span>
                   </button>
                 );
@@ -243,7 +243,7 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
               id="ap-fan-group-label"
               className="font-mono text-[11px] text-secondary-text block"
             >
-              Conceptual Fan Speed Level
+              Simulated Dual-Fan PWM Step
             </span>
             <div
               role="radiogroup"
@@ -275,7 +275,7 @@ export const AerovexControlPreview: React.FC<AerovexControlPreviewProps> = ({
           </div>
 
           <p className="font-mono text-[11px] text-secondary-text">
-            Interactive UI concept · Not connected to physical hardware
+            Conceptual UI simulation · Specific firmware thresholds &amp; fan curves omitted in blueprint
           </p>
         </div>
       </div>

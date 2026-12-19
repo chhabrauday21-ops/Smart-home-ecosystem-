@@ -46,7 +46,7 @@ export const TelemetrySection: React.FC<TelemetrySectionProps> = ({
   return (
     <section
       id="telemetry"
-      aria-label="Five-category segregation, workflow profile, technical specifications, engineering development, safety, and project metadata"
+      aria-label="Four-bin STL layout, component breakdown, technical specifications, and repository metadata"
       className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-6 md:pt-unit-8 pb-unit-12 md:pb-unit-16 lg:pb-unit-24 space-y-unit-4 md:space-y-unit-6 scroll-mt-16"
     >
       {/* 05 · FIVE-CATEGORY WASTE SEGREGATION + 04 · SENSOR MATRIX */}
@@ -92,18 +92,18 @@ export const TelemetrySection: React.FC<TelemetrySectionProps> = ({
             </span>
             <HeadingReveal delay={0.06} yOffset={8}>
               <h3 className="font-headline text-title-lg text-primary-text">
-                Autowaste Solutions Inc. — Drawing WS-01A
+                Original CAD Repository — 24 Binary STL Files
               </h3>
             </HeadingReveal>
             <p className="font-body text-body-md text-secondary-text">
-              Reference record for the Hexagonal Waste Separator System covering structural CAD geometry, integrated sensor hub architecture, and five-category carousel routing.
+              Verified mechanical record for the Hexagonal Waste Separator System covering exact STL dimensions (450 × 250 × 216.51 mm), four-bin layout (84° arc), and top-mounted compound gear train. Materials, electronics, sensors, and bin categories are unverified.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-unit-3 shrink-0">
             <div className="px-unit-4 py-2.5 rounded-sm bg-primary-background border border-white/[0.08]">
-              <span className="font-mono text-label-sm text-secondary-text block">DRAWING NO.</span>
-              <span className="font-mono text-title-md text-primary-text">WS-01A</span>
+              <span className="font-mono text-label-sm text-secondary-text block">CAD COMMIT</span>
+              <span className="font-mono text-title-md text-primary-text">9e82d56</span>
             </div>
             <Button
               variant="secondary"

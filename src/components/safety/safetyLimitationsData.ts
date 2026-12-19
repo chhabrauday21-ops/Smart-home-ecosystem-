@@ -25,7 +25,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
     code: 'DOMAIN 01 · MECHANICAL',
     title: 'Mechanical Hazards & Structural Requirements',
     subtitle:
-      'Rotating assemblies, pinch zones, structural stability, and enclosure guarding considerations for the 1490 mm WS-01A assembly.',
+      'Rotating assemblies, pinch zones, structural stability, and enclosure guarding considerations for the 450 × 250 × 216.51 mm WS-01A assembly.',
     accentHex: '#E5A93C',
     items: [
       {
@@ -34,7 +34,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         topic: 'Rotating carousel hazards',
         hazardLevel: 'HIGH CAUTION',
         hazardDescription:
-          'Unexpected or commanded 360-degree carousel motion inside the base creates shear and pinch points between moving PVC bin partitions and stationary enclosure uprights.',
+          'Unexpected or commanded carousel motion inside the base creates shear and pinch points between the four moving sector bins (bin_x4.stl) and stationary corner rods.',
         requiredPrecaution:
           'Require continuous perimeter guarding during operation, controlled indexing acceleration, and lockout verification prior to bin removal.',
         implementationStatus: 'Requirement only — not yet implemented or verified',
@@ -58,7 +58,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         hazardDescription:
           'Exposed mesh points on the drive gear assembly, stepper pinion, and rotating central vertical shaft present entanglement hazards.',
         requiredPrecaution:
-          'Design rigid internal shrouds covering gear teeth and couplings in addition to outer transparent acrylic enclosure panels.',
+          'Design rigid internal shrouds covering gear teeth and couplings in addition to outer enclosure panels (panel material not specified in CAD files).',
         implementationStatus: 'Requirement only — not yet implemented or verified',
       },
       {
@@ -67,9 +67,9 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         topic: 'Structural stability',
         hazardLevel: 'ENGINEERING REQUIREMENT',
         hazardDescription:
-          'At 1490 mm overall height and 700 mm nominal hexagonal width, uneven bin loading or off-center base support can introduce tipping moments.',
+          'Within the 450 mm Z height and 250 × 216.51 mm hexagonal footprint, uneven bin loading or off-center base support can introduce tipping moments.',
         requiredPrecaution:
-          'Verify centre-of-gravity envelope under asymmetric bin weights, widen base footprint or add levelling/anchoring provisions as calculated.',
+          'Verify centre-of-gravity envelope under asymmetric bin weights and confirm mounting/levelling provisions for the final physical build.',
         implementationStatus: 'Requirement only — not yet implemented or verified',
       },
       {
@@ -78,7 +78,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         topic: 'Access to moving components',
         hazardLevel: 'ENGINEERING REQUIREMENT',
         hazardDescription:
-          'Transparent acrylic side panels allow visual inspection but must prevent unauthorized or accidental reach-in while internal mechanisms remain energized.',
+          'Enclosure side panels (material not specified in supplied CAD files) must prevent unauthorized or accidental reach-in while internal mechanisms remain energized.',
         requiredPrecaution:
           'Specify tool-fastened panels or interlocked service doors that inhibit actuator energization whenever enclosure access panels are opened.',
         implementationStatus: 'Requirement only — not yet implemented or verified',
@@ -110,7 +110,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         topic: 'Electrical isolation',
         hazardLevel: 'HIGH CAUTION',
         hazardDescription:
-          'Conductive aluminium extrusion structural members and metallic hardware could become energized if insulation fails without proper isolation and earthing.',
+          'If metallic structural members or fasteners are selected for fabrication (materials not specified in CAD files), they could become energized if insulation fails without proper isolation and earthing.',
         requiredPrecaution:
           'Ensure galvanic isolation from mains power via certified extra-low-voltage supplies, insulated standoffs, and protective chassis bonding.',
         implementationStatus: 'Requirement only — not yet implemented or verified',
@@ -134,7 +134,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         hazardDescription:
           'Loose harnesses routed near the rotating carousel shaft, drive gears, or pivoting trapdoor can suffer abrasion, pinching, or disconnection.',
         requiredPrecaution:
-          'Route stationary hub and actuator cables inside fixed aluminium extrusion channels with strain relief away from all moving parts.',
+          'Route stationary hub and actuator cables along dedicated fixed channels with strain relief away from all moving parts.',
         implementationStatus: 'Requirement only — not yet implemented or verified',
       },
       {
@@ -262,7 +262,7 @@ export const SAFETY_DOMAINS: readonly SafetyDomainSpec[] = [
         topic: 'Mixed-material waste',
         hazardLevel: 'OPERATIONAL LIMITATION',
         hazardDescription:
-          'Composite items (foil-lined packaging, wet cardboard, liquid-filled plastic bottles) trigger overlapping signals across the five nominal categories.',
+          'Composite items (foil-lined packaging, wet cardboard, liquid-filled containers) would trigger overlapping signals across the four sector bins (Bin 1–Bin 4) once waste categories are defined.',
         requiredPrecaution:
           'Establish strict priority taxonomy rules (e.g., inductive metal override or moisture threshold precedence) before training production models.',
         implementationStatus: 'Requirement only — not yet implemented or verified',

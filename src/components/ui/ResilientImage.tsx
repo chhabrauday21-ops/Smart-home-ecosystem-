@@ -15,7 +15,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   alt,
   className = '',
   draggable = true,
-  fallbackLabel = 'AUTOWASTE // WS-01A',
+  fallbackLabel = 'NEXA HOME // WS-01A',
   loading = 'eager',
   fetchPriority = 'auto',
 }) => {

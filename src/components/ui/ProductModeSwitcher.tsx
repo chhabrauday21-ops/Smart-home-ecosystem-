@@ -57,7 +57,7 @@ export const ProductModeSwitcher: React.FC<ProductModeSwitcherProps> = ({
   return (
     <div
       role="radiogroup"
-      aria-label="Select product mode"
+      aria-label="NEXA HOME ecosystem product switcher"
       onKeyDown={handleKeyDown}
       className={`relative inline-flex items-center p-1 rounded-full bg-primary-background/90 border border-white/[0.1] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] backdrop-blur-md transition-colors duration-300 ${
         compact ? 'w-full' : ''

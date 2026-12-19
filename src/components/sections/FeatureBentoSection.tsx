@@ -32,66 +32,62 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
   return (
     <section
       id="architecture"
-      aria-label="WS-01A system overview, mechanical design, sensing, carousel actuation, and architecture layers"
+      aria-label="Verified CAD overview, enclosure, top gear train, hopper linkage, and verification boundaries"
       className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-10 md:pt-unit-12 lg:pt-unit-16 pb-unit-6 md:pb-unit-8 lg:pb-unit-12 scroll-mt-16"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-unit-4 md:gap-unit-5 lg:gap-unit-6">
-        {/* 02 · ABOUT THE SYSTEM (Full-width overview strip) */}
+        {/* 02 · ABOUT THE VERIFIED STL MODEL */}
         <motion.article
           id="about"
           initial={{ opacity: 0, y: cardInitialY }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={STRATA_VIEWPORT}
           transition={{ duration: cardDuration, delay: 0, ease: STRATA_EASE_ENTER }}
-          className="group md:col-span-2 lg:col-span-3 rounded-md bg-secondary-background border border-white/[0.08] p-unit-5 sm:p-unit-6 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:border-white/[0.16] flex flex-col lg:flex-row lg:items-center justify-between gap-unit-5 lg:gap-unit-6 scroll-mt-20"
+          className="group md:col-span-2 lg:col-span-3 rounded-md bg-secondary-background border border-white/[0.08] p-unit-5 sm:p-unit-6 flex flex-col lg:flex-row lg:items-center justify-between gap-unit-5 lg:gap-unit-6 scroll-mt-20"
         >
           <div className="space-y-unit-2 max-w-2xl">
             <span className="font-mono text-label-sm uppercase text-primary block">
-              02 · ABOUT THE SYSTEM · SINGLE-ENTRY SEGREGATION
+              02 · VERIFIED CAD BASELINE · ORIGINAL STL REPOSITORY
             </span>
             <HeadingReveal delay={0.04} yOffset={8}>
               <h2 className="font-headline text-headline-md text-primary-text">
-                Automated Point-of-Disposal Sorting
+                Hexagonal Rotary Separator — Mechanical Source of Truth
               </h2>
             </HeadingReveal>
             <p className="font-body text-body-md text-secondary-text">
-              Designed by Autowaste Solutions Inc. under Drawing WS-01A, the machine accepts mixed discrete items through a single upper port, scans each item in a stationary sensor zone, and indexes an internal five-bin carousel for targeted drop-off.
+              Built strictly from the 24 binary STL files in <span className="font-mono text-primary-text">chhabrauday21-ops/waste-bin-3d-model-files</span> (commit 9e82d56). Mechanical dimensions, four-bin layout, and top-mounted gear train are verified directly from geometry; materials, electronics, sensors, and bin categories are not defined in the repository.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-unit-3 shrink-0">
             <div className="px-unit-4 py-2.5 rounded-sm bg-primary-background border border-white/[0.08]">
-              <span className="font-mono text-label-sm text-secondary-text block">INPUT PORT</span>
-              <span className="font-headline text-title-md text-primary-text">Circular Top</span>
+              <span className="font-mono text-label-sm text-secondary-text block">SECTOR BINS</span>
+              <span className="font-headline text-title-md text-primary-text">4 × 84° Arc</span>
             </div>
             <div className="px-unit-4 py-2.5 rounded-sm bg-primary-background border border-white/[0.08]">
-              <span className="font-mono text-label-sm text-secondary-text block">TARGET OUTPUT</span>
-              <span className="font-headline text-title-md text-primary-text">5 Streams</span>
+              <span className="font-mono text-label-sm text-secondary-text block">GEARBOX</span>
+              <span className="font-headline text-title-md text-primary-text">Top-Mounted</span>
             </div>
             <Button
               variant="secondary"
               onClick={onExploreTopology}
               className="h-11 px-unit-4 text-label-lg border-white/[0.12] hover:!border-primary/45"
             >
-              <span>5 Categories</span>
-              <span
-                className="material-symbols-outlined text-[16px] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/btn:translate-x-0.5"
-                aria-hidden="true"
-              >
+              <span>View Specifications</span>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 arrow_forward
               </span>
             </Button>
           </div>
         </motion.article>
 
-        {/* 03 · ENGINEERING DESIGN (2-col span on tablet & desktop) */}
+        {/* 03 · ENCLOSURE STRUCTURE */}
         <motion.article
           id="engineering-design"
           initial={{ opacity: 0, y: cardInitialY }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={STRATA_VIEWPORT}
-          transition={{ duration: cardDuration, delay: staggerStep * 0, ease: STRATA_EASE_ENTER }}
-          whileTap={{ scale: 0.992 }}
+          transition={{ duration: cardDuration, delay: 0, ease: STRATA_EASE_ENTER }}
           onClick={() => onInspectSpec('orchestration')}
           role="button"
           tabIndex={0}
@@ -101,53 +97,34 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               onInspectSpec('orchestration');
             }
           }}
-          className="group relative md:col-span-2 lg:col-span-2 rounded-md bg-elevated-surface border border-white/[0.1] p-unit-5 sm:p-unit-6 lg:p-unit-8 overflow-hidden transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.8),0_0_24px_-10px_rgba(70,185,128,0.2)] flex flex-col justify-between gap-unit-6 md:gap-unit-8 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 scroll-mt-20"
+          className="group relative md:col-span-2 lg:col-span-2 rounded-md bg-elevated-surface border border-white/[0.1] p-unit-5 sm:p-unit-6 lg:p-unit-8 overflow-hidden hover:-translate-y-0.5 hover:border-primary/50 transition-all flex flex-col justify-between gap-unit-6 cursor-pointer scroll-mt-20"
         >
-          <div className="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-primary/[0.08] blur-[80px] transition-opacity duration-surface-enter group-hover:opacity-100 opacity-75" />
-
-          <div className="relative z-10 flex items-start justify-between gap-unit-4">
-            <div className="space-y-unit-2">
-              <div className="inline-flex items-center gap-unit-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                <span className="font-mono text-label-sm uppercase text-primary">
-                  03 · ENGINEERING DESIGN · PHYSICAL ENCLOSURE
-                </span>
-              </div>
-              <HeadingReveal delay={staggerStep * 0 + 0.05} yOffset={8}>
-                <h2 className="font-headline text-headline-md text-primary-text">
-                  Vertical Hexagonal Aluminium &amp; Acrylic Structure
-                </h2>
-              </HeadingReveal>
-              <p className="font-body text-body-md text-secondary-text max-w-lg">
-                Six-sided frame built from extruded aluminium members and transparent acrylic perimeter panels, topped by a circular upper waste input. Overall height is 1490 mm with a 700 mm hexagonal width reference (measurement convention unspecified).
-              </p>
-            </div>
-
-            {/* Minimal Structural Profile Indicator */}
-            <div
-              className="hidden sm:flex items-end gap-1 h-10 px-unit-3 py-2 rounded-sm bg-primary-background border border-white/[0.06] shrink-0"
-              aria-hidden="true"
-            >
-              <span className="signal-bar w-1 h-3 rounded-xs bg-primary/50" style={{ animationDelay: '0ms' }} />
-              <span className="signal-bar w-1 h-5 rounded-xs bg-primary/75" style={{ animationDelay: '200ms' }} />
-              <span className="signal-bar w-1 h-6 rounded-xs bg-primary" style={{ animationDelay: '400ms' }} />
-              <span className="signal-bar w-1 h-4 rounded-xs bg-primary/80" style={{ animationDelay: '600ms' }} />
-              <span className="signal-bar w-1 h-6 rounded-xs bg-primary" style={{ animationDelay: '800ms' }} />
-            </div>
+          <div className="space-y-unit-2">
+            <span className="font-mono text-label-sm uppercase text-primary block">
+              03 · HEXAGONAL FRAME &amp; ENCLOSURE PANELS
+            </span>
+            <HeadingReveal delay={0.05} yOffset={8}>
+              <h2 className="font-headline text-headline-md text-primary-text">
+                450 × 250 × 216.51 mm Regular Hexagonal Frame
+              </h2>
+            </HeadingReveal>
+            <p className="font-body text-body-md text-secondary-text max-w-lg">
+              Three structural tiers (<span className="font-mono text-primary-text">base</span>, <span className="font-mono text-primary-text">connector_ring</span>, upper rim), 18 Ø10 mm corner rods, and 12 enclosure panels (6.50 mm thick). Frame and panel materials are not specified in the STL repository.
+            </p>
           </div>
 
-          <footer className="relative z-10 pt-unit-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-unit-4">
+          <footer className="pt-unit-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-unit-4">
             <div className="flex items-baseline gap-unit-3">
               <AnimatedStatValue
-                value="1490 mm"
+                value="450 mm"
                 delayMs={120}
                 className="font-headline text-title-lg text-primary-text tabular-nums"
               />
               <span className="font-mono text-label-sm text-secondary-text">
-                HEIGHT · 700 mm HEX WIDTH (REF. UNSPECIFIED)
+                Z HEIGHT · 250 × 216.51 mm (mm, Z-UP)
               </span>
             </div>
-            <span className="inline-flex items-center gap-unit-2 font-body text-label-lg text-primary transition-transform duration-state-change ease-state-change group-hover:translate-x-1">
+            <span className="inline-flex items-center gap-unit-2 font-body text-label-lg text-primary">
               <span>Inspect enclosure spec</span>
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 arrow_forward
@@ -156,14 +133,13 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
           </footer>
         </motion.article>
 
-        {/* 04 · AI DETECTION SYSTEM */}
+        {/* 04 · ELECTRONICS & SENSORS ABSENT */}
         <motion.article
           id="ai-detection"
           initial={{ opacity: 0, y: cardInitialY }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={STRATA_VIEWPORT}
-          transition={{ duration: cardDuration, delay: staggerStep * 1, ease: STRATA_EASE_ENTER }}
-          whileTap={{ scale: 0.992 }}
+          transition={{ duration: cardDuration, delay: staggerStep, ease: STRATA_EASE_ENTER }}
           onClick={() => onInspectSpec('enclave')}
           role="button"
           tabIndex={0}
@@ -173,43 +149,32 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               onInspectSpec('enclave');
             }
           }}
-          className="group rounded-md bg-elevated-surface border border-white/[0.08] p-unit-5 sm:p-unit-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:-translate-y-1 hover:border-white/[0.22] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.75)] flex flex-col justify-between gap-unit-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 scroll-mt-20"
+          className="group rounded-md bg-elevated-surface border border-white/[0.08] p-unit-5 sm:p-unit-6 hover:-translate-y-0.5 hover:border-white/[0.22] transition-all flex flex-col justify-between gap-unit-6 cursor-pointer scroll-mt-20"
         >
           <div className="space-y-unit-3">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-label-sm uppercase text-secondary-text">
-                04 · AI DETECTION SYSTEM
-              </span>
-              <span
-                className="material-symbols-outlined text-[18px] text-secondary-text group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                aria-hidden="true"
-              >
-                arrow_outward
-              </span>
-            </div>
-            <HeadingReveal delay={staggerStep * 1 + 0.05} yOffset={8}>
-              <h3 className="font-headline text-title-lg text-primary-text">
-                Fixed Sensor Hub &amp; Laptop AI
-              </h3>
-            </HeadingReveal>
+            <span className="font-mono text-label-sm uppercase text-secondary-text block">
+              04 · SENSING &amp; ELECTRONICS STATUS
+            </span>
+            <h3 className="font-headline text-title-lg text-primary-text">
+              Not Included in STL Assembly
+            </h3>
             <p className="font-body text-body-md text-secondary-text">
-              Physical sensing hardware inside the fixed hub captures computer vision, capacitive moisture, and inductive metal signals for laptop-based AI classification software.
+              The repository contains mechanical STL meshes only. Cameras, moisture probes, metal detector coils, motors, servos, controllers, and wiring are unverified or absent.
             </p>
           </div>
           <div className="pt-unit-3 border-t border-white/[0.06] flex items-center justify-between">
-            <span className="font-mono text-mono-sm text-secondary-text">HUB HARDWARE + LAPTOP AI</span>
-            <span className="font-mono text-label-sm text-primary">TRI-MODAL</span>
+            <span className="font-mono text-mono-sm text-secondary-text">MECHANICAL CAD ONLY</span>
+            <span className="font-mono text-label-sm text-primary">UNVERIFIED</span>
           </div>
         </motion.article>
 
-        {/* 06 · AUTOMATED CAROUSEL MECHANISM */}
+        {/* 05 · TOP-MOUNTED GEARBOX */}
         <motion.article
           id="carousel"
           initial={{ opacity: 0, y: cardInitialY }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={STRATA_VIEWPORT}
           transition={{ duration: cardDuration, delay: staggerStep * 2, ease: STRATA_EASE_ENTER }}
-          whileTap={{ scale: 0.992 }}
           onClick={() => onInspectSpec('attestation')}
           role="button"
           tabIndex={0}
@@ -219,46 +184,31 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               onInspectSpec('attestation');
             }
           }}
-          className="group rounded-md bg-elevated-surface border border-white/[0.08] p-unit-5 sm:p-unit-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:-translate-y-1 hover:border-primary/45 hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.75),0_0_20px_-10px_rgba(70,185,128,0.2)] flex flex-col justify-between gap-unit-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 scroll-mt-20"
+          className="group rounded-md bg-elevated-surface border border-white/[0.08] p-unit-5 sm:p-unit-6 hover:-translate-y-0.5 hover:border-primary/45 transition-all flex flex-col justify-between gap-unit-6 cursor-pointer scroll-mt-20"
         >
-          <div className="space-y-unit-4">
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-sm bg-primary-background border border-white/[0.08] flex items-center justify-center text-secondary-text group-hover:text-primary group-hover:border-primary/45 group-hover:-translate-y-0.5 group-hover:shadow-[0_6px_18px_-6px_rgba(70,185,128,0.28)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                <span
-                  className="material-symbols-outlined text-[20px] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:-rotate-6"
-                  aria-hidden="true"
-                >
-                  precision_manufacturing
-                </span>
-              </div>
-              <span className="font-mono text-label-sm uppercase text-secondary-text">
-                06 · CAROUSEL MECHANISM
-              </span>
-            </div>
-            <div className="space-y-unit-2">
-              <HeadingReveal delay={staggerStep * 2 + 0.05} yOffset={8}>
-                <h3 className="font-headline text-title-lg text-primary-text">
-                  Servo Trapdoor &amp; Stepper Drive
-                </h3>
-              </HeadingReveal>
-              <p className="font-body text-body-md text-secondary-text">
-                A servo-controlled holding trapdoor retains items below the sensor hub while a stepper motor and drive gear rotate the five-bin carousel on a central shaft.
-              </p>
-            </div>
+          <div className="space-y-unit-2">
+            <span className="font-mono text-label-sm uppercase text-secondary-text block">
+              06 · TOP-MOUNTED DRIVE TRAIN
+            </span>
+            <h3 className="font-headline text-title-lg text-primary-text">
+              Compound Gear Train &amp; 4 Bins
+            </h3>
+            <p className="font-body text-body-md text-secondary-text">
+              Positioned at Z = 373–412.5 mm inside <span className="font-mono text-primary-text">gear_tray.stl</span>, driving the Ø16 mm central shaft and Ø184 mm platform with four 84° sector bins.
+            </p>
           </div>
-          <span className="font-mono text-label-sm text-secondary-text group-hover:text-primary-text transition-colors duration-state-change">
-            CENTRAL SHAFT · STEPPER + GEAR
+          <span className="font-mono text-label-sm text-secondary-text">
+            PINION Ø14 → COMP A → COMP B → SHAFT
           </span>
         </motion.article>
 
-        {/* 07 · WORKING PROCESS (Image Card, 2-col span) */}
+        {/* 07 · HOPPER & TRAPDOOR */}
         <motion.article
           id="working-process"
           initial={{ opacity: 0, y: cardInitialY }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={STRATA_VIEWPORT}
           transition={{ duration: cardDuration, delay: staggerStep * 3, ease: STRATA_EASE_ENTER }}
-          whileTap={{ scale: 0.992 }}
           onClick={() => onInspectSpec('photonic')}
           role="button"
           tabIndex={0}
@@ -268,16 +218,16 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               onInspectSpec('photonic');
             }
           }}
-          className="group md:col-span-2 lg:col-span-2 rounded-md bg-elevated-surface border border-white/[0.08] overflow-hidden transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:-translate-y-1 hover:border-white/[0.22] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.75)] grid grid-cols-1 sm:grid-cols-12 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 scroll-mt-20"
+          className="group md:col-span-2 lg:col-span-2 rounded-md bg-elevated-surface border border-white/[0.08] overflow-hidden hover:-translate-y-0.5 hover:border-white/[0.22] transition-all grid grid-cols-1 sm:grid-cols-12 cursor-pointer scroll-mt-20"
         >
-          <div className="sm:col-span-5 relative aspect-[16/9] sm:aspect-auto sm:min-h-[220px] sm:h-auto overflow-hidden bg-primary-background">
+          <div className="sm:col-span-5 relative aspect-[16/9] sm:aspect-auto sm:min-h-[200px] overflow-hidden bg-primary-background">
             <ImageRevealFrame delay={0.1} className="w-full h-full">
               <ResilientImage
                 src={STRATA_IMAGES.fiberOptics}
-                alt="Close-up view of fixed integrated sensor hub with vision lens, capacitive probes, and inductive metal coil"
+                alt="Upper hopper and trapdoor context preview"
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none group-hover:scale-[1.045]"
-                fallbackLabel="SENSOR HUB // WS-01A"
+                className="w-full h-full object-cover opacity-80"
+                fallbackLabel="HOPPER // TRAPDOOR"
               />
             </ImageRevealFrame>
             <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent via-transparent to-elevated-surface" />
@@ -285,93 +235,18 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
           <div className="sm:col-span-7 p-unit-5 sm:p-unit-6 flex flex-col justify-between gap-unit-4">
             <div className="space-y-unit-2">
               <span className="font-mono text-label-sm uppercase text-primary block">
-                07 · WORKING PROCESS · FIVE-STAGE SEQUENCE
+                07 · HOPPER &amp; TRAPDOOR LINKAGE
               </span>
-              <HeadingReveal delay={staggerStep * 3 + 0.05} yOffset={8}>
-                <h3 className="font-headline text-title-lg text-primary-text">
-                  Drop, Scan, Classify, Index &amp; Release
-                </h3>
-              </HeadingReveal>
+              <h3 className="font-headline text-title-lg text-primary-text">
+                Hopper, Hinged Trapdoor, Link Bar &amp; 3 mm Pin
+              </h3>
               <p className="font-body text-body-md text-secondary-text">
-                1. Item enters circular top input onto closed trapdoor. 2. Fixed hub scans optical, moisture, and metal signatures. 3. Laptop AI classifies category. 4. Stepper indexes matching bin. 5. Servo opens trapdoor.
+                Includes <span className="font-mono text-primary-text">Hopper.stl</span>, <span className="font-mono text-primary-text">_trapdoor.stl</span>, tilted <span className="font-mono text-primary-text">link_bar.stl</span> (~29°), and <span className="font-mono text-primary-text">hinge_pin 3mm.stl</span> (3 × 49 mm). Servo model and mounts are not included in the CAD files.
               </p>
             </div>
-            <div className="flex items-center justify-between pt-unit-3 border-t border-white/[0.06]">
-              <span className="font-mono text-mono-sm text-secondary-text">SEQUENTIAL HOLD-AND-SORT LOOP</span>
-              <span
-                className="material-symbols-outlined text-[18px] text-secondary-text group-hover:text-primary group-hover:translate-x-1 transition-all duration-state-change ease-state-change"
-                aria-hidden="true"
-              >
-                arrow_forward
-              </span>
-            </div>
-          </div>
-        </motion.article>
-
-        {/* 08 · SYSTEM ARCHITECTURE (Full grid width domain separation card) */}
-        <motion.article
-          id="architecture-layers"
-          initial={{ opacity: 0, y: cardInitialY }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={STRATA_VIEWPORT}
-          transition={{ duration: cardDuration, delay: staggerStep * 3.5, ease: STRATA_EASE_ENTER }}
-          className="group md:col-span-2 lg:col-span-3 rounded-md bg-secondary-background border border-white/[0.08] p-unit-5 sm:p-unit-6 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:-translate-y-0.5 hover:border-white/[0.2] hover:bg-elevated-surface/85 hover:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.7)] space-y-unit-5 scroll-mt-20"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-unit-4">
-            <div className="space-y-unit-2 max-w-2xl">
-              <span className="font-mono text-label-sm uppercase text-primary block">
-                08 · SYSTEM ARCHITECTURE · DOMAIN BOUNDARIES
-              </span>
-              <HeadingReveal delay={0.12} yOffset={8}>
-                <h3 className="font-headline text-title-lg text-primary-text">
-                  Physical, Control &amp; Software Layers
-                </h3>
-              </HeadingReveal>
-              <p className="font-body text-body-md text-secondary-text">
-                Explicit architectural separation between load-bearing mechanics, electro-mechanical actuation, and external laptop AI inference.
-              </p>
-            </div>
-
-            <Button
-              variant="secondary"
-              onClick={() => onInspectSpec('observability')}
-              className="h-11 px-unit-4 text-label-lg border-white/[0.12] group-hover:border-primary/45 hover:!bg-primary hover:!text-on-primary hover:!border-primary shrink-0 self-start lg:self-center"
-            >
-              <span>Inspect architecture</span>
-              <span
-                className="material-symbols-outlined text-[16px] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/btn:translate-x-0.5"
-                aria-hidden="true"
-              >
-                arrow_forward
-              </span>
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-unit-3 pt-unit-4 border-t border-white/[0.06]">
-            <div className="p-unit-4 rounded-sm bg-primary-background border border-white/[0.08] space-y-1">
-              <span className="font-mono text-label-sm uppercase text-primary block">
-                PHYSICAL COMPONENTS
-              </span>
-              <p className="font-body text-body-md text-secondary-text">
-                Aluminium hexagonal frame, transparent acrylic panels, circular top port, central shaft, and five-bin carousel.
-              </p>
-            </div>
-            <div className="p-unit-4 rounded-sm bg-primary-background border border-white/[0.08] space-y-1">
-              <span className="font-mono text-label-sm uppercase text-primary block">
-                CONTROL &amp; ACTUATION
-              </span>
-              <p className="font-body text-body-md text-secondary-text">
-                Fixed integrated sensor hub, servo-controlled holding trapdoor, and stepper motor with drive gear assembly.
-              </p>
-            </div>
-            <div className="p-unit-4 rounded-sm bg-primary-background border border-white/[0.08] space-y-1">
-              <span className="font-mono text-label-sm uppercase text-secondary-text block">
-                SOFTWARE (PROPOSED SCOPE)
-              </span>
-              <p className="font-body text-body-md text-secondary-text">
-                External laptop-based AI classification model and actuator dispatch commands mapped to the five bins.
-              </p>
-            </div>
+            <span className="font-mono text-mono-sm text-secondary-text pt-unit-3 border-t border-white/[0.06]">
+              ALIGNED DIRECTLY TO assembly_preview.stl
+            </span>
           </div>
         </motion.article>
       </div>

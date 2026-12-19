@@ -17,9 +17,9 @@ const WASTE_SORTER_SECTIONS: ReadonlyArray<WasteSorterNavSectionId> = [
 
 const AIR_PURIFIER_SECTIONS: ReadonlyArray<AirPurifierNavSectionId> = [
   'ap-overview',
-  'ap-product-design',
-  'ap-technology',
-  'ap-working-process',
+  'ap-architecture',
+  'ap-filtration',
+  'ap-electronics',
   'ap-specifications',
 ];
 

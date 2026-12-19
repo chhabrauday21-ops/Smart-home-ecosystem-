@@ -16,23 +16,23 @@ export const BandwidthBarChart: React.FC = () => {
   const selectedIdx = REGIONAL_BANDWIDTH.findIndex((r) => r.code === selectedBinCode);
   const safeIdx = selectedIdx >= 0 ? selectedIdx : 2;
   const activeBin = REGIONAL_BANDWIDTH[safeIdx];
-  const barCenterX = 104 + safeIdx * 102;
+  const barCenterX = 134 + safeIdx * 124;
   const tooltipLeftPercent = clampTooltipPercent((barCenterX / 600) * 100);
 
   return (
     <section
-      aria-label="Five collection categories carousel allocation chart"
+      aria-label="Four sector bins angular span chart"
       className="w-full rounded-md bg-elevated-surface border border-white/[0.08] p-unit-4 md:p-unit-6 space-y-unit-4 md:space-y-unit-6"
     >
       <header className="flex flex-wrap items-center justify-between gap-unit-4">
         <div className="space-y-unit-1">
           <span className="font-mono text-label-sm uppercase text-primary block">
-            <span className="md:hidden">05 · 5-CATEGORY SORTING</span>
-            <span className="hidden md:inline">05 · FIVE-CATEGORY WASTE SEGREGATION</span>
+            <span className="md:hidden">05 · 4 SECTOR BINS</span>
+            <span className="hidden md:inline">05 · FOUR-BIN CAROUSEL · 84° ANGULAR SPAN</span>
           </span>
           <HeadingReveal delay={0.06} yOffset={8}>
             <h2 className="sr-only md:not-sr-only font-headline text-title-lg text-primary-text">
-              Target Collection Streams (360° Carousel)
+              Four Identical Sector Bins (bin_x4.stl ×4)
             </h2>
           </HeadingReveal>
         </div>
@@ -44,7 +44,7 @@ export const BandwidthBarChart: React.FC = () => {
         <div className="hidden md:flex items-center gap-unit-4">
           <div className="inline-flex items-center gap-unit-2">
             <span className="w-2.5 h-2.5 rounded-xs bg-primary" />
-            <span className="font-mono text-label-sm text-primary-text">72° Sector</span>
+            <span className="font-mono text-label-sm text-primary-text">84° Arc (4 Bins)</span>
           </div>
           <div className="inline-flex items-center gap-unit-2">
             <span className="w-2.5 h-2.5 rounded-xs bg-surface-container-highest" />
@@ -58,7 +58,7 @@ export const BandwidthBarChart: React.FC = () => {
           viewBox="0 0 600 210"
           className="w-full h-full overflow-visible touch-pan-y"
           role="img"
-          aria-label="Bar chart showing the five equal 72-degree carousel sectors for Plastic, Dry Waste, Wet Organic, Metallic, and Non-Metallic"
+          aria-label="Bar chart showing the four equal 84-degree carousel sector bins: Bin 1, Bin 2, Bin 3, and Bin 4 (categories to be confirmed)"
         >
           {/* Gridlines */}
           <g stroke="rgba(255,255,255,0.06)" strokeWidth="1">
@@ -75,7 +75,7 @@ export const BandwidthBarChart: React.FC = () => {
           </g>
 
           {REGIONAL_BANDWIDTH.map((item, idx) => {
-            const x = 82 + idx * 102;
+            const x = 112 + idx * 124;
             const centerX = x + 22;
             const trackHeight = 155;
             const activeHeight = Math.round((item.percent / 100) * trackHeight);
