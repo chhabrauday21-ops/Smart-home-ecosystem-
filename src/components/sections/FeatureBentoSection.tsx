@@ -43,11 +43,11 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={STRATA_VIEWPORT}
           transition={{ duration: cardDuration, delay: 0, ease: STRATA_EASE_ENTER }}
-          className="group md:col-span-2 lg:col-span-3 rounded-md bg-secondary-background border border-white/[0.08] p-unit-5 sm:p-unit-6 flex flex-col lg:flex-row lg:items-center justify-between gap-unit-5 lg:gap-unit-6 scroll-mt-20"
+          className="group md:col-span-2 lg:col-span-3 rounded-lg bg-secondary-background border border-white/[0.08] p-unit-5 sm:p-unit-6 lg:p-unit-8 flex flex-col lg:flex-row lg:items-center justify-between gap-unit-5 lg:gap-unit-6 scroll-mt-20"
         >
           <div className="space-y-unit-2 max-w-2xl">
             <span className="font-mono text-label-sm uppercase text-primary block">
-              02 · VERIFIED CAD BASELINE · ORIGINAL STL REPOSITORY
+              02 · VERIFIED CAD BASELINE · MECHANICAL REFERENCE
             </span>
             <HeadingReveal delay={0.04} yOffset={8}>
               <h2 className="font-headline text-headline-md text-primary-text">
@@ -55,7 +55,7 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               </h2>
             </HeadingReveal>
             <p className="font-body text-body-md text-secondary-text">
-              Built strictly from the 24 binary STL files in <span className="font-mono text-primary-text">chhabrauday21-ops/waste-bin-3d-model-files</span> (commit 9e82d56). Mechanical dimensions, four-bin layout, and top-mounted gear train are verified directly from geometry; materials, electronics, sensors, and bin categories are not defined in the repository.
+              Built strictly from the verified mechanical CAD assembly (23 unique components across 50 placed instances). Dimensions, four-bin layout, and top-mounted gear train are verified directly from geometry; materials, electronics, sensors, and bin categories are not defined in the CAD model.
             </p>
           </div>
 
@@ -109,7 +109,7 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               </h2>
             </HeadingReveal>
             <p className="font-body text-body-md text-secondary-text max-w-lg">
-              Three structural tiers (<span className="font-mono text-primary-text">base</span>, <span className="font-mono text-primary-text">connector_ring</span>, upper rim), 18 Ø10 mm corner rods, and 12 enclosure panels (6.50 mm thick). Frame and panel materials are not specified in the STL repository.
+              Three structural tiers (hexagonal base, mid connector ring, and upper rim), 18 Ø10 mm corner rods, and 12 enclosure panels (6.50 mm thick). Frame and panel materials are not specified in the CAD model.
             </p>
           </div>
 
@@ -156,10 +156,10 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               04 · SENSING &amp; ELECTRONICS STATUS
             </span>
             <h3 className="font-headline text-title-lg text-primary-text">
-              Not Included in STL Assembly
+              Not Included in Mechanical CAD
             </h3>
             <p className="font-body text-body-md text-secondary-text">
-              The repository contains mechanical STL meshes only. Cameras, moisture probes, metal detector coils, motors, servos, controllers, and wiring are unverified or absent.
+              The mechanical assembly defines structural geometry only. Cameras, moisture probes, metal detector coils, motors, servos, controllers, and wiring are unverified or absent.
             </p>
           </div>
           <div className="pt-unit-3 border-t border-white/[0.06] flex items-center justify-between">
@@ -194,7 +194,7 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
               Compound Gear Train &amp; 4 Bins
             </h3>
             <p className="font-body text-body-md text-secondary-text">
-              Positioned at Z = 373–412.5 mm inside <span className="font-mono text-primary-text">gear_tray.stl</span>, driving the Ø16 mm central shaft and Ø184 mm platform with four 84° sector bins.
+              Positioned at Z = 373–412.5 mm inside the top gearbox tray, driving the Ø16 mm central shaft and Ø184 mm platform with four 84° sector bins.
             </p>
           </div>
           <span className="font-mono text-label-sm text-secondary-text">
@@ -241,11 +241,11 @@ export const FeatureBentoSection: React.FC<FeatureBentoSectionProps> = ({
                 Hopper, Hinged Trapdoor, Link Bar &amp; 3 mm Pin
               </h3>
               <p className="font-body text-body-md text-secondary-text">
-                Includes <span className="font-mono text-primary-text">Hopper.stl</span>, <span className="font-mono text-primary-text">_trapdoor.stl</span>, tilted <span className="font-mono text-primary-text">link_bar.stl</span> (~29°), and <span className="font-mono text-primary-text">hinge_pin 3mm.stl</span> (3 × 49 mm). Servo model and mounts are not included in the CAD files.
+                Includes the upper intake hopper, hinged trapdoor, tilted link bar (~29°), and 3 mm hinge pin (3 × 49 mm). Servo model and mounts are not included in the CAD model.
               </p>
             </div>
             <span className="font-mono text-mono-sm text-secondary-text pt-unit-3 border-t border-white/[0.06]">
-              ALIGNED DIRECTLY TO assembly_preview.stl
+              ALIGNED TO COMPLETE ASSEMBLY REFERENCE
             </span>
           </div>
         </motion.article>

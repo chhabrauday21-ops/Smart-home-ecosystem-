@@ -71,8 +71,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const scrollToTop = () => {
     setMobileMenuOpen(false);
-    const targetId = isAir ? 'ap-overview' : 'hero';
-    if (!scrollToProductSection(productMode, targetId, getScrollBehavior())) {
+    if (!isAir) {
+      onSelectSection('hero');
+      return;
+    }
+    if (!scrollToProductSection(productMode, 'ap-overview', getScrollBehavior())) {
       window.scrollTo({ top: 0, behavior: getScrollBehavior() });
     }
   };
@@ -241,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenCommand}
               aria-label="Command search"
-              className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/40 active:scale-[0.93] transition-all duration-150 shrink-0"
+              className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-sm bg-elevated-surface border border-white/[0.08] text-secondary-text hover:text-primary-text hover:border-primary/40 active:scale-[0.93] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 shrink-0"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 search
@@ -292,7 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <div className="px-unit-4 pt-unit-3 pb-1 flex items-center justify-between font-mono text-[11px] text-secondary-text">
                 <span>{isAir ? 'Air Purifier Menu' : 'Waste Sorter Menu'}</span>
-                <span>{isAir ? '5 sections' : '6 sections'}</span>
+                <span>{isAir ? `${AIR_PURIFIER_NAV_ITEMS.length} sections` : `${WASTE_SORTER_NAV_ITEMS.length} links`}</span>
               </div>
 
               <nav
@@ -319,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <span className="font-body text-label-lg">{item.label}</span>
                           {isActive ? (
-                            <span className="font-mono text-label-sm text-primary">ACTIVE</span>
+                            <span className="font-mono text-label-sm text-primary">Current</span>
                           ) : (
                             <span
                               className="material-symbols-outlined text-[18px] text-secondary-text"
@@ -350,7 +353,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <span className="font-body text-label-lg">{item.label}</span>
                           {isActive ? (
-                            <span className="font-mono text-label-sm text-primary">ACTIVE</span>
+                            <span className="font-mono text-label-sm text-primary">Current</span>
                           ) : (
                             <span
                               className="material-symbols-outlined text-[18px] text-secondary-text"

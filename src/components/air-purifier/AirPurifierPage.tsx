@@ -14,16 +14,10 @@ import { Button } from '../ui/Button';
 import { RevealBlock } from '../ui/MotionPrimitives';
 import { AirflowBackdrop } from './AirflowBackdrop';
 import {
-  AerovexControlDashboard,
-  createInitialDashboardActivity,
-  DashboardActivityEntry,
-  formatDashboardTimestamp,
-} from './AerovexControlDashboard';
-import { AerovexControlPreview } from './AerovexControlPreview';
-import {
   AerovexViewerSection,
   ViewerFocusRequest,
 } from './AerovexViewerSection';
+import { CollapsibleSpecsSection } from './CollapsibleSpecsSection';
 import { ExternalStructureSection } from './ExternalStructureSection';
 import { HeroProduct3DCard } from './HeroProduct3DCard';
 import { InternalArchitectureSection } from './InternalArchitectureSection';
@@ -35,10 +29,8 @@ import {
   AEROVEX_FILTRATION_STAGES,
   AEROVEX_HERO_HIGHLIGHTS,
   AEROVEX_IDENTITY,
-  AEROVEX_OPERATING_MODES,
   AEROVEX_SPEC_ROWS,
   AEROVEX_WORKING_PROCESS,
-  AerovexOperatingModeId,
   BlueprintVerificationStatus,
   ELECTRONICS_SUBSYSTEMS,
   MODEL_DIMENSION_COMPARISON_REPORT,
@@ -108,85 +100,15 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  // Interactive 3D & PWM simulator state
-  const [operatingMode, setOperatingMode] = useState<AerovexOperatingModeId>('auto');
-  const [fanLevel, setFanLevel] = useState<1 | 2 | 3>(2);
-  const [activity, setActivity] = useState<DashboardActivityEntry[]>(() =>
-    createInitialDashboardActivity(),
-  );
   const [focusRequest, setFocusRequest] = useState<ViewerFocusRequest | null>(null);
 
   // Section 07 · Mechanical & Electrical subsystem tab
   const [electronicsTab, setElectronicsTab] =
     useState<(typeof ELECTRONICS_SUBSYSTEMS)[number]['id']>('architecture');
 
-  // Section 09 · Specifications verification filter
+  // Section 09 · Specifications collapsed by default & independent from Waste Sorter
+  const [specsOpen, setSpecsOpen] = useState(false);
   const [specFilter, setSpecFilter] = useState<SpecFilterGroup>('all');
-
-  const appendActivity = (
-    category: DashboardActivityEntry['category'],
-    message: string,
-  ) => {
-    setActivity((prev) =>
-      [
-        {
-          id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          timestamp: formatDashboardTimestamp(),
-          category,
-          message,
-        },
-        ...prev,
-      ].slice(0, 12),
-    );
-  };
-
-  const fanLabelFor = (lvl: 1 | 2 | 3) =>
-    lvl === 1 ? 'Level 1 (35%)' : lvl === 2 ? 'Level 2 (65%)' : 'Level 3 (100%)';
-
-  const handleSelectMode = (
-    nextMode: AerovexOperatingModeId,
-    source: 'dashboard' | 'sync' = 'sync',
-  ) => {
-    setOperatingMode(nextMode);
-    const meta = AEROVEX_OPERATING_MODES.find((m) => m.id === nextMode);
-    if (meta) {
-      setFanLevel(meta.defaultFanLevel);
-      appendActivity(
-        'PWM Profile',
-        source === 'dashboard'
-          ? `PWM profile changed to ${meta.label} (conceptual default: ${fanLabelFor(meta.defaultFanLevel)}).`
-          : `PWM profile synced to ${meta.label} from 3D/OLED preview (${fanLabelFor(meta.defaultFanLevel)}).`,
-      );
-    }
-  };
-
-  const handleSelectFanLevel = (
-    level: 1 | 2 | 3,
-    source: 'dashboard' | 'sync' = 'sync',
-  ) => {
-    setOperatingMode('manual');
-    setFanLevel(level);
-    appendActivity(
-      'Fan Duty',
-      source === 'dashboard'
-        ? `Manual Dual-Fan PWM set to ${fanLabelFor(level)} via Dual MOSFETs.`
-        : `Dual-Fan PWM synced to ${fanLabelFor(level)} from preview.`,
-    );
-  };
-
-  const handleResetDemo = () => {
-    setOperatingMode('auto');
-    setFanLevel(2);
-    setActivity([
-      {
-        id: `reset-${Date.now()}`,
-        timestamp: formatDashboardTimestamp(),
-        category: 'Status Update',
-        message:
-          'Simulator reset to blueprint OLED baseline (32 - NORMAL, Auto Profile, Level 2).',
-      },
-    ]);
-  };
 
   const triggerFocusIn3D = (
     partId: AerovexPartId | null,
@@ -322,10 +244,13 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 </Button>
                 <Button
                   variant="secondary"
-                  onClick={() => scrollToAirSection('ap-specifications')}
+                  onClick={() => {
+                    setSpecsOpen(true);
+                    window.requestAnimationFrame(() => scrollToAirSection('ap-specifications'));
+                  }}
                   className="h-11 px-unit-5 text-label-lg whitespace-nowrap shrink-0 w-full sm:w-auto"
                 >
-                  <span>Specifications Matrix</span>
+                  <span>Technical Specifications</span>
                   <ArrowDown size={15} strokeWidth={2} aria-hidden="true" />
                 </Button>
               </motion.div>
@@ -365,8 +290,6 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
             >
               <HeroProduct3DCard
                 active={active}
-                mode={operatingMode}
-                fanLevel={fanLevel}
                 onInspectFull3D={() => scrollToAirSection('ap-architecture')}
               />
             </motion.div>
@@ -407,35 +330,51 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
         <RevealBlock yOffset={12}>
           <AerovexViewerSection
             active={active}
-            mode={operatingMode}
-            fanLevel={fanLevel}
             focusRequest={focusRequest}
-            onSelectMode={(m) => handleSelectMode(m, 'sync')}
           />
         </RevealBlock>
 
-        {/* Scale Distinction Panel: Blueprint Dimensions vs. User-Supplied Prototype Scale */}
+        {/* Collapsible Dimensional Comparison Panels (keep 3D viewer clean & unobstructed) */}
         <RevealBlock yOffset={10}>
-          <div className="air-panel rounded-xl overflow-hidden">
-            <div className="px-unit-5 sm:px-unit-8 py-unit-5 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-end justify-between gap-3">
-              <div className="space-y-1">
-                <span className="font-mono text-label-sm air-gradient-accent block">
-                  Dimensional Scale Separation
-                </span>
-                <h3 className="font-headline text-title-lg text-primary-text">
-                  Blueprint Tabletop Scale vs. Full-Scale Prototype Dimensions
-                </h3>
-              </div>
-              <span className="font-mono text-[11px] text-secondary-text">
-                Direct visual dimensions preserved in mm
-              </span>
+          <CollapsibleSpecsSection
+            eyebrow="Dimensional Scale Separation"
+            title="Blueprint Scale vs. Prototype Dimensions"
+            countLabel={`${PROTOTYPE_SCALE_COMPARISON.length} entries`}
+            expandLabel="View Dimensions"
+            collapseLabel="Hide Dimensions"
+          >
+            <div className="md:hidden divide-y divide-[var(--ap-hairline)]">
+              {PROTOTYPE_SCALE_COMPARISON.map((row) => (
+                <div key={row.parameter} className="px-unit-5 py-unit-4 space-y-2">
+                  <p className="font-body text-[14px] font-medium text-primary-text">
+                    {row.parameter}
+                  </p>
+                  <dl className="grid grid-cols-1 gap-1.5 text-[12px]">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-mono text-[11px] text-secondary-text">Blueprint</dt>
+                      <dd className="font-mono text-[var(--ap-ice)] tabular-nums text-right">
+                        {row.blueprintValue}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-mono text-[11px] text-secondary-text">Prototype</dt>
+                      <dd className="font-mono text-[var(--ap-cyan)] tabular-nums text-right">
+                        {row.prototypeScaleValue}
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="font-body text-[12px] text-secondary-text leading-relaxed">
+                    {row.notes}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--ap-hairline-strong)] bg-[rgba(5,9,17,0.75)] font-mono text-[11px] text-secondary-text">
-                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-8 font-normal w-[22%]">
+                  <tr className="border-b border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.55)] font-mono text-[11px] text-secondary-text">
+                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-7 font-normal w-[22%]">
                       Dimension
                     </th>
                     <th scope="col" className="py-3 px-unit-4 font-normal w-[25%]">
@@ -444,7 +383,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                     <th scope="col" className="py-3 px-unit-4 font-normal w-[23%]">
                       User-Supplied Scale
                     </th>
-                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-8 font-normal w-[30%]">
+                    <th scope="col" className="py-3 px-unit-5 sm:px-unit-7 font-normal w-[30%]">
                       Verification Notes
                     </th>
                   </tr>
@@ -454,7 +393,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                     <tr key={row.parameter} className="hover:bg-white/[0.02] transition-colors">
                       <th
                         scope="row"
-                        className="py-3.5 px-unit-5 sm:px-unit-8 font-body text-body-md font-normal text-primary-text"
+                        className="py-3.5 px-unit-5 sm:px-unit-7 font-body text-body-md font-normal text-primary-text"
                       >
                         {row.parameter}
                       </th>
@@ -464,7 +403,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                       <td className="py-3.5 px-unit-4 font-mono text-[12px] text-[var(--ap-cyan)] tabular-nums">
                         {row.prototypeScaleValue}
                       </td>
-                      <td className="py-3.5 px-unit-5 sm:px-unit-8 font-body text-[13px] text-secondary-text">
+                      <td className="py-3.5 px-unit-5 sm:px-unit-7 font-body text-[13px] text-secondary-text">
                         {row.notes}
                       </td>
                     </tr>
@@ -472,30 +411,63 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 </tbody>
               </table>
             </div>
-          </div>
+          </CollapsibleSpecsSection>
         </RevealBlock>
 
-        {/* Refined 3D Model vs. Original Blueprint Dimensional Comparison Report */}
         <RevealBlock yOffset={10}>
-          <div className="air-panel rounded-xl overflow-hidden">
-            <div className="px-unit-5 sm:px-unit-8 py-unit-5 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-end justify-between gap-3">
-              <div className="space-y-1">
-                <span className="font-mono text-label-sm air-gradient-accent block">
-                  3D CAD Verification Audit · Scale 1.000 Unit = 100.0 mm
-                </span>
-                <h3 className="font-headline text-title-lg text-primary-text">
-                  Refined 3D Model vs. Original Blueprint Comparison
-                </h3>
-              </div>
-              <span className="font-mono text-[11px] text-secondary-text">
-                Verified labels preserved · Unspecified measurements marked Estimated
-              </span>
+          <CollapsibleSpecsSection
+            eyebrow="3D Verification Audit"
+            title="Model vs. Blueprint Dimension Comparison"
+            countLabel={`${MODEL_DIMENSION_COMPARISON_REPORT.length} features`}
+            expandLabel="View Comparison"
+            collapseLabel="Hide Comparison"
+          >
+            <div className="md:hidden divide-y divide-[var(--ap-hairline)]">
+              {MODEL_DIMENSION_COMPARISON_REPORT.map((row) => (
+                <div key={row.feature} className="px-unit-5 py-unit-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-body text-[14px] font-medium text-primary-text">
+                      {row.feature}
+                    </p>
+                    <span
+                      className={`font-mono text-[10px] whitespace-nowrap ${
+                        row.status === 'Verified' ? 'text-[var(--ap-cyan)]' : 'text-amber-300'
+                      }`}
+                    >
+                      {row.status}
+                    </span>
+                  </div>
+                  <dl className="grid grid-cols-1 gap-1.5 text-[12px]">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-mono text-[11px] text-secondary-text">Blueprint</dt>
+                      <dd className="font-mono text-[11px] text-secondary-text text-right">
+                        {row.originalBlueprintDimension}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-mono text-[11px] text-secondary-text">3D Model</dt>
+                      <dd className="font-mono text-[11px] text-[var(--ap-ice)] tabular-nums text-right">
+                        {row.currentModelDimension}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="font-mono text-[11px] text-secondary-text">Difference</dt>
+                      <dd className="font-mono text-[11px] text-[var(--ap-cyan)] tabular-nums text-right">
+                        {row.difference}
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="font-body text-[12px] text-secondary-text leading-relaxed">
+                    {row.notes}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--ap-hairline-strong)] bg-[rgba(5,9,17,0.75)] font-mono text-[11px] text-secondary-text">
+                  <tr className="border-b border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.55)] font-mono text-[11px] text-secondary-text">
                     <th scope="col" className="py-3 px-unit-5 sm:px-unit-6 font-normal w-[24%]">
                       Structural Feature
                     </th>
@@ -549,7 +521,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 </tbody>
               </table>
             </div>
-          </div>
+          </CollapsibleSpecsSection>
         </RevealBlock>
       </section>
 
@@ -580,7 +552,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-5 lg:gap-unit-6 items-stretch">
           {/* 05 · Filtration System */}
           <RevealBlock yOffset={10} className="lg:col-span-6">
-            <div className="air-panel rounded-xl overflow-hidden h-full flex flex-col justify-between">
+            <div className="air-panel rounded-lg overflow-hidden h-full flex flex-col justify-between">
               <div>
                 <div className="px-unit-5 sm:px-unit-8 pt-unit-6 pb-unit-5 border-b border-[var(--ap-hairline)] space-y-unit-2">
                   <span className="font-mono text-label-sm air-gradient-accent block">
@@ -636,7 +608,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
             <div
               id="ap-airflow"
               aria-label="06 Airflow Architecture"
-              className="air-panel rounded-xl overflow-hidden h-full flex flex-col justify-between"
+              className="air-panel rounded-lg overflow-hidden h-full flex flex-col justify-between"
             >
               <div>
                 <div className="px-unit-5 sm:px-unit-8 pt-unit-6 pb-unit-5 border-b border-[var(--ap-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -651,7 +623,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                   <button
                     type="button"
                     onClick={() => triggerFocusIn3D(null, { showAirflow: true })}
-                    className="min-h-[36px] px-3 rounded-md border border-[var(--ap-cyan)]/60 bg-[var(--ap-electric)]/18 hover:bg-[var(--ap-electric)]/28 font-mono text-[11px] text-white inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                    className="h-9 px-3 rounded-sm border border-[var(--ap-cyan)]/60 bg-[var(--ap-electric)]/18 hover:bg-[var(--ap-electric)]/28 font-mono text-[11px] text-white inline-flex items-center gap-1.5 shrink-0 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/60"
                   >
                     <Wind size={13} aria-hidden="true" />
                     <span>Launch 3D Flow</span>
@@ -716,7 +688,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
         className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12"
       >
         <RevealBlock yOffset={10}>
-          <div className="air-panel air-panel-edge rounded-xl overflow-hidden">
+          <div className="air-panel air-panel-edge rounded-lg overflow-hidden">
             <div className="px-unit-5 sm:px-unit-8 py-unit-6 border-b border-[var(--ap-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-label-sm air-gradient-accent block">
@@ -741,7 +713,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setElectronicsTab(tab.id)}
-                      className={`min-h-[36px] px-3 rounded-md font-mono text-[11px] border transition-colors ${
+                      className={`h-9 px-3 rounded-sm font-mono text-[11px] border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/60 ${
                         isActive
                           ? 'border-[var(--ap-cyan)]/70 bg-[var(--ap-electric)]/22 text-white'
                           : 'border-[var(--ap-hairline)] bg-white/[0.02] text-secondary-text hover:text-[var(--ap-ice)]'
@@ -873,7 +845,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
       </section>
 
       {/* =========================================================================
-          08 · WORKING PRINCIPLE + INTERACTIVE PWM CONSOLE + SCHOOL ZONE NETWORK
+          08 · WORKING PRINCIPLE & SCHOOL ZONE DEPLOYMENT CONCEPT
          ========================================================================= */}
       <section
         id="ap-working-process"
@@ -881,18 +853,18 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
         className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12 space-y-unit-6 lg:space-y-unit-8"
       >
         <RevealBlock yOffset={10}>
-          <div className="air-panel rounded-xl overflow-hidden">
+          <div className="air-panel rounded-lg overflow-hidden">
             <div className="px-unit-5 sm:px-unit-8 py-unit-6 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-end justify-between gap-3">
               <div className="space-y-unit-2">
                 <span className="font-mono text-label-sm air-gradient-accent block">
                   08 · Working Principle
                 </span>
                 <h2 className="font-headline text-headline-md text-primary-text">
-                  4-Step Conceptual Filtration &amp; Control Cycle
+                  4-Step Conceptual Filtration Cycle
                 </h2>
               </div>
               <span className="font-mono text-[11px] text-secondary-text">
-                Derived from Cross-Section &amp; AI Controller Architecture · Not lab validated
+                Derived from Cross-Section &amp; Architecture Concept · Not lab validated
               </span>
             </div>
 
@@ -930,20 +902,11 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
           </div>
         </RevealBlock>
 
-        {/* Preview + School Zone Network Deployment Context Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-unit-5 lg:gap-unit-6 items-stretch">
-          <RevealBlock yOffset={10} className="lg:col-span-6">
-            <AerovexControlPreview
-              mode={operatingMode}
-              fanLevel={fanLevel}
-              onSelectMode={(m) => handleSelectMode(m, 'sync')}
-              onSelectFanLevel={(lvl) => handleSelectFanLevel(lvl, 'sync')}
-            />
-          </RevealBlock>
-
-          <RevealBlock delay={0.05} yOffset={10} className="lg:col-span-6">
-            <div className="air-panel air-panel-edge rounded-xl overflow-hidden h-full flex flex-col justify-between p-unit-5 sm:p-unit-6 space-y-unit-5">
-              <div className="space-y-unit-2">
+        {/* Full-Width School Zone Network Deployment Context Card */}
+        <RevealBlock delay={0.05} yOffset={10}>
+          <div className="air-panel air-panel-edge rounded-lg overflow-hidden p-unit-5 sm:p-unit-8 space-y-unit-5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="space-y-unit-2 max-w-2xl">
                 <span className="font-mono text-[11px] air-gradient-accent flex items-center gap-1.5">
                   <MapPin size={13} aria-hidden="true" />
                   <span>Blueprint Diagram: School Zone Network Deployment</span>
@@ -952,82 +915,73 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                   Proposed Micro-Location Nodes Around School Zones
                 </h3>
                 <p className="font-body text-body-md text-secondary-text leading-relaxed">
-                  The bottom-right deployment inset illustrates three AeroSentinel units positioned outdoors at school-vicinity checkpoints linked by dashed lines.
+                  The deployment diagram illustrates three AeroSentinel units positioned outdoors at school-vicinity checkpoints to demonstrate proposed urban micro-zone coverage. Physical unit operation is managed outside this presentation site.
                 </p>
               </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                {[
-                  { label: 'Node 01', blueprintText: 'Schoo! Gute [sic]', role: 'School gate entrance checkpoint' },
-                  { label: 'Node 02', blueprintText: 'Bus Stop', role: 'Student transit boarding zone' },
-                  { label: 'Node 03', blueprintText: 'TraRic Signal [sic]', role: 'Adjacent road traffic signal junction' },
-                ].map((node) => (
-                  <div
-                    key={node.label}
-                    className="rounded-lg border border-[var(--ap-hairline)] bg-[#050911] p-3 space-y-1.5"
-                  >
-                    <span className="font-mono text-[10px] text-[var(--ap-cyan)] block">
-                      {node.label}
-                    </span>
-                    <p className="font-headline text-label-lg text-[var(--ap-ice)]">
-                      {node.blueprintText}
-                    </p>
-                    <p className="font-body text-[12px] text-secondary-text leading-snug">
-                      {node.role}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="rounded-md border border-[var(--ap-hairline)] bg-[#050911] px-4 py-3 font-mono text-[11px] text-secondary-text leading-relaxed">
-                Missing Network Specs: No wireless radio standard (Wi-Fi, LoRa, cellular, ESP-NOW), backend server, cloud sync topology, outdoor weatherproof IP rating, or pole/ground anchoring hardware is specified on the sheet.
-              </div>
+              <span className="font-mono text-[11px] text-secondary-text shrink-0">
+                Presentation concept · Dedicated app handles device operation
+              </span>
             </div>
-          </RevealBlock>
-        </div>
 
-        {/* Full-Width Interactive PWM & Sensor Simulation Console */}
-        <RevealBlock delay={0.08} yOffset={12}>
-          <AerovexControlDashboard
-            mode={operatingMode}
-            fanLevel={fanLevel}
-            activity={activity}
-            onSelectMode={(m) => handleSelectMode(m, 'dashboard')}
-            onSelectFanLevel={(lvl) => handleSelectFanLevel(lvl, 'dashboard')}
-            onResetDemo={handleResetDemo}
-          />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                { label: 'Node 01', blueprintText: 'Schoo! Gute [sic]', role: 'School gate entrance checkpoint' },
+                { label: 'Node 02', blueprintText: 'Bus Stop', role: 'Student transit boarding zone' },
+                { label: 'Node 03', blueprintText: 'TraRic Signal [sic]', role: 'Adjacent road traffic signal junction' },
+              ].map((node) => (
+                <div
+                  key={node.label}
+                  className="rounded-lg border border-[var(--ap-hairline)] bg-[#050911] p-4 space-y-1.5"
+                >
+                  <span className="font-mono text-[10px] text-[var(--ap-cyan)] block">
+                    {node.label}
+                  </span>
+                  <p className="font-headline text-label-lg text-[var(--ap-ice)]">
+                    {node.blueprintText}
+                  </p>
+                  <p className="font-body text-[12px] text-secondary-text leading-snug">
+                    {node.role}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-md border border-[var(--ap-hairline)] bg-[#050911] px-4 py-3 font-mono text-[11px] text-secondary-text leading-relaxed">
+              Missing Network Specs: No wireless radio standard (Wi-Fi, LoRa, cellular, ESP-NOW), backend server, cloud sync topology, outdoor weatherproof IP rating, or pole/ground anchoring hardware is specified on the sheet.
+            </div>
+          </div>
         </RevealBlock>
       </section>
 
       {/* =========================================================================
-          09 · TECHNICAL SPECIFICATIONS & VERIFICATION MATRIX
+          09 · TECHNICAL SPECIFICATIONS (COLLAPSED BY DEFAULT)
          ========================================================================= */}
       <section
         id="ap-specifications"
-        aria-label="09 Technical Specifications Verification Matrix"
+        aria-labelledby="ap-specifications-heading"
         className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12"
       >
         <RevealBlock yOffset={10}>
-          <div className="air-panel air-panel-edge rounded-xl overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="air-accent-rule absolute top-0 left-0 right-0 opacity-85"
-            />
+          <CollapsibleSpecsSection
+            headingId="ap-specifications-heading"
+            title="Technical Specifications"
+            countLabel={`${AEROVEX_SPEC_ROWS.length} entries`}
+            expandLabel="View Specifications"
+            collapseLabel="Hide Specifications"
+            expanded={specsOpen}
+            onExpandedChange={setSpecsOpen}
+          >
+            {/* Filter Controls */}
+            <div className="px-unit-5 sm:px-unit-7 py-unit-4 border-b border-[var(--ap-hairline)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[rgba(5,9,17,0.45)]">
+              <p className="font-body text-[13px] text-secondary-text max-w-[58ch]">
+                Dimensions, materials, filtration stages, and blueprint verification notes.
+              </p>
 
-            <div className="px-unit-5 sm:px-unit-8 py-unit-6 border-b border-[var(--ap-hairline)] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div className="space-y-unit-2">
-                <span className="font-mono text-label-sm air-gradient-accent block">
-                  09 · Technical Specifications
-                </span>
-                <h2 className="font-headline text-headline-md text-primary-text">
-                  Verified Blueprint Audit Matrix
-                </h2>
-                <p className="font-body text-body-md text-secondary-text max-w-[66ch] leading-relaxed">
-                  Every specification below traces directly to the uploaded AeroSentinel blueprint, preserving original units, OCR/label typos, ambiguities, and explicitly unverified claims.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter specification matrix">
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter specification entries"
+              >
                 {SPEC_FILTERS.map((f) => {
                   const activeBtn = specFilter === f.id;
                   return (
@@ -1036,10 +990,10 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                       type="button"
                       onClick={() => setSpecFilter(f.id)}
                       aria-pressed={activeBtn}
-                      className={`min-h-[34px] px-3 rounded-md font-mono text-[11px] border transition-colors ${
+                      className={`h-8 px-3 rounded-sm font-mono text-[11px] border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/60 ${
                         activeBtn
                           ? 'border-[var(--ap-cyan)]/70 bg-[var(--ap-electric)]/22 text-white'
-                          : 'border-[var(--ap-hairline)] bg-white/[0.02] text-secondary-text hover:text-[var(--ap-ice)]'
+                          : 'border-[var(--ap-hairline)] bg-transparent text-secondary-text hover:text-[var(--ap-ice)] hover:border-[var(--ap-hairline-strong)]'
                       }`}
                     >
                       {f.label}
@@ -1049,11 +1003,47 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse text-left">
+            {/* Mobile Stacked Specification List (zero horizontal scroll) */}
+            <ul className="md:hidden divide-y divide-[var(--ap-hairline)]">
+              {filteredSpecs.map((row) => (
+                <li key={row.parameter} className="px-unit-5 py-unit-4 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-body text-[14px] font-medium text-primary-text">
+                      {row.parameter}
+                    </h3>
+                    <span
+                      className={`font-mono text-[10px] whitespace-nowrap shrink-0 pt-0.5 ${getStatusTextClass(
+                        row.status,
+                      )}`}
+                    >
+                      {row.status}
+                    </span>
+                  </div>
+                  <p
+                    className={`text-[13px] text-[var(--ap-ice)] leading-snug ${
+                      row.tabular ? 'font-mono tabular-nums text-[12px]' : 'font-body'
+                    }`}
+                  >
+                    {row.extractedInfo}
+                  </p>
+                  <p className="font-mono text-[11px] text-secondary-text">
+                    Ref: {row.blueprintReference}
+                  </p>
+                  {row.notes && (
+                    <p className="font-body text-[12px] text-secondary-text leading-relaxed">
+                      {row.notes}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            {/* Tablet & Desktop Clean Hairline Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--ap-hairline-strong)] bg-[rgba(5,9,17,0.75)] font-mono text-[11px] text-secondary-text">
-                    <th scope="col" className="py-unit-3 px-unit-5 sm:px-unit-6 font-normal w-[19%]">
+                  <tr className="border-b border-[var(--ap-hairline)] bg-[rgba(5,9,17,0.4)] font-mono text-[11px] text-secondary-text">
+                    <th scope="col" className="py-unit-3 px-unit-6 font-normal w-[19%]">
                       Parameter / Component
                     </th>
                     <th scope="col" className="py-unit-3 px-unit-4 font-normal w-[20%]">
@@ -1065,17 +1055,20 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                     <th scope="col" className="py-unit-3 px-unit-4 font-normal w-[13%]">
                       Status
                     </th>
-                    <th scope="col" className="py-unit-3 px-unit-5 sm:px-unit-6 font-normal w-[23%]">
+                    <th scope="col" className="py-unit-3 px-unit-6 font-normal w-[23%]">
                       Audit Notes
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--ap-hairline)]">
                   {filteredSpecs.map((row) => (
-                    <tr key={row.parameter} className="transition-colors hover:bg-white/[0.02] align-top">
+                    <tr
+                      key={row.parameter}
+                      className="transition-colors hover:bg-white/[0.02] align-top"
+                    >
                       <th
                         scope="row"
-                        className="py-3.5 px-unit-5 sm:px-unit-6 font-body text-body-md font-normal text-primary-text"
+                        className="py-3.5 px-unit-6 font-body text-body-md font-normal text-primary-text"
                       >
                         {row.parameter}
                       </th>
@@ -1089,10 +1082,14 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                       >
                         {row.extractedInfo}
                       </td>
-                      <td className={`py-3.5 px-unit-4 font-mono text-[11px] whitespace-nowrap ${getStatusTextClass(row.status)}`}>
+                      <td
+                        className={`py-3.5 px-unit-4 font-mono text-[11px] whitespace-nowrap ${getStatusTextClass(
+                          row.status,
+                        )}`}
+                      >
                         {row.status}
                       </td>
-                      <td className="py-3.5 px-unit-5 sm:px-unit-6 font-body text-[13px] text-secondary-text leading-snug">
+                      <td className="py-3.5 px-unit-6 font-body text-[13px] text-secondary-text leading-snug">
                         {row.notes}
                       </td>
                     </tr>
@@ -1100,7 +1097,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
                 </tbody>
               </table>
             </div>
-          </div>
+          </CollapsibleSpecsSection>
         </RevealBlock>
       </section>
 
@@ -1109,7 +1106,7 @@ export const AirPurifierPage: React.FC<AirPurifierPageProps> = ({
         aria-label="Switch back to Waste Sorter"
         className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin pt-unit-4 pb-unit-12 md:pb-unit-16"
       >
-        <div className="air-panel air-panel-edge rounded-xl p-unit-5 sm:p-unit-6 flex flex-col sm:flex-row sm:items-center justify-between gap-unit-4">
+        <div className="air-panel air-panel-edge rounded-lg p-unit-5 sm:p-unit-6 flex flex-col sm:flex-row sm:items-center justify-between gap-unit-4">
           <div className="space-y-1">
             <span className="font-mono text-label-sm text-secondary-text block">
               NEXA HOME · powered by NEXA ai · Product Mode 01

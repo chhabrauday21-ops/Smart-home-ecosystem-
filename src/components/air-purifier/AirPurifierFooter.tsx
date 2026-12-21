@@ -48,7 +48,7 @@ export const AirPurifierFooter: React.FC<AirPurifierFooterProps> = ({
                   e.preventDefault();
                   scrollToId(item.id);
                 }}
-                className="min-h-[40px] inline-flex items-center font-body text-body-md text-secondary-text hover:text-[var(--ap-ice)] transition-colors whitespace-nowrap"
+                className="min-h-[40px] inline-flex items-center rounded-xs px-1 font-body text-body-md text-secondary-text hover:text-[var(--ap-ice)] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/60"
               >
                 {item.label}
               </a>
@@ -56,7 +56,7 @@ export const AirPurifierFooter: React.FC<AirPurifierFooterProps> = ({
             <button
               type="button"
               onClick={onSwitchToWasteSorter}
-              className="min-h-[40px] inline-flex items-center font-body text-body-md text-primary hover:text-[var(--ap-cyan)] hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+              className="min-h-[40px] inline-flex items-center rounded-xs px-1 font-body text-body-md text-primary hover:text-[var(--ap-cyan)] hover:underline underline-offset-4 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/60"
             >
               Switch to Waste Sorter
             </button>
@@ -68,7 +68,7 @@ export const AirPurifierFooter: React.FC<AirPurifierFooterProps> = ({
             NEXA HOME · powered by NEXA ai · {AEROVEX_IDENTITY.productName}
           </span>
           <span className="text-[var(--ap-cyan)]/85">
-            BLUEPRINT REFERENCE ONLY — NOT LAB VALIDATED OR MANUFACTURED
+            Blueprint reference only — not lab validated or manufactured
           </span>
         </div>
       </div>

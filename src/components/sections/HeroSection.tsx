@@ -17,17 +17,17 @@ const CONFIRMED_HIGHLIGHTS = [
   {
     index: '01',
     title: 'Four sector bins (84° span)',
-    detail: 'bin_x4.stl (×4) on Ø184 mm platform · Bin 1–Bin 4 (categories to be confirmed)',
+    detail: 'Four identical sector bins on Ø184 mm platform · Bin 1–Bin 4 (categories to be confirmed)',
   },
   {
     index: '02',
     title: '450 × 250 × 216.51 mm',
-    detail: 'DWG WS-01A · Autowaste Solutions Inc. · 24 binary STL files (mm, Z-up)',
+    detail: 'DWG WS-01A · Autowaste Solutions Inc. · 24 verified 3D CAD meshes (mm, Z-up)',
   },
   {
     index: '03',
     title: 'Top-mounted gear train',
-    detail: 'Pinion → Compound A → Compound B → Ø16 mm central shaft · Motor not in STL repo',
+    detail: 'Pinion → Compound A → Compound B → Ø16 mm central shaft · Drive motor unspecified',
   },
 ] as const;
 
@@ -101,7 +101,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 fetchPriority="high"
                 draggable={false}
                 className="w-full h-full object-contain object-center opacity-95"
-                fallbackLabel="CAD STL // 450×250×216.51 mm"
+                fallbackLabel="CAD Model · 450 × 250 × 216.51 mm"
               />
             </ImageRevealFrame>
             <div className="stage-vignette pointer-events-none absolute inset-0" />
@@ -122,7 +122,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="w-7 h-7 rounded-full border-2 border-primary/25 border-t-primary animate-spin" />
             {loadStatus && loadStatus.phase === 'loading' ? (
               <span className="font-mono text-[10px] text-secondary-text tabular-nums">
-                Loading STL {loadStatus.loadedCount}/{loadStatus.totalCount}
+                Loading 3D Model {loadStatus.loadedCount}/{loadStatus.totalCount}
               </span>
             ) : null}
           </motion.div>
@@ -133,11 +133,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="pointer-events-none absolute bottom-1 inset-x-2 md:inset-x-auto md:bottom-3 md:right-3 z-20 text-center md:text-right">
         <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-secondary-text/80 whitespace-nowrap">
           {fallbackActive || !desktopLayout ? (
-            'Original STL · assembly_preview.stl'
+            '3D CAD Assembly'
           ) : (
             <>
-              <span className="lg:hidden">Original STL · Drag to Orbit</span>
-              <span className="hidden lg:inline">Original STL · assembly_preview.stl · Drag to Orbit</span>
+              <span className="lg:hidden">3D CAD Model · Drag to Orbit</span>
+              <span className="hidden lg:inline">3D CAD Assembly · Drag to Orbit</span>
             </>
           )}
         </span>
@@ -175,8 +175,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       Hexagonal Waste Separator System
                     </p>
                     <p className="font-mono text-label-sm uppercase tracking-wider text-secondary-text">
-                      Original CAD <span className="mx-1">|</span>{' '}
-                      {WASTE_SORTER_VERIFIED_FACTS.fileCount} Binary STL Files · commit {WASTE_SORTER_VERIFIED_FACTS.commitSha}
+                      Verified 3D CAD <span className="mx-1">|</span>{' '}
+                      {WASTE_SORTER_VERIFIED_FACTS.individualFileCount} Components · {WASTE_SORTER_VERIFIED_FACTS.instanceCount} Instances
                     </p>
                   </motion.div>
 
@@ -195,12 +195,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     transition={{ duration: 0.46, delay: 0.19, ease: STRATA_EASE_ENTER }}
                     className="font-body text-body-lg text-secondary-text max-w-xl leading-relaxed"
                   >
-                    Interactive presentation built directly from the original STL assembly: a 450 × 250 × 216.51 mm hexagonal frame housing four 84° sector bins, a Ø16 mm central shaft, a top-mounted compound gear train, and a hinged hopper trapdoor.
+                    Interactive presentation built directly from the verified mechanical CAD assembly: a 450 × 250 × 216.51 mm hexagonal frame housing four 84° sector bins, a Ø16 mm central shaft, a top-mounted compound gear train, and a hinged hopper trapdoor.
                   </motion.p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-unit-2">
                     <Button variant="primary" onClick={onExploreSystem} className="h-11 px-unit-5 lg:px-unit-6 w-full sm:w-auto justify-center">
-                      <span className="text-label-lg">Explore STL Viewer</span>
+                      <span className="text-label-lg">Explore 3D Viewer</span>
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         arrow_forward
                       </span>
@@ -233,7 +233,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {CONFIRMED_HIGHLIGHTS.map((item) => (
                 <div key={item.index} className="space-y-1 min-w-0">
                   <span className="font-mono text-label-sm uppercase text-primary block">
-                    {item.index} · Verified from STL
+                    {item.index} · Verified Geometry
                   </span>
                   <p className="font-headline text-title-md lg:text-title-lg text-primary-text">
                     {item.title}
@@ -258,7 +258,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 Hexagonal Waste Separator System
               </p>
               <p className="font-mono text-label-sm uppercase text-secondary-text">
-                Original CAD · 24 Binary STL Files
+                Verified 3D CAD · {WASTE_SORTER_VERIFIED_FACTS.individualFileCount} Components
               </p>
               <h1 className="font-display text-display-lg-mobile text-primary-text tracking-tight text-balance">
                 Hexagonal Rotary Separator. Verified CAD Geometry.
@@ -268,7 +268,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </p>
               <div className="flex flex-col sm:flex-row gap-unit-3 pt-unit-2">
                 <Button variant="primary" onClick={onExploreSystem} className="w-full h-12">
-                  <span className="text-label-lg">Explore STL Viewer</span>
+                  <span className="text-label-lg">Explore 3D Viewer</span>
                 </Button>
                 <Button
                   variant="secondary"
@@ -284,7 +284,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {CONFIRMED_HIGHLIGHTS.map((item) => (
                 <div key={item.index} className="space-y-0.5 min-w-0">
                   <span className="font-mono text-[11px] uppercase text-primary block">
-                    {item.index} · Verified from STL
+                    {item.index} · Verified Geometry
                   </span>
                   <p className="font-headline text-title-md text-primary-text">{item.title}</p>
                   <p className="font-body text-body-md text-secondary-text">{item.detail}</p>

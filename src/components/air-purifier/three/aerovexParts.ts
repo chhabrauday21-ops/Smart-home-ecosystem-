@@ -59,7 +59,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Tilted hexagonal top enclosure cap carrying a 5V mini photovoltaic solar panel that feeds the system power stage in the wiring schematic.',
     functionStatus: 'Verified',
     dimensions:
-      'Peak height aligned to 220.0 mm datum (Verified); outer rim 69.0 mm & slope ~9.7° (Inferred); PV wattage/dimensions Unavailable.',
+      'Peak height aligned to 220.0 mm datum (Verified); outer rim 69.0 mm & slope ~9.7° (Estimated); PV wattage/dimensions not specified.',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Inferred',
     blueprintReference: 'Isometric Callout, Top-Down View (Solar Cap) & Cross-Section View',
@@ -85,7 +85,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Houses the ESP32 predictive TinyML controller PCB and environmental sensors (PM2.5/10, MQ-135 gas, Temp, Humidity) driving dual-fan PWM, OLED readout, and LED status outputs.',
     functionStatus: 'Verified',
     dimensions:
-      'Compartment height ~32.0 mm (Inferred within 220.0 mm height); PCB & sensor dimensions Unavailable on blueprint.',
+      'Compartment height ~32.0 mm (Estimated within 220.0 mm height); PCB & sensor dimensions not specified on blueprint.',
     dimensionsStatus: 'Unavailable',
     infoClassification: 'Inferred',
     blueprintReference:
@@ -112,7 +112,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
     functionSummary:
       'Represents the documented schematic links: 5V Solar Panel power feed to ESP32, bidirectional ESP32-to-OLED bus, and dual-fan PWM drive leads to Inlet Fan 1 & Booster Fan 2.',
     functionStatus: 'Inferred',
-    dimensions: 'Wire gauge, connector pinouts, and internal chase path Unavailable on blueprint.',
+    dimensions: 'Wire gauge, connector pinouts, and internal chase path not specified on blueprint.',
     dimensionsStatus: 'Unavailable',
     infoClassification: 'Unavailable',
     blueprintReference: 'Wiring & System Schematic ("Solar Panel → Battery/Pewar → ESP32 → OLED / Dual MOSFETs → Fan 1 & Fan 2")',
@@ -139,7 +139,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Displays live public air-quality status ("32 - NORMAL" shown on blueprint) and illuminates the horizontal status LED bar via ESP32 outputs.',
     functionStatus: 'Verified',
     dimensions:
-      'Bezel ~21.5 × 11.8 mm (Inferred from Isometric); printed size string "0.9I:" Unclear / Unavailable.',
+      'Bezel ~21.5 × 11.8 mm (Estimated from Isometric); printed size string "0.9I:" unclear / not specified.',
     dimensionsStatus: 'Unavailable',
     infoClassification: 'Inferred',
     blueprintReference: 'Isometric Front-Right Upper Facet, Cross-Section Compartment & Wiring Schematic ("OLED")',
@@ -165,7 +165,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Discharge chamber above Upper HEPA Disc 2 deflecting upward clean airflow radially outward beneath the solid electronics partition.',
     functionStatus: 'Verified',
     dimensions:
-      '~41.0 mm vertical band height & 8 slats/facet (~4.1 mm pitch) Inferred from Isometric & Cross-Section.',
+      '~41.0 mm vertical band height & 8 slats/facet (~4.1 mm pitch) estimated from Isometric & Cross-Section.',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Inferred',
     blueprintReference: 'Isometric Upper Faces & Cross-Section Side Walls (Top-Down points to cap rim)',
@@ -191,7 +191,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Second coaxial cylindrical pleated H13 HEPA particulate filtration stage seated downstream of Booster Fan 2 prior to clean-air exhaust.',
     functionStatus: 'Verified',
     dimensions:
-      '~49.0 mm Ø × 25.0 mm height (Inferred proportionally inside 65.0 mm column; exact mm Unavailable on sheet).',
+      '~49.0 mm Ø × 25.0 mm height (Estimated proportionally inside 65.0 mm column; exact mm not specified on sheet).',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Verified',
     blueprintReference: 'Isometric Cutaway ("UPPER FILTER STAGE (H13 HEPA Filter Disc 2)") & Cross-Section View',
@@ -218,7 +218,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Draws filtered air upward out of Lower HEPA Disc 1 and boosts vertical inter-stage pressure into Upper HEPA Disc 2 under Dual MOSFET PWM drive.',
     functionStatus: 'Verified',
     dimensions:
-      '~38.0 × 38.0 × 14.0 mm frame (Inferred proportionally inside 50.8 mm internal bore; voltage, RPM & CFM Unavailable).',
+      '~38.0 × 38.0 × 14.0 mm frame (Estimated proportionally inside 50.8 mm internal bore; voltage, RPM & CFM not specified).',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Verified',
     blueprintReference: 'Isometric Cutaway ("UPPER DC BRUSHLESS FAN (Booster Fan 2)"), Cross-Section & Wiring Schematic',
@@ -245,7 +245,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'First coaxial cylindrical pleated H13 HEPA particulate filtration stage receiving ambient airflow driven upward by Inlet Fan 1.',
     functionStatus: 'Verified',
     dimensions:
-      '~49.0 mm Ø × 25.0 mm height (Inferred proportionally inside 65.0 mm column; exact mm Unavailable on sheet).',
+      '~49.0 mm Ø × 25.0 mm height (Estimated proportionally inside 65.0 mm column; exact mm not specified on sheet).',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Verified',
     blueprintReference: 'Isometric Cutaway ("LOWER FILTER STAGE (H13 HEPA Filter Disc 1)") & Cross-Section View',
@@ -272,7 +272,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Primary upward-blowing DC brushless axial fan drawing ambient air from the lower intake plenum into the 2-stage H13 HEPA stack.',
     functionStatus: 'Verified',
     dimensions:
-      '~38.0 × 38.0 × 14.0 mm frame (Inferred proportionally inside 50.8 mm internal bore; voltage, RPM & CFM Unavailable).',
+      '~38.0 × 38.0 × 14.0 mm frame (Estimated proportionally inside 50.8 mm internal bore; voltage, RPM & CFM not specified).',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Verified',
     blueprintReference: 'Isometric Cutaway ("LOWER DC BRUSHLESS FAN (Inlet Fan 1)"), Cross-Section & Wiring Schematic',
@@ -299,7 +299,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Six vertical corner columns, four stepped interior mounting ledges seating the fans and HEPA discs coaxially, and the solid horizontal divider sealing the AI controller head.',
     functionStatus: 'Verified',
     dimensions:
-      'Column span ~200.5 mm between flange & cap; shelf height ~1.4 mm & partition ~3.0 mm (Inferred from Cross-Section).',
+      'Column span ~200.5 mm between flange & cap; shelf height ~1.4 mm & partition ~3.0 mm (Estimated from Cross-Section).',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Inferred',
     blueprintReference: 'Cross-Section View (stepped internal shelves & horizontal divider) & Isometric Cutaway corners',
@@ -325,7 +325,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Draws ambient ("Dirty Air") radially into the open bottom plenum above the base floor before turning 90° upward into Inlet Fan 1.',
     functionStatus: 'Verified',
     dimensions:
-      '~27.0 mm band height & 5 horizontal slats/face (~4.2 mm pitch) Inferred from Isometric view.',
+      '~27.0 mm band height & 5 horizontal slats/face (~4.2 mm pitch) estimated from Isometric view.',
     dimensionsStatus: 'Inferred',
     infoClassification: 'Inferred',
     blueprintReference: 'Isometric Lower Band ("AIR INTAKE LOUVER SLOTS") & Cross-Section Bottom Chamber',
@@ -351,16 +351,16 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Six-sided vertical outer enclosure panels enclosing the mid filtration shaft and top electronics compartment (hidden in Internal View to expose internal stack).',
     functionStatus: 'Verified',
     dimensions:
-      '65.0 mm corner-to-corner width (Verified) · 220.0 mm overall tower height (Verified) · ~2.8 mm wall thickness (Inferred).',
-    dimensionsStatus: 'Verified',
-    infoClassification: 'Verified',
+      '65.0 mm corner-to-corner width (Estimated convention; reference vertices ambiguous on sheet) · 220.0 mm overall tower height (Verified) · ~2.8 mm wall thickness (Estimated).',
+    dimensionsStatus: 'Inferred',
+    infoClassification: 'Inferred',
     blueprintReference: 'Isometric View (WIDTH: 65 mm) & Top-Down View hexagonal boundary',
-    verificationStatus: 'Verified',
+    verificationStatus: 'Partially verified',
     geometryFidelity:
-      'Conceptual modular panels — overall 65.0 mm hexagonal width is verified; material, panel seam lines, and filter service hatch are unspecified.',
+      'Conceptual modular panels — overall 65.0 mm callout is printed, though corner-to-corner convention, material, panel seam lines, and filter service hatch are unspecified.',
     summary:
       'Vertical 6-sided exterior wall panels enclosing the mid filtration/fan column and upper controller compartment.',
-    note: 'Blueprint Verified 65.0 mm Width · Service latch omitted',
+    note: '65.0 mm callout printed (axis ambiguous) · Service latch omitted',
     focusPosition: [2.35, 1.72, 2.9],
     focusTarget: [0, 1.08, 0],
     explodedFocusPosition: [3.65, 2.35, 4.45],
@@ -377,7 +377,7 @@ export const AEROVEX_PARTS: Readonly<Record<AerovexPartId, AerovexPartMeta>> = {
       'Structural mounting base anchoring the hexagonal tower to a tabletop or outdoor station via 4 perimeter bolt holes and supporting the sealed bottom plenum floor.',
     functionStatus: 'Verified',
     dimensions:
-      '85.0 mm × 95.0 mm outer footprint (Verified) · ~6.5 mm thickness & ~4.8 mm Ø bolt holes (Inferred).',
+      '85.0 mm × 95.0 mm outer footprint (Verified callout) · ~6.5 mm thickness & ~4.8 mm Ø bolt holes (Estimated).',
     dimensionsStatus: 'Verified',
     infoClassification: 'Verified',
     blueprintReference: 'Isometric Callout ("HEAVY BASE MOUNTING FLANGE (85mm x 95mm)") & Top-Down View',

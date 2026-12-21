@@ -29,10 +29,7 @@ export const MetricSummaryCard: React.FC<MetricSummaryCardProps> = ({
   statDelayMs = 0,
 }) => {
   const hasRevealedRef = useRef(false);
-  const badgeColor =
-    badgeVariant === 'success'
-      ? 'text-success bg-success/10 border-success/25'
-      : 'text-primary bg-primary/10 border-primary/25';
+  const badgeColor = badgeVariant === 'success' ? 'text-success' : 'text-primary';
 
   return (
     <article
@@ -46,7 +43,7 @@ export const MetricSummaryCard: React.FC<MetricSummaryCardProps> = ({
           <span className="hidden md:inline">{label}</span>
         </span>
         <span
-          className={`font-mono text-[11px] sm:text-label-sm border px-1.5 sm:px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 transition-colors duration-state-change ${badgeColor}`}
+          className={`font-mono text-[11px] sm:text-label-sm whitespace-nowrap shrink-0 transition-colors duration-state-change ${badgeColor}`}
         >
           {badgeText}
         </span>

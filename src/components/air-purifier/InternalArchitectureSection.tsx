@@ -218,7 +218,7 @@ export const InternalArchitectureSection: React.FC<
       aria-label="04 Internal Engineering Architecture"
       className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12 space-y-unit-6"
     >
-      <div className="air-panel air-panel-edge rounded-xl overflow-hidden">
+      <div className="air-panel air-panel-edge rounded-lg overflow-hidden">
         <div
           aria-hidden="true"
           className="air-accent-rule absolute top-0 left-0 right-0 opacity-85"

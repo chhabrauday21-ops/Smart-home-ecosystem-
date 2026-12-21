@@ -129,7 +129,7 @@ export const TechnicalSpecificationsSection: React.FC = () => {
                 </h2>
               </HeadingReveal>
               <p className="font-body text-body-md text-secondary-text">
-                Verified mesh dimensions extracted directly from the 24 original binary STL files (units: mm, Z-up; not manufacturing tolerances). Bins are labelled Bin 1–Bin 4 until waste categories are confirmed. Unspecified motor/servo specs, sensors, AI software, electronics, materials, and gear tooth counts are flagged as not verified.
+                Verified dimensions extracted directly from the 23 mechanical CAD components (units: mm, Z-up; not manufacturing tolerances). Bins are labelled Bin 1–Bin 4 until waste categories are confirmed. Unspecified motor/servo specs, sensors, AI software, electronics, materials, and gear tooth counts are flagged as not verified.
               </p>
             </div>
 
@@ -165,7 +165,7 @@ export const TechnicalSpecificationsSection: React.FC = () => {
                     </span>
                     <span
                       className={`font-mono text-[10px] whitespace-nowrap ${
-                        card.status === 'VERIFIED STL' ? 'text-primary' : 'text-[#E5A93C]'
+                        card.status === 'VERIFIED CAD' ? 'text-primary' : 'text-[#E5A93C]'
                       }`}
                     >
                       {card.status}

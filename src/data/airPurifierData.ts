@@ -11,7 +11,7 @@ export const AEROVEX_IDENTITY = {
   modelClassification: 'Hexagonal 2-Stage H13 HEPA Structural Blueprint',
   brand: 'PROJECT: AEROSENTINEL',
   companyHost: 'NEXA HOME · powered by NEXA ai',
-  operatingModesLabel: 'Dual Fan PWM Control (Auto Profile / Quiet Night / Manual Duty)',
+  operatingModesLabel: 'Dual Fan PWM Control (Auto Profile / Low PWM / Manual PWM)',
   controlInterface: 'Top-Level Slim AI Controller Compartment (ESP32 & OLED)',
   display: 'Public AQI Screen (OLED, 32 - NORMAL shown; size string "0.9I:" ambiguous)',
 } as const;
@@ -400,9 +400,9 @@ export const INTERNAL_COMPONENTS_INVENTORY: ReadonlyArray<InternalComponentSpec>
     functionSummary:
       'Draws filtered air upward from Lower HEPA Disc 1 and increases static pressure to drive flow through Upper HEPA Disc 2 via Dual MOSFET PWM control.',
     conceptualNotice:
-      'Conceptual axial fan & motor stator — square mounting frame (~44 × 44 × 14 mm) matches blueprint look; blade pitch, stator diameter, RPM, and CFM are unspecified.',
+      'Conceptual axial fan & motor stator — square mounting frame (~38 × 38 × 14 mm) is proportionally estimated inside the 50.8 mm bore; blade pitch, stator diameter, RPM, and CFM are unspecified.',
     dimensions:
-      '~44.0 × 44.0 × 14.0 mm frame (proportionally estimated); voltage, RPM, and static pressure / CFM ratings unspecified.',
+      '~38.0 × 38.0 × 14.0 mm frame (proportionally estimated inside 50.8 mm internal bore); voltage, RPM, and static pressure / CFM ratings unspecified.',
     description:
       'Second square-framed DC brushless axial fan with stationary central motor hub and support struts acting as an inter-stage booster between Lower HEPA Disc 1 and Upper HEPA Disc 2.',
     placementAndOrientation:
@@ -452,9 +452,9 @@ export const INTERNAL_COMPONENTS_INVENTORY: ReadonlyArray<InternalComponentSpec>
     functionSummary:
       'Creates primary upward suction from the lower air intake plenum to push ambient air vertically into the 2-stage H13 HEPA filtration stack.',
     conceptualNotice:
-      'Conceptual axial fan & motor stator — square mounting frame (~44 × 44 × 14 mm) reflects blueprint cutaway; rated DC voltage, RPM, and CFM are unspecified.',
+      'Conceptual axial fan & motor stator — square mounting frame (~38 × 38 × 14 mm) is proportionally estimated inside the 50.8 mm bore; rated DC voltage, RPM, and CFM are unspecified.',
     dimensions:
-      '~44.0 × 44.0 × 14.0 mm frame (proportionally estimated); bore diameter, DC voltage, wattage, and airflow CFM unspecified.',
+      '~38.0 × 38.0 × 14.0 mm frame (proportionally estimated inside 50.8 mm internal bore); bore diameter, DC voltage, wattage, and airflow CFM unspecified.',
     description:
       'Primary square-framed DC brushless axial fan with stationary central motor stator and radial struts generating upward suction from the lower intake chamber.',
     placementAndOrientation:
@@ -914,11 +914,11 @@ export const MODEL_DIMENSION_COMPARISON_REPORT: ReadonlyArray<ModelDimensionComp
   },
   {
     feature: 'Main Hexagonal Column Width (Corner-to-Corner)',
-    originalBlueprintDimension: '65.0 mm',
+    originalBlueprintDimension: '65.0 mm (reference vertices ambiguous)',
     currentModelDimension: '65.0 mm (0.650 units, R = 32.5 mm)',
-    difference: '0.0 mm',
-    status: 'Verified',
-    notes: 'Matches Isometric bottom-left WIDTH: 65 mm callout; yields 32.5 mm facet width.',
+    difference: '0.0 mm (assumed convention)',
+    status: 'Estimated',
+    notes: 'Matches Isometric bottom-left WIDTH: 65 mm callout; corner-to-corner interpretation is inferred (reference vertices conflict with 85 × 95 mm flange callout). Yields 32.5 mm facet width.',
   },
   {
     feature: 'Main Hexagonal Column Depth (Flat-to-Flat)',
@@ -934,7 +934,7 @@ export const MODEL_DIMENSION_COMPARISON_REPORT: ReadonlyArray<ModelDimensionComp
     currentModelDimension: '85.0 mm × 95.0 mm (0.850 × 0.950 units)',
     difference: '0.0 mm',
     status: 'Verified',
-    notes: 'Built as 4-lobed chamfered base plate with through-cut bolt holes at 12, 3, 6, and 9 o’clock.',
+    notes: 'Built as 4-lobed chamfered base plate with through-cut bolt holes at 12, 3, 6, and 9 o’clock (blueprint draws chamfered/hex outline despite rectangular callout).',
   },
   {
     feature: 'Base Mounting Flange Thickness',

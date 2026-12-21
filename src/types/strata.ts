@@ -1,12 +1,10 @@
 export type WasteSorterNavSectionId =
   | 'hero'
-  | 'engineering-design'
+  | 'platform'
   | 'component-library'
-  | 'engineering-docs'
-  | 'sensor-hub'
-  | 'carousel-showcase'
-  | 'operating-cycle'
-  | 'specifications';
+  | 'specifications'
+  | 'development'
+  | 'engineering-docs';
 
 export type AirPurifierNavSectionId =
   | 'ap-overview'
@@ -22,8 +20,6 @@ export type AirPurifierNavSectionId =
 export type NavSectionId =
   | WasteSorterNavSectionId
   | 'architecture'
-  | 'platform'
-  | 'telemetry'
   | 'docs';
 
 export type ScrollSectionId =
@@ -31,23 +27,13 @@ export type ScrollSectionId =
   | 'about'
   | 'architecture'
   | 'engineering-design'
+  | 'platform'
   | 'component-library'
-  | 'engineering-docs'
   | 'ai-detection'
   | 'sensor-hub'
-  | 'carousel'
-  | 'carousel-showcase'
-  | 'working-process'
-  | 'operating-cycle'
-  | 'architecture-layers'
-  | 'system-architecture'
-  | 'demo-dashboard'
-  | 'platform'
-  | 'telemetry'
-  | 'segregation'
   | 'specifications'
   | 'development'
-  | 'safety'
+  | 'engineering-docs'
   | 'project-info';
 
 export interface NavItem<TId extends string = NavSectionId> {

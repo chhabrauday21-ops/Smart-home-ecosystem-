@@ -25,20 +25,16 @@ const SECTION_QUICK_JUMPS: Array<{
   label: string;
   meta: string;
 }> = [
-  { id: 'hero', label: '01 · Overview (Product Introduction)', meta: '#hero' },
-  { id: 'about', label: '02 · About the System', meta: '#about' },
-  { id: 'engineering-design', label: '03 · Engineering Design', meta: '#engineering-design' },
-  { id: 'sensor-hub', label: '04 · Detection System (Fixed Sensor Hub)', meta: '#sensor-hub' },
-  { id: 'segregation', label: '05 · Five-Category Waste Segregation', meta: '#segregation' },
-  { id: 'carousel-showcase', label: '06 · Sorting Mechanism (3D Carousel)', meta: '#carousel-showcase' },
-  { id: 'operating-cycle', label: '07 · Working Process (Operating Cycle)', meta: '#operating-cycle' },
-  { id: 'system-architecture', label: '08 · System Architecture', meta: '#system-architecture' },
-  { id: 'demo-dashboard', label: '08B · Demonstration Dashboard (Simulated)', meta: '#demo-dashboard' },
-  { id: 'platform', label: 'Interactive 3D System Stage', meta: '#platform' },
-  { id: 'specifications', label: '09 · Specifications', meta: '#specifications' },
-  { id: 'development', label: '10 · Engineering Development', meta: '#development' },
-  { id: 'safety', label: '11 · Safety and Limitations', meta: '#safety' },
-  { id: 'project-info', label: '12 · Project Information (DWG WS-01A)', meta: '#project-info' },
+  { id: 'hero', label: 'Overview (Product Introduction)', meta: '#hero' },
+  { id: 'platform', label: 'Interactive 3D CAD Viewer', meta: '#platform' },
+  { id: 'component-library', label: '3D Component Library (23 Parts)', meta: '/component-library' },
+  { id: 'about', label: 'About the System', meta: '#about' },
+  { id: 'engineering-design', label: 'Engineering Design', meta: '#engineering-design' },
+  { id: 'sensor-hub', label: 'Conceptual Sensor Bay', meta: '#sensor-hub' },
+  { id: 'specifications', label: 'Technical Specifications', meta: '#specifications' },
+  { id: 'development', label: 'Engineering Development & Roadmap', meta: '#development' },
+  { id: 'engineering-docs', label: 'Engineering Documentation & Downloads', meta: '#engineering-docs' },
+  { id: 'project-info', label: 'Project Information (DWG WS-01A)', meta: '#project-info' },
 ];
 
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
@@ -78,12 +74,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           { id: 'ap-filtration', label: '05 · Filtration System (2-Stage H13 HEPA)', meta: '#ap-filtration' },
           { id: 'ap-airflow', label: '06 · Airflow Architecture', meta: '#ap-airflow' },
           { id: 'ap-electronics', label: '07 · Mechanical & Electrical Components', meta: '#ap-electronics' },
-          { id: 'ap-working-process', label: '08 · Working Principle & PWM Console', meta: '#ap-working-process' },
-          { id: 'ap-control-dashboard', label: '08B · Simulated Dual-Fan Control Console', meta: '#ap-control-dashboard' },
-          { id: 'ap-specifications', label: '09 · Technical Specifications Matrix', meta: '#ap-specifications' },
+          { id: 'ap-working-process', label: '08 · Working Principle & Deployment Concept', meta: '#ap-working-process' },
+          { id: 'ap-specifications', label: '09 · Technical Specifications', meta: '#ap-specifications' },
         ].map((item) => ({
           id: `ap-${item.id}`,
-          category: item.id === 'ap-control-dashboard' ? 'SIMULATION' : 'SECTION',
+          category: 'SECTION',
           label: item.label,
           meta: item.meta,
           run: () => {

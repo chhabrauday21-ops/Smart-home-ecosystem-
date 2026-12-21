@@ -27,7 +27,6 @@ function csvEscape(val: string | number): string {
 
 export function downloadDimensionsCsv(metricsMap: Record<string, DocumentationMetricEntry>) {
   const headers = [
-    'Filename',
     'Component Name',
     'Category',
     'Subsystem',
@@ -45,7 +44,6 @@ export function downloadDimensionsCsv(metricsMap: Record<string, DocumentationMe
   const rows = CAD_COMPONENT_LIBRARY.map((entry) => {
     const m = metricsMap[entry.file];
     return [
-      entry.file,
       entry.name,
       entry.category,
       entry.subsystemLabel,
@@ -72,61 +70,7 @@ export function downloadDimensionsCsv(metricsMap: Record<string, DocumentationMe
 
   triggerBlobDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    'WS-01A_STL_Dimensions.csv',
-  );
-}
-
-export function downloadManifestJson(metricsMap: Record<string, DocumentationMetricEntry>) {
-  const payload = {
-    project: 'Hexagonal Waste Separator System',
-    drawingNumber: 'WS-01A',
-    organisation: 'Autowaste Solutions Inc.',
-    drawingDate: 'October 2024',
-    disclaimer:
-      'Generated CAD documentation based strictly on supplied binary STL files. Not an official engineering drawing; mesh measurements are not manufacturing tolerances.',
-    verifiedOverallEnvelopeMm: {
-      heightZ: WASTE_SORTER_VERIFIED_FACTS.heightZmm,
-      widthX: WASTE_SORTER_VERIFIED_FACTS.widthXmm,
-      widthY: WASTE_SORTER_VERIFIED_FACTS.widthYmm,
-      units: WASTE_SORTER_VERIFIED_FACTS.units,
-      upAxis: WASTE_SORTER_VERIFIED_FACTS.upAxis,
-    },
-    filesSummary: {
-      totalRepositoryStlFiles: WASTE_SORTER_VERIFIED_FACTS.fileCount,
-      individualPartFiles: WASTE_SORTER_VERIFIED_FACTS.individualFileCount,
-      assembledInstances: WASTE_SORTER_VERIFIED_FACTS.instanceCount,
-      assemblyPreviewTriangles: WASTE_SORTER_VERIFIED_FACTS.assemblyPreviewTris,
-      individualInstancesTrianglesSum: WASTE_SORTER_VERIFIED_FACTS.singleInstancesTrisSum,
-    },
-    components: CAD_COMPONENT_LIBRARY.map((entry) => ({
-      file: entry.file,
-      name: entry.name,
-      category: entry.category,
-      subsystem: entry.subsystemLabel,
-      instanceCount: entry.instanceCount,
-      status: entry.status,
-      verifiedDimsText: entry.verifiedDims,
-      measuredBBoxMm: metricsMap[entry.file]?.dims ?? null,
-      triangleCount: metricsMap[entry.file]?.tris ?? null,
-      notes: entry.notes,
-      unverifiedDetails: entry.unknownNotes,
-    })),
-    missingAndUnverifiedSpecifications: [
-      'Motor model, type, voltage, current, torque, RPM, and power rating',
-      'Exact gear tooth counts, pressure angle, module, and total gear reduction ratio',
-      'Bearings, bushings, retention clips, screws, bolts, and fasteners',
-      'Trapdoor servo/actuator model and control hardware',
-      'Cameras, moisture probes, metal detector coils, LEDs, MCU, wiring, and power supply',
-      'Construction materials and surface finishes',
-      'Final waste categories and volumetric capacity of Bin 1–Bin 4',
-      'Exact mechanical function of pivot_pin.stl',
-      'Manufacturing tolerances, safety interlocks, sorting speed, and accuracy',
-    ],
-  };
-
-  triggerBlobDownload(
-    new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }),
-    'WS-01A_CAD_Manifest.json',
+    'WS-01A_Dimensions.csv',
   );
 }
 
@@ -150,7 +94,6 @@ export function downloadDocumentationHtmlReport(
     const tris = m?.tris ? m.tris.toLocaleString() : '—';
     return `
       <tr>
-        <td class="mono">${escapeHtml(entry.file)}</td>
         <td>${escapeHtml(entry.name)}</td>
         <td>${escapeHtml(entry.subsystemLabel)}</td>
         <td class="num">×${entry.instanceCount}</td>
@@ -162,7 +105,7 @@ export function downloadDocumentationHtmlReport(
 
   const imgBlock = (label: string, url?: string) =>
     url
-      ? `<figure><img src="${url}" alt="${escapeHtml(label)}" /><figcaption>${escapeHtml(label)} — Generated from original STL assembly (not an official engineering drawing)</figcaption></figure>`
+      ? `<figure><img src="${url}" alt="${escapeHtml(label)}" /><figcaption>${escapeHtml(label)} — Generated from verified 3D CAD assembly (not an official engineering drawing)</figcaption></figure>`
       : '';
 
   const html = `<!doctype html>
@@ -205,13 +148,13 @@ export function downloadDocumentationHtmlReport(
       <div><span>Organisation</span>Autowaste Solutions Inc.</div>
       <div><span>Drawing Date</span>October 2024</div>
       <div><span>Envelope (Z × X × Y)</span>450.00 × 250.00 × 216.51 mm</div>
-      <div><span>CAD Files</span>23 Individual + 1 Preview STL</div>
+      <div><span>Unique Components</span>23 Mechanical Parts</div>
       <div><span>Assembled Instances</span>50 Components</div>
     </div>
   </header>
 
   <div class="notice">
-    <strong>Verification Notice:</strong> This report is generated directly from the supplied binary STL CAD files (units: millimeters, Z-up). Visualizations are generated CAD views, <em>not</em> official manufacturing or engineering drawings. Bounding-box values represent mesh geometry only and do not define tolerances.
+    <strong>Verification Notice:</strong> This report is generated directly from the verified mechanical 3D CAD assembly (units: millimeters, Z-up). Visualizations are generated CAD views, <em>not</em> official manufacturing or engineering drawings. Bounding-box values represent mesh geometry only and do not define tolerances.
   </div>
 
   <h2>1. Generated Orthographic &amp; Exploded Views</h2>
@@ -224,22 +167,21 @@ export function downloadDocumentationHtmlReport(
 
   <h2>2. Mechanical Subsystems Summary</h2>
   <ul>
-    <li><strong>Structural Frame &amp; Enclosure Panels:</strong> Hexagonal base (base.stl), connector ring (connector_ring.stl), upper rim (rim_with_gearbox_and_hopper_hooks.stl), 18 × Ø10 mm corner rods, and 12 × 6.5 mm panels (3 fixed lower, 3 lower doors, 6 upper).</li>
-    <li><strong>Carousel &amp; Four-Bin Configuration:</strong> Circular Ø184.00 mm platform (platform.stl) supporting four identical 84° sector bins (bin_x4.stl, ~53.91 × 104.38 × 255.00 mm) labelled generically Bin 1–Bin 4 (waste categories to be confirmed).</li>
-    <li><strong>Central Shaft Assembly:</strong> Three-part Ø16.00 mm vertical shaft (center_rod_1.stl, center_rod_2.stl, center_rod_3_gear.stl with Ø39.00 mm driven gear flange).</li>
-    <li><strong>Top-Mounted Gear Transmission:</strong> Upper gear tray (gear_tray.stl), motor_pinion.stl (Ø14.00 mm, Ø4.00 mm bore), compound_gear_A.stl (Ø20.00 / 29.00 mm), and compound_gear_B.stl (Ø21.00 / 36.25 mm). Tooth counts and exact ratios are not verified.</li>
-    <li><strong>Hopper &amp; Trapdoor Mechanism:</strong> Upper intake chute (Hopper.stl), hinged trapdoor (_trapdoor.stl), tilted link bar (link_bar.stl), and 3 × 49 mm hinge pin (hinge_pin 3mm.stl). Actuator/servo hardware is absent from the STL repo.</li>
+    <li><strong>Structural Frame &amp; Enclosure Panels:</strong> Hexagonal base, connector ring, upper rim, 18 × Ø10 mm corner rods, and 12 × 6.5 mm panels (3 fixed lower, 3 lower doors, 6 upper).</li>
+    <li><strong>Carousel &amp; Four-Bin Configuration:</strong> Circular Ø184.00 mm platform supporting four identical 84° sector bins (~53.91 × 104.38 × 255.00 mm) labelled generically Bin 1–Bin 4 (waste categories to be confirmed).</li>
+    <li><strong>Central Shaft Assembly:</strong> Three-part Ø16.00 mm vertical shaft (segments 1–3, with Ø39.00 mm driven gear flange on the upper segment).</li>
+    <li><strong>Top-Mounted Gear Transmission:</strong> Upper gearbox tray, motor pinion (Ø14.00 mm, Ø4.00 mm bore), compound gear A (Ø20.00 / 29.00 mm), and compound gear B (Ø21.00 / 36.25 mm). Tooth counts and exact ratios are not verified.</li>
+    <li><strong>Hopper &amp; Trapdoor Mechanism:</strong> Upper intake hopper, hinged trapdoor, tilted link bar, and 3 × 49 mm hinge pin. Actuator/servo hardware is not included in the CAD model.</li>
   </ul>
 
-  <h2>3. Verified Individual STL Component Table (23 Files)</h2>
+  <h2>3. Verified Component Schedule (23 Unique Parts)</h2>
   <table>
     <thead>
       <tr>
-        <th>Original Filename</th>
         <th>Component Name</th>
         <th>Subsystem</th>
         <th>Qty</th>
-        <th>Mesh BBox (mm)</th>
+        <th>Bounds (mm)</th>
         <th>Triangles</th>
         <th>Status</th>
       </tr>
@@ -249,12 +191,12 @@ export function downloadDocumentationHtmlReport(
 
   <h2>4. Engineering Limitations &amp; Missing Specifications</h2>
   <ul>
-    <li>Motor model, voltage, current, torque, RPM, and power rating are not specified in supplied CAD files.</li>
+    <li>Motor model, voltage, current, torque, RPM, and power rating are not specified in supplied CAD documentation.</li>
     <li>Gear tooth counts, module, pressure angle, and overall gear reduction ratio are unverified.</li>
-    <li>Servo/actuator for _trapdoor.stl, brackets, bearings, bushings, fasteners, and screws are absent.</li>
-    <li>Cameras, moisture probes, metal detector coils, LEDs, MCU, wiring, and power supplies are not included in the STL repository.</li>
+    <li>Servo/actuator for the hinged trapdoor, brackets, bearings, bushings, fasteners, and screws are absent.</li>
+    <li>Cameras, moisture probes, metal detector coils, LEDs, MCU, wiring, and power supplies are not included in the mechanical CAD model.</li>
     <li>Construction materials, surface finishes, bin volumetric capacity, and waste-category assignments are to be confirmed.</li>
-    <li>Exact mechanical role of pivot_pin.stl beneath platform.stl remains unidentified.</li>
+    <li>Exact mechanical role of the lower pivot pin beneath the circular platform remains unidentified.</li>
   </ul>
 </div>
 </body>

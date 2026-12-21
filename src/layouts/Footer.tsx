@@ -8,12 +8,14 @@ import { isValidEmail } from '../utils/validation';
 
 interface FooterProps {
   onScrollToSection: (id: ScrollSectionId) => void;
+  onOpenComponentLibrary?: () => void;
   onInspectSpec: (specId: FeatureSpecId) => void;
   onOpenSheet: (sheetId: InfoSheetId) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onScrollToSection,
+  onOpenComponentLibrary,
   onInspectSpec,
   onOpenSheet,
 }) => {
@@ -73,28 +75,24 @@ export const Footer: React.FC<FooterProps> = ({
                 </span>
               </a>
 
-              <div className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-background border border-white/[0.08]">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                <span className="font-mono text-label-sm text-secondary-text">WS-01A</span>
-              </div>
+              <span className="lg:hidden font-mono text-label-sm text-secondary-text whitespace-nowrap">
+                WS-01A
+              </span>
             </div>
 
             <p className="font-body text-body-md text-secondary-text max-w-sm leading-relaxed">
               NEXA HOME ecosystem (powered by NEXA ai) — featuring the Hexagonal Waste Separator System (DWG WS-01A) and AeroSentinel Air Purifier.
             </p>
 
-            <div className="hidden lg:inline-flex items-center gap-unit-2 px-unit-3 py-1 rounded-full bg-primary-background border border-white/[0.08]">
-              <span className="w-1.5 h-1.5 rounded-full bg-success" />
-              <span className="font-mono text-label-sm text-secondary-text">
-                DWG NO: WS-01A · 5-BIN SYSTEM
-              </span>
-            </div>
+            <p className="hidden lg:block font-mono text-label-sm text-secondary-text">
+              DWG WS-01A <span aria-hidden="true" className="mx-1 text-white/25">·</span> 4-Bin Carousel System
+            </p>
           </div>
 
           <div className="col-span-12 lg:col-span-7 lg:pl-unit-12 space-y-unit-3 p-unit-4 md:p-0 rounded-md md:rounded-none bg-primary-background md:bg-transparent border border-white/[0.08] md:border-0">
             <span className="font-mono text-label-sm uppercase text-primary block">
-              <span className="md:hidden">TECHNICAL DISPATCH</span>
-              <span className="hidden md:inline">ENGINEERING DISPATCH · DWG WS-01A</span>
+              <span className="md:hidden">Technical Dispatch</span>
+              <span className="hidden md:inline">Engineering Dispatch · DWG WS-01A</span>
             </span>
             <p className="hidden md:block font-body text-body-md text-secondary-text">
               Receive CAD revisions, mechanical documentation updates, and prototype verification notes as WS-01A progresses.
@@ -154,11 +152,39 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* Middle Row: Subsystems, Process & Specs, Engineering & Safety, Contact */}
+        {/* Middle Row: Active Navigation Links & Documentation */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-unit-6 md:gap-unit-8">
           <div className="col-span-1 md:col-span-3 space-y-unit-3 md:space-y-unit-4">
-            <h3 className="font-mono text-label-sm uppercase text-secondary-text">System 01–06</h3>
+            <h3 className="font-mono text-label-sm uppercase text-secondary-text">System</h3>
             <ul className="space-y-unit-2 md:space-y-unit-3">
+              <li>
+                <a
+                  href="#platform"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onScrollToSection('platform');
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-primary-text hover:text-primary hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  3D CAD Viewer
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/component-library"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onOpenComponentLibrary) {
+                      onOpenComponentLibrary();
+                    } else {
+                      onScrollToSection('component-library');
+                    }
+                  }}
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                >
+                  3D Component Library
+                </a>
+              </li>
               <li>
                 <a
                   href="#about"
@@ -166,7 +192,7 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onScrollToSection('about');
                   }}
-                  className="inline-flex items-center font-body text-body-md text-primary-text hover:text-primary hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
                   About the System
                 </a>
@@ -195,72 +221,12 @@ export const Footer: React.FC<FooterProps> = ({
                   Conceptual Sensor Bay
                 </a>
               </li>
-              <li>
-                <a
-                  href="#segregation"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('segregation');
-                  }}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                >
-                  5-Category Sorting
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#carousel"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('carousel');
-                  }}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                >
-                  Carousel Mechanism
-                </a>
-              </li>
             </ul>
           </div>
 
           <div className="col-span-1 md:col-span-3 space-y-unit-3 md:space-y-unit-4">
-            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Process 07–12</h3>
+            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Engineering</h3>
             <ul className="space-y-unit-2 md:space-y-unit-3">
-              <li>
-                <a
-                  href="#working-process"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('working-process');
-                  }}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                >
-                  Working Process
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#architecture-layers"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('architecture-layers');
-                  }}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                >
-                  System Architecture
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#demo-dashboard"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('demo-dashboard');
-                  }}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                >
-                  Demo Dashboard
-                </a>
-              </li>
               <li>
                 <a
                   href="#specifications"
@@ -287,32 +253,14 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href="#safety"
+                  href="#engineering-docs"
                   onClick={(e) => {
                     e.preventDefault();
-                    onScrollToSection('safety');
+                    onScrollToSection('engineering-docs');
                   }}
                   className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
-                  Safety &amp; Limits
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="hidden md:block md:col-span-2 space-y-unit-4">
-            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Documentation</h3>
-            <ul className="space-y-unit-3">
-              <li>
-                <a
-                  href="#platform"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('platform');
-                  }}
-                  className="inline-flex items-center font-body text-body-md text-secondary-text hover:text-primary-text hover:translate-x-0.5 active:scale-[0.98] transition-[color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                >
-                  WS-01A 3D View
+                  Engineering Docs
                 </a>
               </li>
               <li>
@@ -327,6 +275,12 @@ export const Footer: React.FC<FooterProps> = ({
                   Project Info
                 </a>
               </li>
+            </ul>
+          </div>
+
+          <div className="hidden md:block md:col-span-2 space-y-unit-4">
+            <h3 className="font-mono text-label-sm uppercase text-secondary-text">Reference</h3>
+            <ul className="space-y-unit-3">
               <li>
                 <button
                   type="button"

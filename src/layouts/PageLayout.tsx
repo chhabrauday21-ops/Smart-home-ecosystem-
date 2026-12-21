@@ -25,6 +25,7 @@ interface PageLayoutProps {
   activeAirSection: AirPurifierNavSectionId;
   onSelectAirSection: (id: AirPurifierNavSectionId) => void;
   onScrollToSection: (id: ScrollSectionId) => void;
+  onOpenComponentLibrary?: () => void;
   onOpenCommand: () => void;
   onOpenNotes: () => void;
   signedIn?: boolean;
@@ -45,6 +46,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   activeAirSection,
   onSelectAirSection,
   onScrollToSection,
+  onOpenComponentLibrary,
   onOpenCommand,
   onOpenNotes,
   signedIn = false,
@@ -217,6 +219,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
               <div className="flex-1">{wasteSorterContent}</div>
               <Footer
                 onScrollToSection={onScrollToSection}
+                onOpenComponentLibrary={onOpenComponentLibrary}
                 onInspectSpec={onInspectSpec}
                 onOpenSheet={onOpenSheet}
               />

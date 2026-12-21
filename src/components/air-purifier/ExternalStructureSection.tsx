@@ -351,7 +351,7 @@ export const ExternalStructureSection: React.FC<ExternalStructureSectionProps> =
       aria-label="03 External Structure"
       className="max-w-[1280px] 2xl:max-w-[1360px] mx-auto px-unit-4 md:px-unit-5 lg:px-page-margin py-unit-8 md:py-unit-12 space-y-unit-6"
     >
-      <div className="air-panel air-panel-edge rounded-xl overflow-hidden">
+      <div className="air-panel air-panel-edge rounded-lg overflow-hidden">
         <div
           aria-hidden="true"
           className="air-accent-rule absolute top-0 left-0 right-0 opacity-85"
@@ -376,7 +376,7 @@ export const ExternalStructureSection: React.FC<ExternalStructureSectionProps> =
               type="button"
               onClick={() => setShowDimensions((prev) => !prev)}
               aria-pressed={showDimensions}
-              className={`min-h-[36px] px-3 rounded-md font-mono text-[11px] inline-flex items-center gap-1.5 border transition-colors ${
+              className={`h-9 px-3 rounded-sm font-mono text-[11px] inline-flex items-center gap-1.5 border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/60 ${
                 showDimensions
                   ? 'border-[var(--ap-cyan)]/70 bg-[var(--ap-electric)]/22 text-white'
                   : 'border-[var(--ap-hairline)] bg-white/[0.03] text-secondary-text hover:text-[var(--ap-ice)]'
@@ -389,13 +389,13 @@ export const ExternalStructureSection: React.FC<ExternalStructureSectionProps> =
             <div
               role="group"
               aria-label="Scale dimension reference"
-              className="flex items-center rounded-md border border-[var(--ap-hairline)] bg-[#050911] p-0.5"
+              className="flex flex-wrap items-center rounded-md border border-[var(--ap-hairline)] bg-[#050911] p-0.5"
             >
               <button
                 type="button"
                 onClick={() => setScaleMode('blueprint')}
                 aria-pressed={scaleMode === 'blueprint'}
-                className={`min-h-[30px] px-2.5 rounded font-mono text-[11px] transition-colors ${
+                className={`min-h-[36px] sm:min-h-[30px] px-2.5 rounded font-mono text-[11px] transition-colors ${
                   scaleMode === 'blueprint'
                     ? 'bg-[var(--ap-electric)]/25 text-white'
                     : 'text-secondary-text hover:text-[var(--ap-ice)]'
@@ -407,7 +407,7 @@ export const ExternalStructureSection: React.FC<ExternalStructureSectionProps> =
                 type="button"
                 onClick={() => setScaleMode('prototype')}
                 aria-pressed={scaleMode === 'prototype'}
-                className={`min-h-[30px] px-2.5 rounded font-mono text-[11px] transition-colors ${
+                className={`min-h-[36px] sm:min-h-[30px] px-2.5 rounded font-mono text-[11px] transition-colors ${
                   scaleMode === 'prototype'
                     ? 'bg-[var(--ap-electric)]/25 text-white'
                     : 'text-secondary-text hover:text-[var(--ap-ice)]'

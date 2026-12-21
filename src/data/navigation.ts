@@ -13,11 +13,11 @@ export type AirPurifierNavItem = NavItem<AirPurifierNavSectionId>;
  */
 export const WASTE_SORTER_NAV_ITEMS: ReadonlyArray<WasteSorterNavItem> = [
   { id: 'hero', label: 'Overview', href: '#hero' },
-  { id: 'engineering-design', label: 'Engineering', href: '#engineering-design' },
-  { id: 'component-library', label: 'CAD Library', href: '#component-library' },
-  { id: 'engineering-docs', label: 'Documentation', href: '#engineering-docs' },
-  { id: 'operating-cycle', label: 'Process', href: '#operating-cycle' },
+  { id: 'platform', label: '3D Viewer', href: '#platform' },
+  { id: 'component-library', label: '3D Component Library', href: '/component-library' },
   { id: 'specifications', label: 'Specs', href: '#specifications' },
+  { id: 'development', label: 'Roadmap', href: '#development' },
+  { id: 'engineering-docs', label: 'Docs', href: '#engineering-docs' },
 ];
 
 /** Backward-compatible export for any existing references. */

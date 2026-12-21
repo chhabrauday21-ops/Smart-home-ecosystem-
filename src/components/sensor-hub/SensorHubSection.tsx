@@ -24,7 +24,7 @@ export const SensorHubSection: React.FC = () => {
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-unit-4 pb-unit-4 border-b border-white/[0.08]">
             <div className="space-y-unit-2 max-w-2xl">
               <span className="font-mono text-label-sm uppercase text-[#E5A93C] block">
-                04 · CONCEPTUAL ONLY · NOT PRESENT IN SUPPLIED STL FILES
+                04 · CONCEPTUAL ONLY · NOT INCLUDED IN CAD MODEL
               </span>
               <HeadingReveal delay={0.04} yOffset={8}>
                 <h2 className="font-headline text-headline-md text-primary-text">
@@ -32,7 +32,7 @@ export const SensorHubSection: React.FC = () => {
                 </h2>
               </HeadingReveal>
               <p className="font-body text-body-md text-secondary-text">
-                No camera, moisture probes, metal detector coil, LED array, or sensor brackets exist in the supplied 24 binary STL files. This schematic documents conceptual sensing elements proposed for future evaluation above Hopper.stl / _trapdoor.stl — no sensor models or readings are verified.
+                No camera, moisture probes, metal detector coil, LED array, or sensor brackets exist in the mechanical CAD assembly. This schematic documents conceptual sensing elements proposed for future evaluation above the intake hopper and trapdoor — no sensor models or readings are verified.
               </p>
             </div>
 
@@ -42,10 +42,10 @@ export const SensorHubSection: React.FC = () => {
               </span>
               <div className="flex flex-col">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[#f0d9a4]">
-                  CAD REPO STATUS
+                  CAD MODEL STATUS
                 </span>
                 <span className="font-mono text-label-sm text-[#e8cf9b] whitespace-nowrap">
-                  Not in STL · To Be Confirmed
+                  Conceptual · To Be Confirmed
                 </span>
               </div>
             </div>

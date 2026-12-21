@@ -83,7 +83,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
         </span>
         <span
           className={`font-mono tracking-[0.04em] text-secondary-text whitespace-nowrap ${
-            size === 'sm' ? 'text-[8.5px]' : 'text-[9.5px]'
+            size === 'sm' ? 'text-[9.5px]' : 'text-[10px]'
           }`}
         >
           powered by <span className="text-primary font-medium">NEXA ai</span>

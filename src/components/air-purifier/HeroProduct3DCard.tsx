@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Box, RotateCcw } from 'lucide-react';
-import type { AerovexOperatingModeId } from '../../data/airPurifierData';
 import type { AerovexCanvasHandle } from './three/AerovexCanvas';
 import type { AerovexViewMode } from './three/aerovexParts';
 import {
@@ -19,15 +18,11 @@ const HERO_VIEW_MODES: ReadonlyArray<{ id: AerovexViewMode; label: string }> = [
 
 interface HeroProduct3DCardProps {
   active?: boolean;
-  mode: AerovexOperatingModeId;
-  fanLevel: 1 | 2 | 3;
   onInspectFull3D: () => void;
 }
 
 export const HeroProduct3DCard: React.FC<HeroProduct3DCardProps> = ({
   active = true,
-  mode,
-  fanLevel,
   onInspectFull3D,
 }) => {
   const canvasRef = useRef<AerovexCanvasHandle | null>(null);
@@ -76,7 +71,7 @@ export const HeroProduct3DCard: React.FC<HeroProduct3DCardProps> = ({
   };
 
   return (
-    <div className="air-panel air-panel-edge rounded-xl overflow-hidden max-w-[480px] mx-auto lg:max-w-none flex flex-col">
+    <div className="air-panel air-panel-edge rounded-lg overflow-hidden max-w-[480px] mx-auto lg:max-w-none flex flex-col">
       <div
         aria-hidden="true"
         className="air-accent-rule absolute top-0 left-0 right-0 z-10 opacity-85"
@@ -101,8 +96,8 @@ export const HeroProduct3DCard: React.FC<HeroProduct3DCardProps> = ({
                 <LazyAerovexCanvas
                   ref={canvasRef}
                   active={active}
-                  mode={mode}
-                  fanLevel={fanLevel}
+                  mode="auto"
+                  fanLevel={2}
                   exploded={0}
                   viewMode={viewMode}
                   showAirflow={false}
@@ -150,7 +145,7 @@ export const HeroProduct3DCard: React.FC<HeroProduct3DCardProps> = ({
                     type="button"
                     onClick={() => setViewMode(opt.id)}
                     aria-pressed={isSelected}
-                    className={`min-h-[26px] px-2 rounded font-mono text-[10px] whitespace-nowrap transition-colors ${
+                    className={`min-h-[34px] sm:min-h-[26px] px-2.5 sm:px-2 rounded font-mono text-[10px] whitespace-nowrap transition-colors ${
                       isSelected
                         ? 'bg-[var(--ap-electric)]/30 text-white'
                         : 'text-[var(--ap-ice)]/75 hover:text-white'
@@ -180,7 +175,7 @@ export const HeroProduct3DCard: React.FC<HeroProduct3DCardProps> = ({
                 type="button"
                 onClick={() => handlePreset(preset.id)}
                 aria-pressed={isSelected}
-                className={`min-h-[30px] px-2.5 rounded font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors ${
+                className={`min-h-[36px] sm:min-h-[30px] px-2.5 rounded font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors ${
                   isSelected
                     ? 'border-[var(--ap-cyan)]/70 bg-[var(--ap-electric)]/24 text-white'
                     : 'border-transparent bg-white/[0.03] text-secondary-text hover:text-[var(--ap-ice)] hover:bg-white/[0.06]'
@@ -195,7 +190,7 @@ export const HeroProduct3DCard: React.FC<HeroProduct3DCardProps> = ({
         <button
           type="button"
           onClick={handleReset}
-          className="min-h-[30px] px-2.5 rounded border border-[var(--ap-hairline)] bg-white/[0.03] hover:border-[var(--ap-cyan)]/55 font-mono text-[11px] text-secondary-text hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+          className="min-h-[36px] sm:min-h-[30px] px-2.5 rounded border border-[var(--ap-hairline)] bg-white/[0.03] hover:border-[var(--ap-cyan)]/55 font-mono text-[11px] text-secondary-text hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
         >
           <RotateCcw size={11} aria-hidden="true" />
           <span>Reset</span>

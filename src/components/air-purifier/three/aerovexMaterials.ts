@@ -220,8 +220,8 @@ function createStudioPlinthTexture(): THREE.CanvasTexture {
 
 function drawDisplayScreen(
   ctx: CanvasRenderingContext2D,
-  mode: AerovexOperatingModeId,
-  fanLevel: 1 | 2 | 3,
+  _mode: AerovexOperatingModeId,
+  _fanLevel: 1 | 2 | 3,
 ) {
   const w = ctx.canvas.width;
   const h = ctx.canvas.height;
@@ -229,10 +229,9 @@ function drawDisplayScreen(
   ctx.fillStyle = '#03060c';
   ctx.fillRect(0, 0, w, h);
 
-  const glowAlpha = mode === 'sleep' ? 0.12 : mode === 'auto' ? 0.2 : 0.26;
   const bgGlow = ctx.createRadialGradient(w * 0.5, h * 0.48, 12, w * 0.5, h * 0.48, w * 0.62);
-  bgGlow.addColorStop(0, `rgba(47, 142, 255, ${glowAlpha})`);
-  bgGlow.addColorStop(0.55, `rgba(34, 211, 238, ${glowAlpha * 0.4})`);
+  bgGlow.addColorStop(0, 'rgba(47, 142, 255, 0.2)');
+  bgGlow.addColorStop(0.55, 'rgba(34, 211, 238, 0.08)');
   bgGlow.addColorStop(1, 'rgba(3, 6, 12, 0)');
   ctx.fillStyle = bgGlow;
   ctx.fillRect(0, 0, w, h);
@@ -241,14 +240,14 @@ function drawDisplayScreen(
   ctx.lineWidth = 2;
   ctx.strokeRect(14, 14, w - 28, h - 28);
 
-  ctx.fillStyle = 'rgba(148, 178, 214, 0.78)';
+  ctx.fillStyle = 'rgba(148, 178, 214, 0.8)';
   ctx.font = '500 17px "Spline Sans Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('PUBLIC AQI', 34, 48);
+  ctx.fillText('AEROSENTINEL', 34, 48);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(34, 211, 238, 0.88)';
-  ctx.fillText('ESP32 SIM', w - 34, 48);
+  ctx.fillText('CONCEPT', w - 34, 48);
 
   ctx.strokeStyle = 'rgba(130, 172, 224, 0.2)';
   ctx.lineWidth = 1.5;
@@ -257,41 +256,20 @@ function drawDisplayScreen(
   ctx.lineTo(w - 34, 66);
   ctx.stroke();
 
-  const simAqi = mode === 'sleep' ? '36' : fanLevel === 3 ? '28' : '32';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#e6f1ff';
-  ctx.font = '600 64px "Outfit", system-ui, sans-serif';
-  ctx.fillText(`${simAqi}`, 34, 144);
+  ctx.font = '600 44px "Outfit", system-ui, sans-serif';
+  ctx.fillText('AQI DISPLAY', 34, 134);
 
-  ctx.fillStyle = 'rgba(34, 211, 238, 0.9)';
-  ctx.font = '600 22px "Spline Sans Mono", monospace';
-  ctx.fillText('NORMAL', 132, 138);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(148, 178, 214, 0.75)';
+  ctx.fillStyle = 'rgba(148, 178, 214, 0.72)';
   ctx.font = '500 16px "Spline Sans Mono", monospace';
-  ctx.fillText('PWM STEP', w - 34, 110);
-  ctx.fillStyle = '#d6e9ff';
-  ctx.font = '600 38px "Spline Sans Mono", monospace';
-  ctx.fillText(`${fanLevel}/3`, w - 34, 152);
+  ctx.fillText('BLUEPRINT CONCEPT PANEL', 34, 168);
 
-  const barGap = 12;
-  const barTotalW = w - 68;
-  const barW = (barTotalW - barGap * 2) / 3;
-  const barY = 196;
-  const barH = 14;
-  for (let i = 1; i <= 3; i++) {
-    const bx = 34 + (i - 1) * (barW + barGap);
-    ctx.fillStyle = 'rgba(148, 178, 214, 0.14)';
-    ctx.fillRect(bx, barY, barW, barH);
-    if (i <= fanLevel) {
-      const grad = ctx.createLinearGradient(bx, barY, bx + barW, barY);
-      grad.addColorStop(0, '#2f8eff');
-      grad.addColorStop(1, '#22d3ee');
-      ctx.fillStyle = grad;
-      ctx.fillRect(bx, barY, barW, barH);
-    }
-  }
+  const grad = ctx.createLinearGradient(34, 200, w - 34, 200);
+  grad.addColorStop(0, '#2f8eff');
+  grad.addColorStop(1, '#22d3ee');
+  ctx.fillStyle = grad;
+  ctx.fillRect(34, 198, w - 68, 10);
 }
 
 export function createAerovexMaterials(

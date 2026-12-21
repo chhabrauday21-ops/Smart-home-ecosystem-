@@ -8,11 +8,10 @@ import {
 
 const WASTE_SORTER_SECTIONS: ReadonlyArray<WasteSorterNavSectionId> = [
   'hero',
-  'engineering-design',
-  'sensor-hub',
-  'carousel-showcase',
-  'operating-cycle',
+  'platform',
   'specifications',
+  'development',
+  'engineering-docs',
 ];
 
 const AIR_PURIFIER_SECTIONS: ReadonlyArray<AirPurifierNavSectionId> = [

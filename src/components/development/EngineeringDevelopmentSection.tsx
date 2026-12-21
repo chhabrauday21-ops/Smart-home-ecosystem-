@@ -619,7 +619,7 @@ export const EngineeringDevelopmentSection: React.FC<EngineeringDevelopmentSecti
                 <span className="font-mono text-[10px] text-primary tabular-nums">
                   0{stage.number}
                 </span>
-                <span className={`font-mono text-[9px] uppercase truncate ${statusClass}`}>
+                <span className={`font-mono text-[10px] uppercase truncate ${statusClass}`}>
                   {stage.status === 'CONFIRMED BLUEPRINT'
                     ? 'Confirmed'
                     : stage.status === 'PROPOSED WORK'

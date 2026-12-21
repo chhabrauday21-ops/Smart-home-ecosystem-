@@ -37,7 +37,7 @@ export const COMPONENT_LIBRARY_CATEGORIES: readonly ComponentLibraryCategoryDef[
     id: 'carousel-assembly',
     label: 'Carousel Assembly',
     shortLabel: 'Carousel',
-    description: 'Circular Ø184.00 mm rotating platform and four identical 84° sector bins (bin_x4.stl).',
+    description: 'Circular Ø184.00 mm rotating platform and four identical 84° sector bins.',
   },
   {
     id: 'central-shaft',
@@ -55,7 +55,7 @@ export const COMPONENT_LIBRARY_CATEGORIES: readonly ComponentLibraryCategoryDef[
     id: 'hopper-trapdoor',
     label: 'Hopper and Trapdoor',
     shortLabel: 'Hopper',
-    description: 'Upper waste intake chute (Hopper.stl) and bottom hinged trapdoor (_trapdoor.stl).',
+    description: 'Upper waste intake chute and bottom hinged trapdoor.',
   },
   {
     id: 'linkage-pivot',
@@ -196,12 +196,12 @@ export const CAD_COMPONENT_LIBRARY: readonly CadLibraryEntry[] = (() => {
       subsystem,
       subsystemLabel: SUBSYSTEM_LABEL_MAP[subsystem],
       instanceCount: counts.get(file) ?? 1,
-      verifiedDims: partConfig.verifiedDims ?? 'Measured from STL mesh',
+      verifiedDims: partConfig.verifiedDims ?? 'Measured from 3D geometry',
       fallbackMaxDimMm: parseMaxDimFallback(partConfig.verifiedDims ?? ''),
       status: partConfig.status === 'UNIDENTIFIED ROLE' ? 'UNIDENTIFIED ROLE' : 'VERIFIED CAD',
-      notes: partConfig.notes ?? 'Verified geometry from original repository STL.',
+      notes: partConfig.notes ?? 'Verified geometry from the mechanical CAD assembly.',
       unknownNotes:
-        partConfig.unknownNotes ?? 'Material, tolerances, and hardware details not specified in supplied CAD files.',
+        partConfig.unknownNotes ?? 'Material, tolerances, and hardware details not specified in supplied CAD documentation.',
       partConfig,
     });
   }

@@ -40,7 +40,7 @@ interface ReviewNote {
 
 const SUBSYSTEM_OPTIONS: { value: SubsystemKey; label: string }[] = [
   { value: 'enclosure', label: 'Hexagonal Enclosure' },
-  { value: 'carousel', label: 'Five-Bin Carousel' },
+  { value: 'carousel', label: 'Four-Bin Carousel' },
   { value: 'sensor-hub', label: 'Fixed Sensor Hub' },
   { value: 'trapdoor', label: 'Trapdoor Mechanism' },
   { value: 'drive', label: 'Drive & Shaft Assembly' },
@@ -380,7 +380,7 @@ export const AccountNotesModal: React.FC<AccountNotesModalProps> = ({ open, onCl
                           maxLength={120}
                           disabled={saving || !profileReady}
                           placeholder="e.g., Check trapdoor hinge clearance"
-                          className="w-full min-h-[40px] rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 text-body-md text-primary-text placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                          className="w-full min-h-[42px] sm:min-h-[40px] rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 text-[16px] sm:text-body-md text-primary-text placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
                         />
                       </label>
                       <label className="flex flex-col gap-1.5">
@@ -391,7 +391,7 @@ export const AccountNotesModal: React.FC<AccountNotesModalProps> = ({ open, onCl
                           value={subsystem}
                           onChange={(e) => setSubsystem(e.target.value as SubsystemKey)}
                           disabled={saving || !profileReady}
-                          className="w-full min-h-[40px] rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 text-body-md text-primary-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                          className="w-full min-h-[42px] sm:min-h-[40px] rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 text-[16px] sm:text-body-md text-primary-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
                         >
                           {SUBSYSTEM_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -416,7 +416,7 @@ export const AccountNotesModal: React.FC<AccountNotesModalProps> = ({ open, onCl
                         maxLength={1000}
                         disabled={saving || !profileReady}
                         placeholder="Record design questions, tolerances, or verification items…"
-                        className="w-full rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 py-2 text-body-md text-primary-text placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60 resize-y"
+                        className="w-full rounded-sm bg-primary-background border border-white/[0.12] px-unit-3 py-2 text-[16px] sm:text-body-md text-primary-text placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60 resize-y"
                       />
                     </label>
 
@@ -500,7 +500,7 @@ export const AccountNotesModal: React.FC<AccountNotesModalProps> = ({ open, onCl
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleAdvanceStatus(note, 'reviewed')}
-                                    className="px-unit-3 h-8 rounded-sm border border-white/[0.12] text-label-sm font-mono text-secondary-text hover:text-primary-text hover:border-primary/40 disabled:opacity-50 transition-colors"
+                                    className="px-unit-3 h-9 sm:h-8 rounded-sm border border-white/[0.12] text-label-sm font-mono text-secondary-text hover:text-primary-text hover:border-primary/40 disabled:opacity-50 transition-colors"
                                   >
                                     Mark reviewed
                                   </button>
@@ -510,7 +510,7 @@ export const AccountNotesModal: React.FC<AccountNotesModalProps> = ({ open, onCl
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleAdvanceStatus(note, 'resolved')}
-                                    className="px-unit-3 h-8 rounded-sm border border-success/35 text-label-sm font-mono text-success hover:bg-success/10 disabled:opacity-50 transition-colors"
+                                    className="px-unit-3 h-9 sm:h-8 rounded-sm border border-success/35 text-label-sm font-mono text-success hover:bg-success/10 disabled:opacity-50 transition-colors"
                                   >
                                     Resolve & lock
                                   </button>
@@ -519,7 +519,7 @@ export const AccountNotesModal: React.FC<AccountNotesModalProps> = ({ open, onCl
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => void handleDeleteNote(note.id)}
-                                  className="px-unit-3 h-8 rounded-sm border border-error/30 text-label-sm font-mono text-error hover:bg-error/10 disabled:opacity-50 transition-colors"
+                                  className="px-unit-3 h-9 sm:h-8 rounded-sm border border-error/30 text-label-sm font-mono text-error hover:bg-error/10 disabled:opacity-50 transition-colors"
                                 >
                                   Delete
                                 </button>

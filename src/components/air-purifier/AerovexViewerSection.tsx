@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import {
   AEROVEX_DISCLAIMER,
-  AerovexOperatingModeId,
 } from '../../data/airPurifierData';
 import {
   AIRFLOW_DISCLAIMER,
@@ -67,16 +66,11 @@ export interface ViewerFocusRequest {
 
 interface AerovexViewerSectionProps {
   active?: boolean;
-  mode: AerovexOperatingModeId;
-  fanLevel: 1 | 2 | 3;
   focusRequest?: ViewerFocusRequest | null;
-  onSelectMode?: (mode: AerovexOperatingModeId) => void;
 }
 
 export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
   active = true,
-  mode,
-  fanLevel,
   focusRequest,
 }) => {
   const canvasRef = useRef<AerovexCanvasHandle | null>(null);
@@ -91,7 +85,9 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
   const [showLabels, setShowLabels] = useState(true);
   const [selectedPart, setSelectedPart] = useState<AerovexPartId | null>(null);
   const [hoveredPart, setHoveredPart] = useState<AerovexPartId | null>(null);
-  const [dockOpen, setDockOpen] = useState(true);
+  const [dockOpen, setDockOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true,
+  );
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [shouldMountCanvas, setShouldMountCanvas] = useState(
     () => typeof IntersectionObserver === 'undefined',
@@ -343,7 +339,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
       : null;
 
   return (
-    <div className="air-panel air-panel-edge rounded-xl overflow-hidden">
+    <div className="air-panel air-panel-edge rounded-lg overflow-hidden">
       <div
         aria-hidden="true"
         className="air-accent-rule absolute top-0 left-0 right-0 opacity-85 z-10"
@@ -379,10 +375,13 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
       {/* Unobstructed 3D Viewport + Collapsible Bottom Dock */}
       <div
         ref={viewportRef}
-        className="relative w-full h-[clamp(460px,66vh,660px)] bg-[#050911] overflow-hidden"
+        className="relative w-full h-[clamp(380px,62svh,660px)] sm:h-[clamp(460px,66vh,660px)] bg-[#050911] overflow-hidden"
       >
-        <div className="pointer-events-none absolute top-3 left-4 z-10 font-mono text-[11px] text-white/60">
-          Drag to rotate 360° · Right-drag / Shift to pan · Scroll to zoom · Click component
+        <div className="pointer-events-none absolute top-3 left-4 right-4 sm:right-auto z-10 font-mono text-[11px] text-white/60 truncate">
+          <span className="sm:hidden">Drag to rotate · Pinch zoom · Tap part</span>
+          <span className="hidden sm:inline">
+            Drag to rotate 360° · Right-drag / Shift to pan · Scroll to zoom · Click component
+          </span>
         </div>
 
         <div className="pointer-events-none absolute top-3 right-4 z-10 hidden sm:block font-mono text-[11px] text-[var(--ap-ice)]/75">
@@ -423,8 +422,8 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                 <LazyAerovexCanvas
                   ref={canvasRef}
                   active={active}
-                  mode={mode}
-                  fanLevel={fanLevel}
+                  mode="auto"
+                  fanLevel={2}
                   exploded={exploded}
                   viewMode={viewMode}
                   showAirflow={showAirflow}
@@ -467,7 +466,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
               onClick={() => setDockOpen((prev) => !prev)}
               aria-expanded={dockOpen}
               aria-controls="ap-3d-control-dock"
-              className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-t-md rounded-b-sm border border-[var(--ap-hairline-strong)] bg-[rgba(7,12,22,0.94)] px-3 py-1 font-mono text-[11px] text-[var(--ap-ice)]/85 hover:text-white hover:border-[var(--ap-cyan)]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
+              className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 rounded-t-md rounded-b-sm border border-[var(--ap-hairline-strong)] bg-[rgba(7,12,22,0.94)] px-3.5 sm:px-3 py-1.5 sm:py-1 font-mono text-[11px] text-[var(--ap-ice)]/85 hover:text-white hover:border-[var(--ap-cyan)]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
             >
               {dockOpen ? (
                 <>
@@ -484,7 +483,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
 
             <div
               id="ap-3d-control-dock"
-              className={`pointer-events-auto w-full max-w-[min(920px,96%)] rounded-xl border border-[var(--ap-hairline-strong)] bg-[rgba(7,12,22,0.95)] shadow-[0_12px_36px_-10px_rgba(0,0,0,0.85)] transition-all duration-200 ${
+              className={`pointer-events-auto w-full max-w-[min(920px,96%)] max-h-[52vh] sm:max-h-none overflow-y-auto sm:overflow-visible rounded-lg border border-[var(--ap-hairline-strong)] bg-[rgba(7,12,22,0.95)] shadow-[0_12px_36px_-10px_rgba(0,0,0,0.85)] transition-all duration-200 ${
                 dockOpen
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 translate-y-4 pointer-events-none h-0 overflow-hidden border-0'
@@ -503,7 +502,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                         type="button"
                         onClick={() => handleSetRotateMode(true)}
                         aria-pressed={autoRotate}
-                        className={`min-h-[28px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
+                        className={`min-h-[36px] sm:min-h-[28px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                           autoRotate
                             ? 'bg-[var(--ap-electric)]/30 text-white'
                             : 'text-secondary-text hover:text-[var(--ap-ice)]'
@@ -516,7 +515,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                         type="button"
                         onClick={() => handleSetRotateMode(false)}
                         aria-pressed={!autoRotate}
-                        className={`min-h-[28px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
+                        className={`min-h-[36px] sm:min-h-[28px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                           !autoRotate
                             ? 'bg-[var(--ap-electric)]/30 text-white'
                             : 'text-secondary-text hover:text-[var(--ap-ice)]'
@@ -540,7 +539,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                             type="button"
                             onClick={() => handleSelectPresentationMode(opt.id)}
                             aria-pressed={activeBtn}
-                            className={`min-h-[30px] px-2.5 rounded-md font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
+                            className={`min-h-[36px] sm:min-h-[30px] px-2.5 rounded-md font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                               activeBtn
                                 ? 'border-[var(--ap-cyan)]/75 bg-[var(--ap-electric)]/26 text-white'
                                 : 'border-transparent bg-white/[0.03] text-secondary-text hover:text-[var(--ap-ice)] hover:bg-white/[0.07]'
@@ -557,7 +556,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                     type="button"
                     onClick={handleToggleAirflow}
                     aria-pressed={showAirflow}
-                    className={`min-h-[30px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
+                    className={`min-h-[36px] sm:min-h-[30px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                       showAirflow
                         ? 'border-[var(--ap-cyan)]/60 bg-[var(--ap-electric)]/22 text-[var(--ap-ice)]'
                         : 'border-[var(--ap-hairline)] bg-white/[0.03] text-secondary-text hover:text-[var(--ap-ice)]'
@@ -595,7 +594,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                         type="button"
                         onClick={() => setShowLabels((prev) => !prev)}
                         aria-pressed={showLabels}
-                        className={`min-h-[28px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
+                        className={`min-h-[36px] sm:min-h-[28px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                           showLabels
                             ? 'border-[var(--ap-cyan)]/60 bg-[var(--ap-electric)]/20 text-[var(--ap-ice)]'
                             : 'border-[var(--ap-hairline)] bg-white/[0.03] text-secondary-text hover:text-[var(--ap-ice)]'
@@ -609,7 +608,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                     <button
                       type="button"
                       onClick={handleReassemble}
-                      className="min-h-[28px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap border border-[var(--ap-hairline-strong)] bg-white/[0.05] text-[var(--ap-ice)] hover:bg-white/[0.1] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
+                      className="min-h-[36px] sm:min-h-[28px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap border border-[var(--ap-hairline-strong)] bg-white/[0.05] text-[var(--ap-ice)] hover:bg-white/[0.1] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
                     >
                       <Minimize2 size={11} strokeWidth={1.9} aria-hidden="true" />
                       <span>Reassemble</span>
@@ -632,7 +631,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                           type="button"
                           onClick={() => handlePreset(preset.id)}
                           aria-pressed={activeBtn}
-                          className={`min-h-[30px] px-2.5 rounded-md font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
+                          className={`min-h-[36px] sm:min-h-[30px] px-2.5 rounded-md font-mono text-[11px] whitespace-nowrap shrink-0 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70 ${
                             activeBtn
                               ? 'border-[var(--ap-cyan)]/60 bg-[var(--ap-electric)]/22 text-white'
                               : 'border-transparent bg-white/[0.03] text-secondary-text hover:text-[var(--ap-ice)] hover:bg-white/[0.07]'
@@ -647,7 +646,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleResetCamera}
-                    className="min-h-[30px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap shrink-0 border border-[var(--ap-hairline)] bg-white/[0.03] text-secondary-text hover:text-white hover:border-[var(--ap-cyan)]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
+                    className="min-h-[36px] sm:min-h-[30px] px-2.5 rounded-md inline-flex items-center gap-1.5 font-mono text-[11px] whitespace-nowrap shrink-0 border border-[var(--ap-hairline)] bg-white/[0.03] text-secondary-text hover:text-white hover:border-[var(--ap-cyan)]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ap-cyan)]/70"
                   >
                     <RotateCcw size={12} strokeWidth={1.9} aria-hidden="true" />
                     <span>Reset Camera</span>
@@ -720,7 +719,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                   }`}
                 >
                   <Play size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>Start Animation</span>
+                  <span>Play Flow Demo</span>
                 </button>
 
                 <button
@@ -827,7 +826,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                   <span className="font-mono text-[11px] text-[var(--ap-cyan)]/85 shrink-0">
                     {showAirflow
                       ? 'Select any stage above to isolate it'
-                      : 'Press Start Animation to launch cutaway flow'}
+                      : 'Press Play Flow Demo to preview cutaway airflow'}
                   </span>
                 </>
               )}
@@ -882,7 +881,7 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                       </span>
                       <span className="font-mono text-[11px] truncate">{meta.label}</span>
                     </span>
-                    <span className="font-mono text-[9px] text-secondary-text/80 shrink-0">
+                    <span className="font-mono text-[10px] text-secondary-text/80 shrink-0">
                       {meta.isInternal ? 'Internal' : 'Exterior'}
                     </span>
                   </button>
@@ -930,9 +929,9 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
 
                       <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
                         <div className="space-y-1">
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--ap-cyan)] flex items-center gap-2">
+                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--ap-cyan)] flex flex-wrap items-center gap-2">
                             <span>Documented Function</span>
-                            <span className="text-[9px] text-[var(--ap-ice)]/75">
+                            <span className="text-[10px] text-[var(--ap-ice)]/75">
                               ({meta.functionStatus})
                             </span>
                           </dt>
@@ -941,9 +940,9 @@ export const AerovexViewerSection: React.FC<AerovexViewerSectionProps> = ({
                           </dd>
                         </div>
                         <div className="space-y-1">
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--ap-cyan)] flex items-center gap-2">
+                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--ap-cyan)] flex flex-wrap items-center gap-2">
                             <span>Verified Dimensions</span>
-                            <span className="text-[9px] text-[var(--ap-ice)]/75">
+                            <span className="text-[10px] text-[var(--ap-ice)]/75">
                               ({meta.dimensionsStatus})
                             </span>
                           </dt>

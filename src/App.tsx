@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AirPurifierPage } from './components/air-purifier/AirPurifierPage';
@@ -20,6 +20,7 @@ import {
 import { useActiveSection } from './hooks/useActiveSection';
 import { useKeyboardShortcut } from './hooks/useKeyboardShortcut';
 import { PageLayout } from './layouts/PageLayout';
+import { ComponentLibraryPage } from './pages/ComponentLibraryPage';
 import { LandingPage } from './pages/LandingPage';
 import {
   AirPurifierNavSectionId,
@@ -30,9 +31,18 @@ import {
 } from './types/strata';
 import { getScrollBehavior } from './utils/motion';
 
+type WasteRoute = '/' | '/component-library';
+
+function getInitialWasteRoute(): WasteRoute {
+  if (typeof window === 'undefined') return '/';
+  const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/component-library' ? '/component-library' : '/';
+}
+
 function AppContent() {
   const { user } = useFirebase();
   const { productMode, setProductMode } = useProductMode();
+  const [wasteRoute, setWasteRoute] = useState<WasteRoute>(getInitialWasteRoute);
   const {
     activeSection,
     setActiveSection,
@@ -44,15 +54,68 @@ function AppContent() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [activeSpecId, setActiveSpecId] = useState<FeatureSpecId | null>(null);
   const [activeSheetId, setActiveSheetId] = useState<InfoSheetId | null>(null);
-  const [navTrigger, setNavTrigger] = useState<{ id: string; seq: number } | null>(null);
+
+  // If a user lands directly on /component-library, ensure Waste Sorter mode is active
+  useEffect(() => {
+    if (getInitialWasteRoute() === '/component-library' && productMode !== 'waste-sorter') {
+      setProductMode('waste-sorter');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Support browser Back / Forward navigation between / and /component-library
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = getInitialWasteRoute();
+      setWasteRoute(next);
+      if (next === '/component-library') {
+        setProductMode('waste-sorter');
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [setProductMode]);
+
+  const navigateWasteRoute = useCallback(
+    (nextRoute: WasteRoute, targetSectionId?: ScrollSectionId) => {
+      if (typeof window !== 'undefined') {
+        const currentNormalized = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (currentNormalized !== nextRoute) {
+          window.history.pushState({}, '', nextRoute);
+        }
+      }
+      setWasteRoute(nextRoute);
+      if (nextRoute === '/component-library') {
+        setActiveSection('component-library');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      if (targetSectionId) {
+        if (isWasteSorterNavId(targetSectionId)) {
+          setActiveSection(targetSectionId);
+        }
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            scrollToProductSection('waste-sorter', targetSectionId, getScrollBehavior());
+          });
+        });
+      } else {
+        setActiveSection('hero');
+        window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+      }
+    },
+    [setActiveSection]
+  );
 
   const handleCloseAllOverlays = useCallback(() => {
     setCommandOpen(false);
     setNotesOpen(false);
     setActiveSpecId(null);
     setActiveSheetId(null);
-    syncToVisibleSection();
-  }, [syncToVisibleSection]);
+    if (wasteRoute === '/') syncToVisibleSection();
+  }, [syncToVisibleSection, wasteRoute]);
 
   const handleToggleCommand = useCallback(() => {
     setNotesOpen(false);
@@ -66,9 +129,15 @@ function AppContent() {
       setActiveSpecId(null);
       setActiveSheetId(null);
       setCommandOpen(false);
+      if (nextMode === 'air-purifier' && wasteRoute === '/component-library') {
+        if (typeof window !== 'undefined') {
+          window.history.pushState({}, '', '/');
+        }
+        setWasteRoute('/');
+      }
       setProductMode(nextMode);
     },
-    [setProductMode]
+    [setProductMode, wasteRoute]
   );
 
   useKeyboardShortcut({
@@ -79,35 +148,49 @@ function AppContent() {
   const scrollToSection = useCallback(
     (id: ScrollSectionId) => {
       if (productMode !== 'waste-sorter') return;
+      if (id === 'component-library') {
+        navigateWasteRoute('/component-library');
+        return;
+      }
+      if (wasteRoute !== '/') {
+        navigateWasteRoute('/', id);
+        return;
+      }
       if (isWasteSorterNavId(id)) {
         setActiveSection(id);
       }
-      setNavTrigger((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           scrollToProductSection('waste-sorter', id, getScrollBehavior());
         });
       });
     },
-    [productMode, setActiveSection]
+    [navigateWasteRoute, productMode, setActiveSection, wasteRoute]
   );
 
   const handleSelectNavSection = useCallback(
     (id: NavSectionId) => {
       if (productMode !== 'waste-sorter') return;
-      setActiveSection(id);
       if (id === 'docs') {
         setActiveSheetId('docs');
         return;
       }
-      setNavTrigger((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
+      if (id === 'component-library') {
+        navigateWasteRoute('/component-library');
+        return;
+      }
+      if (wasteRoute !== '/') {
+        navigateWasteRoute('/', id);
+        return;
+      }
+      setActiveSection(id);
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           scrollToProductSection('waste-sorter', id, getScrollBehavior());
         });
       });
     },
-    [productMode, setActiveSection]
+    [navigateWasteRoute, productMode, setActiveSection, wasteRoute]
   );
 
   const handleSelectAirSection = useCallback(
@@ -121,28 +204,38 @@ function AppContent() {
     [productMode, setActiveAirSection]
   );
 
+  const effectiveActiveSection: NavSectionId =
+    wasteRoute === '/component-library' ? 'component-library' : activeSection;
+
   return (
     <MotionConfig reducedMotion="user">
       <PageLayout
         productMode={productMode}
         onChangeProductMode={handleSwitchProductMode}
-        activeSection={activeSection}
+        activeSection={effectiveActiveSection}
         onSelectSection={handleSelectNavSection}
         activeAirSection={activeAirSection}
         onSelectAirSection={handleSelectAirSection}
         onScrollToSection={scrollToSection}
+        onOpenComponentLibrary={() => navigateWasteRoute('/component-library')}
         onOpenCommand={() => setCommandOpen(true)}
         onOpenNotes={() => setNotesOpen(true)}
         signedIn={Boolean(user)}
         onInspectSpec={(specId) => setActiveSpecId(specId)}
         onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
         wasteSorterContent={
-          <LandingPage
-            navTrigger={navTrigger}
-            onScrollToSection={scrollToSection}
-            onInspectSpec={(specId) => setActiveSpecId(specId)}
-            onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
-          />
+          wasteRoute === '/component-library' ? (
+            <ComponentLibraryPage
+              onBackToOverview={() => navigateWasteRoute('/')}
+            />
+          ) : (
+            <LandingPage
+              onScrollToSection={scrollToSection}
+              onOpenComponentLibrary={() => navigateWasteRoute('/component-library')}
+              onInspectSpec={(specId) => setActiveSpecId(specId)}
+              onOpenSheet={(sheetId) => setActiveSheetId(sheetId)}
+            />
+          )
         }
         renderAirPurifierContent={(enterKey, isActive) => (
           <AirPurifierPage
@@ -159,7 +252,7 @@ function AppContent() {
         onSwitchMode={handleSwitchProductMode}
         onClose={() => {
           setCommandOpen(false);
-          syncToVisibleSection();
+          if (wasteRoute === '/') syncToVisibleSection();
         }}
         onSelectSection={handleSelectNavSection}
         onScrollToSection={scrollToSection}

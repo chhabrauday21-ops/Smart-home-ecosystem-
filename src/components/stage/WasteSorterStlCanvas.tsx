@@ -657,6 +657,7 @@ export const WasteSorterStlCanvas = React.forwardRef<
       canvasEl.style.display = 'block';
       canvasEl.style.width = '100%';
       canvasEl.style.height = '100%';
+      canvasEl.style.touchAction = allowTouchDrag ? 'none' : 'pan-y';
       canvasEl.setAttribute('aria-hidden', 'true');
       container.replaceChildren(canvasEl);
 
@@ -776,7 +777,7 @@ export const WasteSorterStlCanvas = React.forwardRef<
       controls.touches = allowTouchDrag
         ? {
             ONE: THREE.TOUCH.ROTATE,
-            TWO: allowWheelZoom ? THREE.TOUCH.DOLLY_PAN : THREE.TOUCH.DOLLY_ROTATE,
+            TWO: allowWheelZoom && allowPan ? THREE.TOUCH.DOLLY_PAN : THREE.TOUCH.DOLLY_ROTATE,
           }
         : {
             ONE: THREE.TOUCH.ROTATE,
@@ -2547,7 +2548,7 @@ export const WasteSorterStlCanvas = React.forwardRef<
           emitSimEvent(
             'Waste Input',
             'active',
-            `Cycle started — feeding ${SAMPLE_SHAPE_LABELS[shape]} into Hopper.stl (target: Bin ${simTargetBinIndex + 1}).`,
+            `Cycle started — feeding ${SAMPLE_SHAPE_LABELS[shape]} into the intake hopper (target: Bin ${simTargetBinIndex + 1}).`,
           );
           emitMotionTelemetry(performance.now(), true);
           requestRender();

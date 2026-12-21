@@ -29,21 +29,21 @@ export const DEVELOPMENT_STAGES: readonly DevelopmentStageSpec[] = [
     id: 'established-blueprint',
     number: 1,
     code: 'STAGE 01',
-    title: 'Verified CAD STL mechanical baseline',
+    title: 'Verified mechanical CAD baseline',
     status: 'CONFIRMED BLUEPRINT',
     summary:
-      'The supplied 24 binary STL files (DWG WS-01A, Autowaste Solutions Inc.) establish the verified mechanical geometry: 450.00 × 250.00 × 216.51 mm hexagonal frame (mm, Z-up), 18 × Ø10 mm corner rods, 12 × 6.50 mm panels, Ø184 mm rotating platform with four 84° sector bins (Bin 1–Bin 4), Ø16 mm central shaft, top-mounted compound gear train, Hopper.stl, _trapdoor.stl, link_bar.stl, and 3 mm hinge pin.',
+      'The verified mechanical CAD model (DWG WS-01A, Autowaste Solutions Inc.) establishes the core geometry: 450.00 × 250.00 × 216.51 mm hexagonal frame (mm, Z-up), 18 × Ø10 mm corner rods, 12 × 6.50 mm panels, Ø184 mm rotating platform with four 84° sector bins (Bin 1–Bin 4), Ø16 mm central shaft, top-mounted compound gear train, intake hopper, hinged trapdoor, link bar, and 3 mm hinge pin.',
     keyTopics: [
-      '450.00 mm (Z) × 250.00 mm (X) × 216.51 mm (Y) STL envelope',
-      'Four identical bin_x4.stl sector bins (84° span, 255 mm tall)',
-      'Top-mounted gear_tray.stl with pinion, compound gears A & B, Ø39 mm flange',
-      'Upper Hopper.stl, hinged _trapdoor.stl, link_bar.stl, and hinge_pin 3mm.stl',
+      '450.00 mm (Z) × 250.00 mm (X) × 216.51 mm (Y) overall envelope',
+      'Four identical sector bins (84° span, 255 mm tall)',
+      'Top-mounted gearbox tray with pinion, compound gears A & B, Ø39 mm flange',
+      'Upper intake hopper, hinged trapdoor, link bar, and 3 mm hinge pin',
     ],
     deliverables: [
-      'Verified 24-file STL assembly manifest (50 placed instances)',
-      'Confirmed boundary between verified mesh geometry and absent electronics',
+      'Verified 23-component CAD assembly (50 placed instances)',
+      'Confirmed boundary between verified geometry and absent electronics',
     ],
-    gateCriterion: 'Mesh geometry verified from binary STLs; not manufacturing tolerances.',
+    gateCriterion: 'Geometry verified from 3D CAD assembly; not manufacturing tolerances.',
   },
   {
     id: 'proposed-improvements',
@@ -52,9 +52,9 @@ export const DEVELOPMENT_STAGES: readonly DevelopmentStageSpec[] = [
     title: 'Proposed engineering improvements',
     status: 'PROPOSED WORK',
     summary:
-      'Conceptual additions proposed to transition the mechanical STL prototype toward automated operation. None of these items exist in the supplied CAD files yet.',
+      'Conceptual additions proposed to transition the mechanical prototype toward automated operation. None of these items exist in the supplied CAD model yet.',
     keyTopics: [
-      'Selecting drive motor & controller architecture to power motor_pinion.stl (Ø4 mm bore)',
+      'Selecting drive motor & controller architecture to power the motor pinion (Ø4 mm bore)',
       'Designing carousel homing to establish a repeatable Bin 1 zero reference',
       'Confirming four-bin indexing targets (configurable 90° nominal assumption)',
       'Specifying trapdoor servo mount, horn geometry, and linkage retention',
@@ -72,11 +72,11 @@ export const DEVELOPMENT_STAGES: readonly DevelopmentStageSpec[] = [
     title: 'Unresolved mechanical specifications',
     status: 'UNRESOLVED DECISION',
     summary:
-      'Mechanical parameters omitted from the binary STL files must be confirmed before fabrication, bin molding, or drive-train sizing can begin.',
+      'Mechanical parameters omitted from the 3D CAD geometry must be confirmed before fabrication, bin molding, or drive-train sizing can begin.',
     keyTopics: [
       'Confirming exact gear tooth counts, module, and transmission ratio',
       'Selecting actual construction materials for frame, rods, panels, bins, and gears',
-      'Verifying manufacturing tolerances, fasteners, bearings, and pivot_pin.stl role',
+      'Verifying manufacturing tolerances, fasteners, bearings, and lower pivot pin role',
       'Measuring/confirming individual bin volumetric capacity (Bin 1–Bin 4)',
     ],
     deliverables: [
@@ -92,11 +92,11 @@ export const DEVELOPMENT_STAGES: readonly DevelopmentStageSpec[] = [
     title: 'Unresolved electronics specifications',
     status: 'UNRESOLVED DECISION',
     summary:
-      'No motor, servo, sensor, microcontroller, wiring harness, or power supply files exist in the supplied STL repository.',
+      'No motor, servo, sensor, microcontroller, wiring harness, or power supply specifications exist in the mechanical CAD model.',
     keyTopics: [
       'Motor model, voltage, torque, RPM, and power rating (not specified)',
       'Trapdoor servo model and mounting bracket (not specified)',
-      'Conceptual sensor models (camera, moisture probe, metal sensor — not in STL)',
+      'Conceptual sensor models (camera, moisture probe, metal sensor — not in CAD)',
       'Power distribution, fusing, microcontroller, and cabling architecture',
     ],
     deliverables: [
@@ -134,7 +134,7 @@ export const DEVELOPMENT_STAGES: readonly DevelopmentStageSpec[] = [
     summary:
       'Rotating carousel bins, exposed top gears, and hinged trapdoor movement require physical guards and hardware interlocks before powered prototype testing.',
     keyTopics: [
-      'Enclosure interlocks on panel_bottom_DOOR_x3.stl access openings',
+      'Enclosure interlocks on the three lower door access panels',
       'Rigid internal shrouding over the top-mounted compound gear train',
       'Hardware interlock blocking trapdoor opening while carousel moves',
       'Independent hardwired emergency stop cutting actuator power (not software-only)',
@@ -156,7 +156,7 @@ export const DEVELOPMENT_STAGES: readonly DevelopmentStageSpec[] = [
     keyTopics: [
       'Carousel homing repeatability and 4-bin alignment drift tests',
       'Top gear train mesh clearance, backlash, and torque validation',
-      'Trapdoor hinge_pin 3mm.stl & link_bar.stl endurance cycling',
+      'Trapdoor 3 mm hinge pin & link bar endurance cycling',
       'Sorting accuracy and cycle-time benchmarking (not yet measured)',
     ],
     deliverables: [
@@ -173,14 +173,14 @@ export const KEY_ENGINEERING_DECISIONS: readonly KeyEngineeringDecision[] = [
     topic: 'Confirming gear tooth counts & transmission ratio',
     stageNumber: 3,
     status: 'UNRESOLVED',
-    summary: 'Inspect motor_pinion, compound_gear_A, compound_gear_B, and center_rod_3_gear tooth profiles.',
+    summary: 'Inspect motor pinion, compound gears A & B, and upper shaft driven gear tooth profiles.',
   },
   {
     id: 'dec-materials',
     topic: 'Specifying construction materials & tolerances',
     stageNumber: 3,
     status: 'UNRESOLVED',
-    summary: 'STLs define mesh geometry only; frame, rod, panel, gear, and bin materials are TBD.',
+    summary: 'The CAD model defines geometry only; frame, rod, panel, gear, and bin materials are TBD.',
   },
   {
     id: 'dec-four-bin',
@@ -198,10 +198,10 @@ export const KEY_ENGINEERING_DECISIONS: readonly KeyEngineeringDecision[] = [
   },
   {
     id: 'dec-pivot-pin',
-    topic: 'Identifying pivot_pin.stl mechanical role',
+    topic: 'Identifying lower pivot pin mechanical role',
     stageNumber: 3,
     status: 'UNRESOLVED',
-    summary: 'Confirm mating bearing/retainer for pivot_pin.stl beneath platform.stl center.',
+    summary: 'Confirm mating bearing/retainer for the lower pivot pin beneath the circular platform center.',
   },
   {
     id: 'dec-motor-servo',
